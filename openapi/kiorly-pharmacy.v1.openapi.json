@@ -3,7 +3,7 @@
   "x-status": "draft",
   "info": {
     "title": "Kiorly Pharmacy Marketplace API (draft)",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "description": "Kiorex -> Kiorly Pharmacy machine API (kiorly-pharmacy apps/api src/modules/marketplace), reconciled in 1.4.0 against the running services (NH-PH-024, NH-023). Auth: Kiorly HMAC request scheme with a per-pharmacy integration client key (the key IS the tenant address, no X-Kiorex-Org-Id). Pharmacy -> Kiorex events (OrderReady, DispenseCompleted, OrderRejected) are signed with the webhook scheme plus X-Kiorly-Client-Key and posted to Kiorex /api/v1/webhooks/pharmacy. Money: Kiorex Pay captures first; OrderRejected triggers a full refund; partial dispense parks in PARTIAL_REVIEW. No tax-authority reporting. 1.8.0 (additive): optional Arabic names (nameAr, formAr) on CatalogueItem and Quote items; OrderResult.status may be OUT_FOR_DELIVERY for DELIVERY orders; new outbound event OrderOutForDelivery; DispenseCompleted gains optional per-line fulfilment (lines, deliveryMade). 1.13.0 (additive): signed `POST /marketplace/v1/commission-rates` (COM-2: the pharmacy's commission rate view; the pharmacy only displays it)."
   },
   "servers": [
@@ -1136,7 +1136,7 @@
               },
               "verificationToken": {
                 "type": "string",
-                "description": "Kiorex opaque Rx token; the pharmacy verifies it with Kiorex GET /api/v1/rx/verify?t="
+                "description": "Kiorex opaque Rx token; the pharmacy verifies it with Kiorex GET /api/v1/rx/verify?t= . From 1.15.0 the token is `kxrx2.*`: it expires (`exp` inside, enforced by Kiorex), can be revoked by the patient, and may be bound to one pharmacy (then the verifier passes `p=<pharmacyId>`). Legacy `kxrx1.*` tokens keep verifying for a short deprecation window."
               },
               "patientRef": {
                 "type": "string"
@@ -1153,6 +1153,101 @@
               },
               "scanRef": {
                 "type": "string"
+              },
+              "validUntil": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Additive (1.15.0): last instant the signed prescription may be dispensed, as the issuer stated it. Absent = unknown; the pharmacy must not assume a window."
+              },
+              "prescriber": {
+                "type": "object",
+                "description": "Additive (1.15.0): prescriber identity from the shared prescription (also mirrored in prescriberName / prescriberLicenceNo).",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "licenceNo": {
+                    "type": "string"
+                  },
+                  "licenceVerified": {
+                    "type": "boolean"
+                  },
+                  "profession": {
+                    "type": "string"
+                  },
+                  "facility": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "lines": {
+                "type": "array",
+                "description": "Additive (1.15.0): the lines of the SIGNED prescription (the patient's vault copy), the source of truth for what may be dispensed. They are never derived from the ordered SKUs; `lines[]` of the order still carries what the patient is buying. Empty or absent = the vault copy has no structured items (the signed PDF is the document).",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "activeIngredient": {
+                      "type": "string"
+                    },
+                    "strength": {
+                      "type": "string"
+                    },
+                    "form": {
+                      "type": "string"
+                    },
+                    "route": {
+                      "type": "string"
+                    },
+                    "dose": {
+                      "type": "string"
+                    },
+                    "frequency": {
+                      "type": "string"
+                    },
+                    "durationDays": {
+                      "type": "integer"
+                    },
+                    "quantity": {
+                      "type": "number",
+                      "description": "Absent when the prescriber stated none; never a placeholder."
+                    },
+                    "quantityUnit": {
+                      "type": "string"
+                    },
+                    "refills": {
+                      "type": "integer"
+                    },
+                    "quantitySource": {
+                      "type": "string",
+                      "enum": [
+                        "PRESCRIBER",
+                        "DERIVED",
+                        "UNSPECIFIED"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ]
+                }
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "KIOREX_VAULT"
+                ],
+                "description": "Additive (1.15.0): where the prescription content came from."
               }
             }
           },

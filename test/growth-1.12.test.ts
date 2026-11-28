@@ -6,15 +6,15 @@ import {
   INTEGRATION_KINDS, PRODUCTS, REFERRAL_CODE_ALPHABET, SAFETY_NEVER_FLAGS, canTransitionCampaign, isEventType, isValidReferralCode, productOf, rewardIdempotencyKey, validateEvent, validateGrowthConfig,
 } from "../src/index.js";
 import * as growthExports from "../src/growth.js";
-import { listDir, readJson } from "./helpers.js";
+import { listDir, readJson, additiveOf } from "./helpers.js";
 
 const baseline = readJson("test/growth-baseline-1.11.0.json");
 const vectors = readJson("fixtures/growth-v1.12/vectors.json");
 
 describe("1.12.0 is an additive minor over 1.11.0", () => {
   it("version and per-spec versions", () => {
-    expect(CONTRACTS_VERSION).toMatch(/^1\.(12|13|14)\.\d+$/);
-    expect(readJson("package.json").version).toMatch(/^1\.(12|13|14)\.\d+$/);
+    expect(CONTRACTS_VERSION).toMatch(/^1\.(12|13|14|15)\.\d+$/);
+    expect(readJson("package.json").version).toMatch(/^1\.(12|13|14|15)\.\d+$/);
     expect(readJson("openapi/kiorex-growth.v1.openapi.json").info.version).toBe("1.1.0");
     expect(readJson("openapi/kiorly-marketplace.v1.openapi.json").info.version).toMatch(/^1\.[67]\.0$/);
     expect(readJson("openapi/kiorex-webhooks.v1.openapi.json").info.version).toBe("1.2.0");
@@ -29,7 +29,7 @@ describe("1.12.0 is an additive minor over 1.11.0", () => {
       expect(now.required, file).toEqual(old.required);
       const nd = now.properties.data;
       expect(nd.required ?? [], `${file} must not add a REQUIRED data field`).toEqual(old.data.required);
-      for (const [k, v] of Object.entries<any>(old.data.properties)) expect(nd.properties[k], `${file}.${k}`).toEqual(v);
+      for (const [k, v] of Object.entries<any>(old.data.properties)) expect(additiveOf(v, nd.properties[k]), `${file}.${k}`).toBe(true);
     }
   });
 

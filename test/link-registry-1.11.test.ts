@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { CONTRACTS_VERSION, EVENT_META, GROWTH_CONFIG_SCHEMAS, isEventType, validateEvent, validateGrowthConfig } from "../src/index.js";
-import { readJson } from "./helpers.js";
+import { readJson, additiveOf } from "./helpers.js";
 
 const baseline = readJson("test/growth-baseline-1.10.0.json");
 const market = readJson("openapi/kiorly-marketplace.v1.openapi.json");
@@ -12,8 +12,8 @@ const SEO_BASE = { canonicalHost: "https://kiorex.com", locales: ["ar", "en"], d
 
 describe("1.11.0 is an additive minor over 1.10.0", () => {
   it("version", () => {
-    expect(CONTRACTS_VERSION).toMatch(/^1\.(11|12|13|14)\.\d+$/);
-    expect(readJson("package.json").version).toMatch(/^1\.(11|12|13|14)\.\d+$/);
+    expect(CONTRACTS_VERSION).toMatch(/^1\.(11|12|13|14|15)\.\d+$/);
+    expect(readJson("package.json").version).toMatch(/^1\.(11|12|13|14|15)\.\d+$/);
     expect(market.info.version).toMatch(/^1\.[567]\.\d+$/);
   });
 
@@ -24,7 +24,7 @@ describe("1.11.0 is an additive minor over 1.10.0", () => {
       expect(now.required, file).toEqual(old.required);
       const nd = now.properties.data;
       expect(nd.required ?? [], `${file} must not add a REQUIRED data field`).toEqual(old.data.required ?? []);
-      for (const [k, v] of Object.entries<any>(old.data.properties ?? {})) expect(nd.properties[k], `${file}.${k}`).toEqual(v);
+      for (const [k, v] of Object.entries<any>(old.data.properties ?? {})) expect(additiveOf(v, nd.properties[k]), `${file}.${k}`).toBe(true);
     }
   });
 

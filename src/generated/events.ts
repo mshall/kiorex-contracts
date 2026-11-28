@@ -2056,7 +2056,7 @@ export const EVENT_SCHEMAS = {
           "items": {
             "type": "array",
             "maxItems": 50,
-            "description": "Optional structured Rx lines (additive, 1.12.0); the signed PDF stays the legal document.",
+            "description": "Optional structured Rx lines (additive, 1.12.0); the signed PDF stays the legal document. 1.15.0 adds the optional strength, form, route, quantity, quantityUnit, refills and quantitySource: when `quantity` is absent the issuer did not state one and consumers must not invent it.",
             "items": {
               "type": "object",
               "properties": {
@@ -2076,11 +2076,107 @@ export const EVENT_SCHEMAS = {
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 3650
+                },
+                "activeIngredient": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "strength": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "form": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "route": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "quantity": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Units to dispense as written by the prescriber or derived from dose, frequency and duration (see quantitySource)."
+                },
+                "quantityUnit": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "refills": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 24
+                },
+                "quantitySource": {
+                  "enum": [
+                    "PRESCRIBER",
+                    "DERIVED",
+                    "UNSPECIFIED"
+                  ]
                 }
               },
               "required": [
                 "name"
               ]
+            }
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Optional (1.15.0): last instant the prescription may be dispensed, set by the issuer or its market policy."
+          },
+          "validityDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650,
+            "description": "Optional (1.15.0): validity length counted from signedAt, when the issuer states days instead of a date."
+          },
+          "prescriber": {
+            "type": "object",
+            "description": "Prescriber identity as the issuing Clinic holds it (additive, 1.15.0).",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "nameAr": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "licenceNo": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "Professional licence or syndicate number as entered and verified in the Clinic."
+              },
+              "licenceVerified": {
+                "type": "boolean",
+                "description": "True only when the Clinic verified the licence (VERIFIED status)."
+              },
+              "profession": {
+                "type": "string"
+              },
+              "specialty": {
+                "type": "string"
+              },
+              "facility": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "nameAr": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                }
+              }
             }
           },
           "pdf": {
@@ -2277,7 +2373,7 @@ export const EVENT_SCHEMAS = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://contracts.kiorex.com/events/PrescriptionIssued.schema.json",
     "title": "PrescriptionIssued",
-    "description": "Kiorly Clinic issued an e-prescription for hand-off to Kiorly Pharmacy via Kiorex. A patient consent token is required (KPRX01). Emitted by Kiorly Clinic (KCV203, clinic.eprescription_handoff) when staff hand off a signed Rx; one event per encounter (prescriptionId = encounterId). Kiorly has no pack count, so item quantity is 1 and Pharmacy confirms at dispensing.",
+    "description": "Kiorly Clinic issued an e-prescription for hand-off to Kiorly Pharmacy via Kiorex. A patient consent token is required (KPRX01). Emitted by Kiorly Clinic (KCV203, clinic.eprescription_handoff) when staff hand off a signed Rx; one event per encounter (prescriptionId = encounterId). Until 1.15.0 Kiorly had no pack count, so item quantity was the placeholder 1; from 1.15.0 the optional quantitySource says whether the quantity is the prescriber's, derived, or that legacy placeholder, and validUntil, validityDays and prescriber (name, licence, facility) are additive optional fields.",
     "x-producer": "kiorly-clinic",
     "x-status": "emitted",
     "allOf": [
@@ -2333,6 +2429,64 @@ export const EVENT_SCHEMAS = {
             "type": "string",
             "description": "Injected by the Kiorly outbox; mirrors the envelope field."
           },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Optional (1.15.0): last instant the prescription may be dispensed. Absent = the issuer stated no validity and the consumer must apply its market policy, not invent a window."
+          },
+          "validityDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "prescriber": {
+            "type": "object",
+            "description": "Prescriber identity as the issuing Clinic holds it (additive, 1.15.0).",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "nameAr": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "licenceNo": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "Professional licence or syndicate number as entered and verified in the Clinic."
+              },
+              "licenceVerified": {
+                "type": "boolean",
+                "description": "True only when the Clinic verified the licence (VERIFIED status)."
+              },
+              "profession": {
+                "type": "string"
+              },
+              "specialty": {
+                "type": "string"
+              },
+              "facility": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "nameAr": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                }
+              }
+            }
+          },
           "items": {
             "type": "array",
             "minItems": 1,
@@ -2357,6 +2511,33 @@ export const EVENT_SCHEMAS = {
                 },
                 "controlled": {
                   "type": "boolean"
+                },
+                "form": {
+                  "type": "string"
+                },
+                "route": {
+                  "type": "string"
+                },
+                "frequency": {
+                  "type": "string"
+                },
+                "durationDays": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3650
+                },
+                "refills": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 24
+                },
+                "quantitySource": {
+                  "enum": [
+                    "PRESCRIBER",
+                    "DERIVED",
+                    "UNSPECIFIED"
+                  ],
+                  "description": "Optional (1.15.0): where `quantity` comes from. UNSPECIFIED = the legacy placeholder 1; the pharmacist must confirm it."
                 }
               },
               "required": [
@@ -12306,13 +12487,13 @@ export type MarketplaceBookingConfirmTimeoutData = { "appointmentId": string; "c
 export type MarketplaceBookingConfirmTimeoutEvent = EventEnvelope<"MARKETPLACE_BOOKING_CONFIRM_TIMEOUT", MarketplaceBookingConfirmTimeoutData>;
 export type VisitSummarySharedData = { "patientId": string; "scope": "VISIT_SUMMARY"; "summary": { "encounterId": string; "clinicId": string; "signedAt": string; "soap": { "chiefComplaint"?: string | null; "subjective"?: string | null; "objective"?: string | null; "assessment"?: string | null; "plan"?: string | null; [k: string]: unknown }; [k: string]: unknown }; "signature": string; "followUp"?: { "intervalDays": number; [k: string]: unknown }; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type VisitSummarySharedEvent = EventEnvelope<"VISIT_SUMMARY_SHARED", VisitSummarySharedData>;
-export type PrescriptionSharedData = { "patientId": string; "scope": "PRESCRIPTIONS"; "encounterId": string; "clinicId": string; "signedAt": string; "appointmentId"?: string; "items"?: Array<{ "name": string; "dose"?: string; "frequency"?: string; "durationDays"?: number; [k: string]: unknown }>; "pdf"?: { "url": string; "expiresAt": string; [k: string]: unknown }; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PrescriptionSharedData = { "patientId": string; "scope": "PRESCRIPTIONS"; "encounterId": string; "clinicId": string; "signedAt": string; "appointmentId"?: string; "items"?: Array<{ "name": string; "dose"?: string; "frequency"?: string; "durationDays"?: number; "activeIngredient"?: string; "strength"?: string; "form"?: string; "route"?: string; "quantity"?: number; "quantityUnit"?: string; "refills"?: number; "quantitySource"?: "PRESCRIBER" | "DERIVED" | "UNSPECIFIED"; [k: string]: unknown }>; "validUntil"?: string; "validityDays"?: number; "prescriber"?: { "id"?: string; "name"?: string; "nameAr"?: string; "licenceNo"?: string; "licenceVerified"?: boolean; "profession"?: string; "specialty"?: string; "facility"?: { "id"?: string; "name"?: string; "nameAr"?: string; [k: string]: unknown }; [k: string]: unknown }; "pdf"?: { "url": string; "expiresAt": string; [k: string]: unknown }; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type PrescriptionSharedEvent = EventEnvelope<"PRESCRIPTION_SHARED", PrescriptionSharedData>;
 export type RecordShareRevokedData = { "patientId": string; "scope": "VISIT_SUMMARY" | "PRESCRIPTIONS" | "LAB_RESULTS" | "SHARE_WITH_OTHER_CLINICS"; "action": "DELETE_REQUESTED"; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type RecordShareRevokedEvent = EventEnvelope<"RECORD_SHARE_REVOKED", RecordShareRevokedData>;
 export type WaitlistOfferData = { "offerId": string; "waitlistRef": string; "clinicId": string; "clinicianId": string; "typeId"?: string; "startsAt": string; "endsAt"?: string; "expiresAt": string; "feeAmount"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type WaitlistOfferEvent = EventEnvelope<"WAITLIST_OFFER", WaitlistOfferData>;
-export type PrescriptionIssuedData = { "prescriptionId": string; "encounterId"?: string; "clinicId": string; "patientRef": string; "prescriberId": string; "consentToken": string; "issuedAt": string; "aggregateType"?: string; "aggregateId"?: string; "items": Array<{ "activeIngredient": string; "drugName"?: string; "strength"?: string; "dose"?: string; "quantity": number; "controlled"?: boolean; [k: string]: unknown }>; [k: string]: unknown };
+export type PrescriptionIssuedData = { "prescriptionId": string; "encounterId"?: string; "clinicId": string; "patientRef": string; "prescriberId": string; "consentToken": string; "issuedAt": string; "aggregateType"?: string; "aggregateId"?: string; "validUntil"?: string; "validityDays"?: number; "prescriber"?: { "id"?: string; "name"?: string; "nameAr"?: string; "licenceNo"?: string; "licenceVerified"?: boolean; "profession"?: string; "specialty"?: string; "facility"?: { "id"?: string; "name"?: string; "nameAr"?: string; [k: string]: unknown }; [k: string]: unknown }; "items": Array<{ "activeIngredient": string; "drugName"?: string; "strength"?: string; "dose"?: string; "quantity": number; "controlled"?: boolean; "form"?: string; "route"?: string; "frequency"?: string; "durationDays"?: number; "refills"?: number; "quantitySource"?: "PRESCRIBER" | "DERIVED" | "UNSPECIFIED"; [k: string]: unknown }>; [k: string]: unknown };
 export type PrescriptionIssuedEvent = EventEnvelope<"PrescriptionIssued", PrescriptionIssuedData>;
 export type LabOrderPlacedData = { "orderId": string; "encounterId"?: string; "clinicId": string; "patientRef": string; "orderingClinicianId"?: string; "consentToken": string; "orderedAt": string; "appointmentId"?: string; "items": Array<{ "code"?: string; "nameEn": string; "nameAr"?: string; [k: string]: unknown }>; "notes"?: string; "preferredLabId"?: string; "aggregateType"?: string; "aggregateId"?: string; "originEdition"?: "CLINIC" | "NURSE"; "prescriberName"?: string; "identifiersChecked"?: Array<"fullName" | "dateOfBirth" | "phone" | "nationalId" | "externalId">; "patient"?: { "fullName": string; "dateOfBirth"?: string; "sex"?: "M" | "F" | "OTHER" | "UNKNOWN"; "phone"?: string; "preferredLocale"?: "ar" | "en"; [k: string]: unknown }; "nurseCollection"?: { "visitRef": string; "collectorRef": string; "collectorName"?: string; "collectedAt": string; "handedOverAt"?: string; "temperatureC"?: number; "samples": Array<{ "label": string; "specimenType": string; "container"?: string; [k: string]: unknown }>; [k: string]: unknown }; [k: string]: unknown };
 export type LabOrderPlacedEvent = EventEnvelope<"LabOrderPlaced", LabOrderPlacedData>;

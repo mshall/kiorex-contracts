@@ -9,7 +9,7 @@ import {
 } from "../src/index.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, listDir, readJson } from "./helpers.js";
+import { ROOT, listDir, readJson, additiveOf } from "./helpers.js";
 
 const vectors = readJson("fixtures/growth-v1.10/vectors.json");
 const examples = readJson("fixtures/growth-v1.10/acquisition-examples.json");
@@ -20,8 +20,8 @@ const cat = readJson("flags/catalogue.json");
 
 describe("1.10.0 growth contract is an additive minor", () => {
   it("version (the 1.11.0 minor only adds to it, see test/link-registry-1.11.test.ts)", () => {
-    expect(CONTRACTS_VERSION).toMatch(/^1\.(11|12|13|14)\.\d+$/);
-    expect(readJson("package.json").version).toMatch(/^1\.(11|12|13|14)\.\d+$/);
+    expect(CONTRACTS_VERSION).toMatch(/^1\.(11|12|13|14|15)\.\d+$/);
+    expect(readJson("package.json").version).toMatch(/^1\.(11|12|13|14|15)\.\d+$/);
     expect(market.info.version).toMatch(/^1\.[567]\.\d+$/);
   });
 
@@ -34,7 +34,7 @@ describe("1.10.0 growth contract is an additive minor", () => {
       const nd = now.properties.data;
       for (const r of old.data.required ?? []) expect(nd.required, `${file} data.required`).toContain(r);
       expect(nd.required ?? [], `${file} must not add a REQUIRED data field`).toEqual(old.data.required ?? []);
-      for (const [k, v] of Object.entries<any>(old.data.properties ?? {})) expect(nd.properties[k], `${file}.${k}`).toEqual(v);
+      for (const [k, v] of Object.entries<any>(old.data.properties ?? {})) expect(additiveOf(v, nd.properties[k]), `${file}.${k}`).toBe(true);
     }
   });
 

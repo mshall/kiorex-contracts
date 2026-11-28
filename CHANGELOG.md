@@ -2,6 +2,16 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.15.0 (minor, additive; tagged locally `v1.15.0`, registry publish deferred, consumers use the vendored tarball)
+
+eRx P0-5 / P0-6 (ERX_BACKLOG). Nothing required was added; no field, enum value, path or type string was removed or renamed.
+
+### Added
+- `PrescriptionIssued` (Clinic to Pharmacy): optional `validUntil`, `validityDays`, `prescriber { id, name, nameAr, licenceNo, licenceVerified, profession, specialty, facility { id, name, nameAr } }`; per item optional `form`, `route`, `frequency`, `durationDays`, `refills`, `quantitySource` (`PRESCRIBER | DERIVED | UNSPECIFIED`; `UNSPECIFIED` = the legacy placeholder quantity 1 that the pharmacist must confirm). Absent validity means the issuer stated none: consumers apply market policy and never invent a window.
+- `PRESCRIPTION_SHARED` (Clinic to the Kiorex vault): optional `validUntil`, `validityDays`, `prescriber`; per item optional `activeIngredient`, `strength`, `form`, `route`, `quantity`, `quantityUnit`, `refills`, `quantitySource`.
+- `kiorly-pharmacy` OpenAPI 0.3.1 `OrderIntent.prescription`: optional `lines[]` (the lines of the SIGNED prescription, never derived from the ordered SKUs), `validUntil`, `prescriber`, `source`; `verificationToken` documents the expiring, revocable, optionally pharmacy-bound `kxrx2.*` token (legacy `kxrx1.*` keeps verifying for a deprecation window).
+- Test `test/erx-p0-1.15.test.ts`; the older baseline tests now accept a property schema that only gained optional properties (`additiveOf` in `test/helpers.ts`), still failing on any removed or changed key.
+
 ## 1.14.0 (minor, additive; tagged locally `v1.14.0`, registry publish deferred, consumers use the vendored tarball)
 
 ### Added

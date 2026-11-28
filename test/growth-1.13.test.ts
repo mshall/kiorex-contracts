@@ -3,14 +3,14 @@ import {
   CONTRACTS_VERSION, FLAG_CATALOGUE, GROWTH_CONFIG_KINDS, GROWTH_FLAGS_1_13, PHASE3_ERROR_CODES, isEventType, staffPhoneMatchHash, validateEvent, validateGrowthConfig,
 } from "../src/index.js";
 import * as growthExports from "../src/growth.js";
-import { readJson } from "./helpers.js";
+import { readJson, additiveOf } from "./helpers.js";
 
 const baseline = readJson("test/growth-baseline-1.12.0.json");
 
 describe("1.13.0 is an additive minor over 1.12.0 (additive proof)", () => {
   it("version, per-spec versions and packed fixtures", () => {
-    expect(CONTRACTS_VERSION).toMatch(/^1\.(13|14)\.\d+$/);
-    expect(readJson("package.json").version).toMatch(/^1\.(13|14)\.\d+$/);
+    expect(CONTRACTS_VERSION).toMatch(/^1\.(13|14|15)\.\d+$/);
+    expect(readJson("package.json").version).toMatch(/^1\.(13|14|15)\.\d+$/);
     expect(readJson("openapi/kiorly-marketplace.v1.openapi.json").info.version).toBe("1.7.0");
     expect(readJson("package.json").files).toEqual(expect.arrayContaining(["fixtures/growth-v1.13"]));
   });
@@ -22,7 +22,7 @@ describe("1.13.0 is an additive minor over 1.12.0 (additive proof)", () => {
       expect(now.required, file).toEqual(old.required);
       const nd = now.properties.data;
       expect(nd.required ?? [], `${file} must not add a REQUIRED data field`).toEqual(old.data.required);
-      for (const [k, v] of Object.entries<any>(old.data.properties ?? {})) expect(nd.properties[k], `${file}.${k}`).toEqual(v);
+      for (const [k, v] of Object.entries<any>(old.data.properties ?? {})) expect(additiveOf(v, nd.properties[k]), `${file}.${k}`).toBe(true);
     }
   });
   it("every 1.12.0 OpenAPI path, method, operationId and schema property is still there; no required field was added", () => {
