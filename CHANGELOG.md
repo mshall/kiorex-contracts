@@ -2,6 +2,12 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.14.0 (minor, additive; tagged locally `v1.14.0`, registry publish deferred, consumers use the vendored tarball)
+
+### Added
+- `src/reference-catalogue.ts` and `openapi/kiorex-reference-catalogue.v1.openapi.json` (ADR-063): the signed, versioned, paged reference catalogue feed (catalogue, snapshot page, item with tombstone status, licence and attribution block, source and as-of per item) that Kiorly Pharmacy and Kiorly Lab pull from the Kiorex platform into read-only mirrors. Kinds `DRUG_EG` (medicines of the Egyptian Drug Authority, loaded only from a file with written permission) and `LAB_LOINC` (LOINC). Helpers: `normaliseSearchText` (one Arabic-aware normaliser for producer and consumers), `isValidGtin`, `isValidLoincNum`, `signReferenceFeedPage` / `verifyReferenceFeedPage`, `validateReferenceFeedPage`, the verbatim `LOINC_REQUIRED_NOTICE`. The package carries SHAPES and wording only, never catalogue content.
+- Test `test/reference-catalogue-1.14.test.ts`. No existing path, schema, field, flag or config key changed; version-range assertions in older tests were widened to accept 1.14.
+
 ## 1.13.2 (patch, additive; tagged locally `v1.13.2`, registry publish deferred)
 
 ### Added

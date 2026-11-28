@@ -1,0 +1,103 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kiorex Reference Catalogue Feed",
+    "version": "1.0.0",
+    "description": "Additive in contracts 1.14.0 (ADR-063). The Kiorex platform holds the master national reference lists (medicines: Egyptian Drug Authority registered products, loaded only from a file the founder holds written permission for; lab tests: LOINC under its free licence) and publishes them to Kiorly Pharmacy and Kiorly Lab as a signed, versioned, paged snapshot that the products PULL into read-only mirror tables. Tenant-agnostic: the feed carries no tenant, patient or price data of any pharmacy or lab. Authentication: the product key of the control plane (X-Kiorex-Product-Key, the same credential the product already uses for the flag snapshot); the request is signed with the canonical string TIMESTAMP, NONCE, METHOD, PATH (no query), sha256(body) and the secret is never sent. The response page is signed (HMAC-SHA256 over the canonical JSON without `signature`, keyed with the same secret); a consumer discards a page with a bad or missing signature and keeps its previous version. Every item carries its source, as-of date and licence; a catalogue's attributionText (for LOINC the required notice) must be shown next to the data. A withdrawn item is a tombstone (status WITHDRAWN), never a delete."
+  },
+  "servers": [{ "url": "http://localhost:4000/api/v1" }],
+  "paths": {
+    "/reference/v1/catalogues": {
+      "get": {
+        "operationId": "listReferenceCatalogues",
+        "tags": ["reference-feed"],
+        "summary": "Both catalogues with their current snapshot sequence, licence, attribution and counts",
+        "security": [{ "productKeyHmac": [] }],
+        "responses": {
+          "200": { "description": "Catalogues", "content": { "application/json": { "schema": { "type": "object", "required": ["items"], "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/ReferenceCatalogueInfo" } } } } } } },
+          "401": { "description": "Unknown product key, bad signature, stale timestamp or reused nonce" }
+        }
+      }
+    },
+    "/reference/v1/{kind}/snapshot": {
+      "get": {
+        "operationId": "getReferenceSnapshotPage",
+        "tags": ["reference-feed"],
+        "summary": "One page of items whose current version became current after `since`, ordered by itemKey (keyset)",
+        "description": "Start with since=0 for a full copy. Follow nextAfter until it is null, then store snapshotSeq as the next `since`. Items are the CURRENT version of each changed item; withdrawn items come with status WITHDRAWN. Compressed responses and ETag are supported; a page is at most 5000 items.",
+        "security": [{ "productKeyHmac": [] }],
+        "parameters": [
+          { "name": "kind", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/ReferenceCatalogueKind" } },
+          { "name": "since", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "default": 0 } },
+          { "name": "after", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 200 } },
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 5000, "default": 2000 } }
+        ],
+        "responses": {
+          "200": { "description": "A signed page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReferenceFeedPage" } } } },
+          "400": { "description": "Bad kind, since, after or limit" },
+          "401": { "description": "Authentication failed" },
+          "404": { "description": "The product is not registered for the feed, or the catalogue is empty and has no snapshot" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "productKeyHmac": { "type": "apiKey", "in": "header", "name": "X-Kiorex-Product-Key" } },
+    "schemas": {
+      "ReferenceCatalogueKind": { "type": "string", "enum": ["DRUG_EG", "LAB_LOINC"] },
+      "ReferenceLicenceCode": { "type": "string", "enum": ["EDA_PERMISSION_PENDING", "EDA_WRITTEN_PERMISSION", "LOINC_LICENCE", "WHO_EDL_PERMISSION", "SUPPLIER_OWN_DATA", "TEST_FIXTURE"] },
+      "ReferenceCatalogueInfo": {
+        "type": "object",
+        "required": ["kind", "name", "attributionText", "exportAllowed", "snapshotSeq", "itemCount"],
+        "properties": {
+          "kind": { "$ref": "#/components/schemas/ReferenceCatalogueKind" },
+          "name": { "type": "string" },
+          "nameAr": { "type": ["string", "null"] },
+          "licenceCode": { "oneOf": [{ "$ref": "#/components/schemas/ReferenceLicenceCode" }, { "type": "null" }] },
+          "attributionText": { "type": "string" },
+          "exportAllowed": { "type": "boolean" },
+          "snapshotSeq": { "type": "integer", "minimum": 0 },
+          "asOf": { "type": ["string", "null"] },
+          "sourceName": { "type": ["string", "null"] },
+          "sourceVersion": { "type": ["string", "null"] },
+          "itemCount": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "ReferenceFeedItem": {
+        "type": "object",
+        "required": ["itemKey", "version", "status", "code", "nameEn", "nameAr", "snapshotSeq", "effectiveFrom", "source", "payload"],
+        "properties": {
+          "itemKey": { "type": "string" },
+          "version": { "type": "integer", "minimum": 1 },
+          "status": { "type": "string", "enum": ["ACTIVE", "WITHDRAWN"] },
+          "code": { "type": "string" },
+          "nameEn": { "type": "string" },
+          "nameAr": { "type": ["string", "null"] },
+          "snapshotSeq": { "type": "integer", "minimum": 1 },
+          "effectiveFrom": { "type": "string" },
+          "source": {
+            "type": "object",
+            "required": ["name", "asOf", "licenceCode", "sourceVersion"],
+            "properties": { "name": { "type": "string" }, "asOf": { "type": "string" }, "licenceCode": { "$ref": "#/components/schemas/ReferenceLicenceCode" }, "sourceVersion": { "type": ["string", "null"] } }
+          },
+          "payload": { "type": "object", "description": "ReferenceDrugPayload for DRUG_EG, ReferenceLabTestPayload for LAB_LOINC (see src/reference-catalogue.ts)", "additionalProperties": true }
+        }
+      },
+      "ReferenceFeedPage": {
+        "type": "object",
+        "required": ["contract", "kind", "catalogue", "since", "snapshotSeq", "items", "nextAfter", "generatedAt", "signature"],
+        "properties": {
+          "contract": { "type": "string", "const": "kiorex.reference-feed.v1" },
+          "kind": { "$ref": "#/components/schemas/ReferenceCatalogueKind" },
+          "catalogue": { "$ref": "#/components/schemas/ReferenceCatalogueInfo" },
+          "since": { "type": "integer", "minimum": 0 },
+          "snapshotSeq": { "type": "integer", "minimum": 0 },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ReferenceFeedItem" } },
+          "nextAfter": { "type": ["string", "null"] },
+          "generatedAt": { "type": "string", "format": "date-time" },
+          "signature": { "type": "string" }
+        }
+      }
+    }
+  }
+}
