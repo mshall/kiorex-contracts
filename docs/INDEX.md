@@ -16,3 +16,4 @@
 | [../consumer/](../consumer) | Kiorex consumer-driven contract of the Kiorly API |
 
 Back to the [README](../README.md)
+- 1.14.0 `openapi/kiorex-reference-catalogue.v1.openapi.json` and `src/reference-catalogue.ts`: the signed reference catalogue feed (ADR-063).
