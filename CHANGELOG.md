@@ -2,6 +2,17 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.18.0 (minor, additive; tagged locally `v1.18.0`, registry publish deferred, consumers use the vendored tarball)
+
+Laboratory integration stream (closes the cross-product gaps of LAB_CONTINUATION). Nothing required was added to an existing event or schema; no field, enum value, path or type string was removed or renamed. 1.17.0 payloads validate unchanged.
+
+### Added
+- Event `LabCriticalAcknowledged` (Clinic, relayed by Kiorex to the Lab): a doctor acknowledged a critical result. Ids, who, when, channel; never values.
+- `LabStructuredResultsShared.data.consentEvidence` (optional: capturedAt, channel, scope, expiresAt): evidence of the patient's release consent. The Lab now sends the event only with it.
+- Lab OpenAPI 0.6.0: optional `electronicOrder {labOrderId, version, digestSha256}` on `InboundLabOrder`; optional `turnaroundHours` and `coordinatedWith` per test on `GET /tests`.
+- Webhooks OpenAPI 1.3.0: `POST /lab/facility-records` (Lab to Kiorex, product-key HMAC, product `kiorly-lab` only) and schema `LabFacilityRecordPost`.
+- Test `test/lab-1.18.test.ts`; older version-range assertions accept 1.18.
+
 ## 1.17.0 (minor, additive; tagged locally `v1.17.0`, registry publish deferred, consumers use the vendored tarball)
 
 Laboratory programme (`_docs/lab/LAB_BACKLOG.md`). Nothing required was added to an existing event; no field, enum value, path or type string was removed or renamed. 1.16.0 payloads validate unchanged.

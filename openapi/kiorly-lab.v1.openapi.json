@@ -3,8 +3,8 @@
   "x-status": "draft",
   "info": {
     "title": "Kiorly Lab Integration API (draft)",
-    "version": "0.5.0",
-    "description": "DRAFT (x-status: draft). Inbound order API of Kiorly Lab (kiorly-lab apps/api src/integration), mirrored from the code and Docs/NEEDS_HUMAN.md NH-LB-025; not frozen until the lab owner approves (NH-LB-023). Callers are Kiorex (KIOREX_BOOKING) and Kiorly Clinic lab-order handoff (KIORLY_CLINIC); the client's source is bound to its key. Outbound events are the Lab* schemas in events/. Requests are signed with the Kiorly HMAC scheme; no tax-authority reporting exists. 1.4.0: catalogue, quote and slots endpoints for the Kiorex marketplace (additive); the client key binds the tenant (no org header); outbox events go to Kiorex /api/v1/webhooks/lab signed with the webhook scheme + X-Kiorly-Client-Key. 0.3.0 (contracts 1.6.0): ratified Nurse-edition additions (KNLAB01/KLORD05): third client source KIORLY_NURSE (Kiorly Nurse is an edition of Kiorly Clinic, ADR-031; Kiorex holds the registration and relays), optional `nurseCollection`, `identifiersChecked` and `collection.districtId` on the inbound order, and the custody read `GET /integration/v1/orders/{sourceRef}/custody`. 0.4.0 / 1.8.0 (additive): optional Arabic test names and preparation text (nameAr, preparationAr, sampleTypeAr) on GET /tests and POST /tests/quote. 1.13.0 (additive): signed `POST /integration/v1/commission-rates` (COM-2: the lab's commission rate view; the lab only displays it)."
+    "version": "0.6.0",
+    "description": "DRAFT (x-status: draft). Inbound order API of Kiorly Lab (kiorly-lab apps/api src/integration), mirrored from the code and Docs/NEEDS_HUMAN.md NH-LB-025; not frozen until the lab owner approves (NH-LB-023). Callers are Kiorex (KIOREX_BOOKING) and Kiorly Clinic lab-order handoff (KIORLY_CLINIC); the client's source is bound to its key. Outbound events are the Lab* schemas in events/. Requests are signed with the Kiorly HMAC scheme; no tax-authority reporting exists. 1.4.0: catalogue, quote and slots endpoints for the Kiorex marketplace (additive); the client key binds the tenant (no org header); outbox events go to Kiorex /api/v1/webhooks/lab signed with the webhook scheme + X-Kiorly-Client-Key. 0.3.0 (contracts 1.6.0): ratified Nurse-edition additions (KNLAB01/KLORD05): third client source KIORLY_NURSE (Kiorly Nurse is an edition of Kiorly Clinic, ADR-031; Kiorex holds the registration and relays), optional `nurseCollection`, `identifiersChecked` and `collection.districtId` on the inbound order, and the custody read `GET /integration/v1/orders/{sourceRef}/custody`. 0.4.0 / 1.8.0 (additive): optional Arabic test names and preparation text (nameAr, preparationAr, sampleTypeAr) on GET /tests and POST /tests/quote. 1.13.0 (additive): signed `POST /integration/v1/commission-rates` (COM-2: the lab's commission rate view; the lab only displays it). 0.6.0 / 1.18.0 (additive): optional `electronicOrder {labOrderId, version, digestSha256}` on the inbound order so the Lab can verify an electronic order (digest, validity, cancel, supersede) before accepting; optional `turnaroundHours` and `coordinatedWith` per test on GET /tests. 0.6.0 also: signed `POST /integration/v1/critical-acknowledgements` (a LabCriticalAcknowledged envelope relayed by Kiorex; KIOREX_BOOKING and KIORLY_CLINIC clients). 0.6.0 also: optional `vaultConsentToken` on the inbound order (KIOREX_BOOKING)."
   },
   "servers": [
     {
@@ -961,6 +961,109 @@
           }
         ]
       }
+    },
+    "/integration/v1/critical-acknowledgements": {
+      "post": {
+        "operationId": "labCriticalAcknowledged",
+        "tags": [
+          "integration"
+        ],
+        "summary": "A doctor acknowledged a critical result (LabCriticalAcknowledged, 1.18.0)",
+        "description": "Body is the LabCriticalAcknowledged event envelope. The Lab matches the alert by alertId (and, when sent, the order it belongs to for the same organisation), records who acknowledged, when and through which channel, and stops escalation. An unknown or mismatched alert is NOT acknowledged (404): escalation continues, fail safe. Idempotent per eventId.",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Client-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Integration client key (created by a lab owner via POST /integration-clients)."
+          },
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Unix epoch MILLISECONDS."
+          },
+          {
+            "name": "X-Kiorly-Nonce",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Unique per request; replays are rejected."
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "HMAC-SHA256 over `ts\\nnonce\\nMETHOD\\npath\\nsha256(body)` (query string stripped); same scheme as kiorly-marketplace."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "eventId",
+                  "type",
+                  "data"
+                ],
+                "properties": {
+                  "eventId": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "LabCriticalAcknowledged"
+                    ]
+                  },
+                  "data": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged (or already acknowledged)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "acknowledged": {
+                      "type": "boolean"
+                    },
+                    "duplicate": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "EVENT_CONTRACT_VIOLATION"
+          },
+          "404": {
+            "description": "CRITICAL_ALERT_NOT_FOUND"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1174,6 +1277,39 @@
           },
           "acquisition": {
             "$ref": "#/components/schemas/ProductAcquisitionBlock"
+          },
+          "electronicOrder": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "labOrderId",
+              "version",
+              "digestSha256"
+            ],
+            "description": "1.18.0 (additive). Reference to the electronic laboratory order (LabOrderIssued) this request came from. The Lab verifies the digest against the issuer's snapshot, its validity, and that the version is not cancelled or superseded, and fails closed (order held, not accepted) when it cannot. Absent = a non-electronic order (patient booking, walk-in), unchanged behaviour.",
+            "properties": {
+              "labOrderId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "description": "Same id as LabOrderIssued.labOrderId for that version."
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "digestSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$",
+                "description": "SHA-256 of the canonical order snapshot, as in LabOrderIssued."
+              }
+            }
+          },
+          "vaultConsentToken": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 512,
+            "description": "1.18.0 (additive, KIOREX_BOOKING only). The opaque consent reference the Kiorex vault issues for this booking when the patient asks for the result in the Kiorex vault (consentChannels includes KIOREX_VAULT). The Lab sends LabStructuredResultsShared (values) ONLY for an order that carries it, together with the consent evidence; without it only the PHI-free LabResultReleased link travels."
           }
         },
         "description": "Strict inbound order (unknown fields are rejected). `nurseCollection` is accepted only from a KIORLY_NURSE client (and is required from it); `identifiersChecked` (>= 2 kinds, never values) is required with it."
@@ -1300,6 +1436,19 @@
                 "sampleTypeAr": {
                   "type": "string",
                   "description": "Arabic specimen type (1.8.0, optional). Fall back to `sampleType`."
+                },
+                "turnaroundHours": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "1.18.0 (optional): the lab's declared typical turnaround in hours. Absent = unknown."
+                },
+                "coordinatedWith": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "description": "1.18.0 (optional): codes of tests the lab processes together with this one (shared specimen or coordinated run). Absent = none declared."
                 }
               },
               "required": [

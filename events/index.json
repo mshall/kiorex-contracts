@@ -308,6 +308,14 @@
       "status": "v2-draft"
     },
     {
+      "type": "LabCriticalAcknowledged",
+      "aliases": [],
+      "file": "LabCriticalAcknowledged",
+      "producer": "kiorly-clinic",
+      "aggregateType": "CriticalAlert",
+      "status": "v2-draft"
+    },
+    {
       "type": "LabReportCorrected",
       "aliases": [],
       "file": "LabReportCorrected",

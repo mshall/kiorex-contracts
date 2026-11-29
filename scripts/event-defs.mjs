@@ -475,6 +475,7 @@ export const EVENTS = [
         reportId: ID, orderId: ID, reportVersion: { type: "integer", minimum: 1 },
         patientRef: { type: "string", minLength: 1 },
         consentToken: { type: "string", minLength: 1 },
+        consentEvidence: { type: "object", description: "1.18.0 (additive). Evidence the patient's release consent was captured by the lab before this event was sent. The Lab sends LabStructuredResultsShared only with it; a consumer may refuse an event without it. No free text, no identity data.", properties: { capturedAt: TS, channel: { enum: ["PRINTED", "PATIENT_LINK_OTP", "KIORLY_CLINIC_IMPORT", "KIORLY_NURSE_IMPORT", "KIOREX_VAULT"] }, scope: { type: "array", items: { enum: ["KIOREX_VAULT"] }, minItems: 1 }, expiresAt: TS, revoked: { type: "boolean" } }, required: ["capturedAt", "channel", "scope"] },
         verifyRef: { type: "string", pattern: "^[A-Za-z0-9_-]{24}$", description: "Opaque ADR-064 reference so the wallet can show the live verification status." },
         performingLab: { type: "object", properties: { labId: ID, name: { type: "string", maxLength: 200 }, branch: { type: "string", maxLength: 200 } }, required: ["labId", "name"] },
         collectedAt: TS, releasedAt: TS,
@@ -489,7 +490,7 @@ export const EVENTS = [
       },
       required: ["reportId", "orderId", "reportVersion", "patientRef", "consentToken", "performingLab", "items"],
     },
-    example: { aggregateId: "rep_01JF3ZE000", data: { reportId: "rep_01JF3ZE000", orderId: "lab_ord_01", reportVersion: 1, patientRef: "sub_01JF3Z0001", consentToken: "ct_01JF3ZC111", verifyRef: "AbCdEfGhIjKlMnOpQrStUvWx", performingLab: { labId: "lab_01", name: "Synthetic Cairo Lab" }, collectedAt: "2027-03-04T08:00:00.000Z", releasedAt: "2027-03-04T14:00:00.000Z", items: [{ testCode: "GLU", loincNum: "2345-7", analyteName: "Glucose", valueType: "NUMERIC", value: 90, unit: "mg/dL", ucumUnit: "mg/dL", refLow: 70, refHigh: 99, flag: "NORMAL", method: "Hexokinase" }] } },
+    example: { aggregateId: "rep_01JF3ZE000", data: { reportId: "rep_01JF3ZE000", orderId: "lab_ord_01", reportVersion: 1, patientRef: "sub_01JF3Z0001", consentToken: "ct_01JF3ZC111", verifyRef: "AbCdEfGhIjKlMnOpQrStUvWx", consentEvidence: { capturedAt: "2027-03-04T08:05:00.000Z", channel: "PATIENT_LINK_OTP", scope: ["KIOREX_VAULT"] }, performingLab: { labId: "lab_01", name: "Synthetic Cairo Lab" }, collectedAt: "2027-03-04T08:00:00.000Z", releasedAt: "2027-03-04T14:00:00.000Z", items: [{ testCode: "GLU", loincNum: "2345-7", analyteName: "Glucose", valueType: "NUMERIC", value: 90, unit: "mg/dL", ucumUnit: "mg/dL", refLow: 70, refHigh: 99, flag: "NORMAL", method: "Hexokinase" }] } },
   },
   // ---- Kiorly Lab local drafts (NH-LB-025; mirror kiorly-lab apps/api outbox emitters; additive in 1.3.0) ----
   {
@@ -501,7 +502,7 @@ export const EVENTS = [
   {
     type: "LabOrderStatusChanged", producer: "kiorly-lab", aggregateType: "LabOrder", status: "v2-draft",
     description: "Derived order status moved (only for KIOREX_BOOKING / KIORLY_CLINIC orders). Event id is deterministic per (order, nextStatus). Draft (NH-LB-025).",
-    data: { properties: { orderId: ID, orderNumber: ID, source: LAB_SOURCE, originEdition: LAB_ORIGIN_EDITION, sourceRef: { type: ["string", "null"] }, previousStatus: LAB_ORDER_STATUS, nextStatus: LAB_ORDER_STATUS }, required: ["orderId", "orderNumber", "source", "previousStatus", "nextStatus"] },
+    data: { properties: { orderId: ID, orderNumber: ID, source: LAB_SOURCE, originEdition: LAB_ORIGIN_EDITION, sourceRef: { type: ["string", "null"] }, labOrderId: { type: "string", minLength: 1, description: "1.18.0 (additive, optional). The id of the electronic laboratory order (LabOrderIssued.labOrderId) this lab order belongs to; present only for orders created from one. A consumer that issued the order (the Clinic) matches on it, whatever `sourceRef` is." }, previousStatus: LAB_ORDER_STATUS, nextStatus: LAB_ORDER_STATUS }, required: ["orderId", "orderNumber", "source", "previousStatus", "nextStatus"] },
     example: { aggregateId: "lord_01JF3ZF000", data: { orderId: "lord_01JF3ZF000", orderNumber: "LAB-2027-000123", source: "KIOREX_BOOKING", sourceRef: "bk_01JF3ZG000", previousStatus: "AWAITING_COLLECTION", nextStatus: "COLLECTED" } },
   },
   {
@@ -509,6 +510,12 @@ export const EVENTS = [
     description: "A critical-value alert passed its acknowledgement deadline and escalated one level (KLCRIT). Carries ids and the level only, never result values.",
     data: { properties: { alertId: ID, orderId: { type: ["string", "null"] }, level: { type: "integer", minimum: 1, description: "New escalation level (1 = lab director, 2 = owner)." }, values: false, results: false }, required: ["alertId", "level"] },
     example: { aggregateId: "calert_01JF3ZH000", data: { alertId: "calert_01JF3ZH000", orderId: "lord_01JF3ZF000", level: 1 } },
+  },
+  {
+    type: "LabCriticalAcknowledged", producer: "kiorly-clinic", aggregateType: "CriticalAlert", status: "v2-draft",
+    description: "A doctor acknowledged a critical laboratory result (1.18.0, additive; closes the Lab critical-result loop for ordering clinics). Ids, who, when and channel only, never result values. The Lab stops escalation of the alert when it receives this from the ordering clinic; if the alert cannot be matched the Lab keeps escalating (fail safe). Relay to the Lab may go through Kiorex.",
+    data: { properties: { alertId: ID, orderId: { type: ["string", "null"], description: "Lab order id when known." }, labOrderId: { type: ["string", "null"], description: "Clinic electronic order id (the sourceRef the Lab holds)." }, reportId: { type: ["string", "null"] }, clinicId: ID, acknowledgedBy: { type: "object", properties: { id: ID, role: { enum: ["DOCTOR", "NURSE", "OTHER"] } }, required: ["id"] }, acknowledgedAt: TS, channel: { enum: ["CLINIC_UI", "PHONE", "KIOREX_APP", "OTHER"] }, values: false, results: false }, required: ["alertId", "clinicId", "acknowledgedBy", "acknowledgedAt", "channel"] },
+    example: { aggregateId: "calert_01JF3ZH000", data: { alertId: "calert_01JF3ZH000", orderId: "lord_01JF3ZF000", labOrderId: "lo_01JF3ZK000", reportId: "rep_01JF3ZE000", clinicId: "clinic_01JF3Z7ZZZ", acknowledgedBy: { id: "usr_01JF3Z8AAA", role: "DOCTOR" }, acknowledgedAt: "2027-03-04T14:20:00.000Z", channel: "CLINIC_UI" } },
   },
   {
     type: "LabReportCorrected", producer: "kiorly-lab", aggregateType: "LabReport", status: "v2-draft",

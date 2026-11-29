@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Kiorex Webhook Receivers API",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "description": "Inbound webhooks implemented by kiorex-platform: Kiorly outbox events (KX-09 §02/§04), PSP callbacks (Kiorex Pay, KX-09 §06) and OIDC back-channel logout (KX-04 KA05). Kiorly's signing scheme is taken from clinics-management outbox-delivery.service.ts (the code wins over KX-09 prose). v1.2.0 (contracts 1.12.0, additive): delivery shapes of ProductAcquisitionFact (Kiorex to Pharmacy, Lab, Nurse partner products) and of the provider verification update loop (ProviderVerificationUpdateRequested from the Clinic, ProviderVerificationDecided from Kiorex)."
   },
   "servers": [
@@ -556,6 +556,81 @@
           }
         }
       }
+    },
+    "/lab/facility-records": {
+      "post": {
+        "operationId": "postLabFacilityRecord",
+        "tags": [
+          "lab"
+        ],
+        "summary": "Kiorly Lab posts a facility verification state (1.18.0, additive)",
+        "description": "Product-key HMAC (product `kiorly-lab` only; any other product is refused with 403 PRODUCT_NOT_ALLOWED). Idempotent upsert by labId; send the Lab event id in X-Kiorly-Event-Id. Not a webhook: the Lab calls it when a facility verification state changes (verified, expired, revoked) and Kiorex never writes back.",
+        "security": [
+          {
+            "kiorlyWebhookHmac": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Kiorly-Event-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabFacilityRecordPost"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upserted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "labId": {
+                      "type": "string"
+                    },
+                    "verification": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_LAB | INVALID_VERIFICATION | INVALID_DATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PRODUCT_NOT_ALLOWED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -810,6 +885,78 @@
           "data": {
             "type": "object",
             "description": "Same payload as events/ProviderVerificationUpdateRequested.schema.json. Arrives through the existing POST /webhooks/kiorly receiver; the new value itself is never in the event."
+          }
+        }
+      },
+      "LabFacilityRecordPost": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "labId",
+          "verification"
+        ],
+        "description": "1.18.0 (additive). Facility verification state the Lab (not Kiorex, not the lab owner) maintains through maker-checker. Kiorex shows accreditation to patients only from a VERIFIED record that names a body and an unexpired validity; everything else is shown as not verified. Self-declared fields (hours, location, homeCollection, branches) are labelled declared in the UI. Never carries licence documents or personal data.",
+        "properties": {
+          "labId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,80}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "verification": {
+            "type": "string",
+            "enum": [
+              "NOT_VERIFIED",
+              "VERIFIED",
+              "EXPIRED",
+              "REVOKED"
+            ]
+          },
+          "licenceNo": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "accreditationBody": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "accreditationScope": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "string"
+            },
+            "description": "Test codes inside the accreditation scope; absent = scope not stated."
+          },
+          "accreditationValidUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "verifiedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "hours": {
+            "type": "object",
+            "description": "As declared: { mon: [\"08:00-20:00\"], ... }."
+          },
+          "homeCollection": {
+            "type": "boolean"
+          },
+          "branches": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object"
+            }
           }
         }
       }

@@ -3873,6 +3873,46 @@ export const EVENT_SCHEMAS = {
             "type": "string",
             "minLength": 1
           },
+          "consentEvidence": {
+            "type": "object",
+            "description": "1.18.0 (additive). Evidence the patient's release consent was captured by the lab before this event was sent. The Lab sends LabStructuredResultsShared only with it; a consumer may refuse an event without it. No free text, no identity data.",
+            "properties": {
+              "capturedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "channel": {
+                "enum": [
+                  "PRINTED",
+                  "PATIENT_LINK_OTP",
+                  "KIORLY_CLINIC_IMPORT",
+                  "KIORLY_NURSE_IMPORT",
+                  "KIOREX_VAULT"
+                ]
+              },
+              "scope": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "KIOREX_VAULT"
+                  ]
+                },
+                "minItems": 1
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "revoked": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "capturedAt",
+              "channel",
+              "scope"
+            ]
+          },
           "verifyRef": {
             "type": "string",
             "pattern": "^[A-Za-z0-9_-]{24}$",
@@ -4127,6 +4167,11 @@ export const EVENT_SCHEMAS = {
               "null"
             ]
           },
+          "labOrderId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "1.18.0 (additive, optional). The id of the electronic laboratory order (LabOrderIssued.labOrderId) this lab order belongs to; present only for orders created from one. A consumer that issued the order (the Clinic) matches on it, whatever `sourceRef` is."
+          },
           "previousStatus": {
             "enum": [
               "DRAFT",
@@ -4213,6 +4258,106 @@ export const EVENT_SCHEMAS = {
         "required": [
           "alertId",
           "level"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "LabCriticalAcknowledged": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/LabCriticalAcknowledged.schema.json",
+    "title": "LabCriticalAcknowledged",
+    "description": "A doctor acknowledged a critical laboratory result (1.18.0, additive; closes the Lab critical-result loop for ordering clinics). Ids, who, when and channel only, never result values. The Lab stops escalation of the alert when it receives this from the ordering clinic; if the alert cannot be matched the Lab keeps escalating (fail safe). Relay to the Lab may go through Kiorex.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "LabCriticalAcknowledged"
+      },
+      "aggregateType": {
+        "const": "CriticalAlert"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "alertId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "orderId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Lab order id when known."
+          },
+          "labOrderId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Clinic electronic order id (the sourceRef the Lab holds)."
+          },
+          "reportId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clinicId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "acknowledgedBy": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "enum": [
+                  "DOCTOR",
+                  "NURSE",
+                  "OTHER"
+                ]
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "acknowledgedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "channel": {
+            "enum": [
+              "CLINIC_UI",
+              "PHONE",
+              "KIOREX_APP",
+              "OTHER"
+            ]
+          },
+          "values": false,
+          "results": false
+        },
+        "required": [
+          "alertId",
+          "clinicId",
+          "acknowledgedBy",
+          "acknowledgedAt",
+          "channel"
         ]
       }
     },
@@ -11281,6 +11426,13 @@ export const EVENT_EXAMPLES = {
       "patientRef": "sub_01JF3Z0001",
       "consentToken": "ct_01JF3ZC111",
       "verifyRef": "AbCdEfGhIjKlMnOpQrStUvWx",
+      "consentEvidence": {
+        "capturedAt": "2027-03-04T08:05:00.000Z",
+        "channel": "PATIENT_LINK_OTP",
+        "scope": [
+          "KIOREX_VAULT"
+        ]
+      },
       "performingLab": {
         "labId": "lab_01",
         "name": "Synthetic Cairo Lab"
@@ -11346,6 +11498,27 @@ export const EVENT_EXAMPLES = {
       "alertId": "calert_01JF3ZH000",
       "orderId": "lord_01JF3ZF000",
       "level": 1
+    }
+  },
+  "LabCriticalAcknowledged": {
+    "eventId": "01JF3ZEVTLABCRITI",
+    "type": "LabCriticalAcknowledged",
+    "aggregateType": "CriticalAlert",
+    "aggregateId": "calert_01JF3ZH000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "alertId": "calert_01JF3ZH000",
+      "orderId": "lord_01JF3ZF000",
+      "labOrderId": "lo_01JF3ZK000",
+      "reportId": "rep_01JF3ZE000",
+      "clinicId": "clinic_01JF3Z7ZZZ",
+      "acknowledgedBy": {
+        "id": "usr_01JF3Z8AAA",
+        "role": "DOCTOR"
+      },
+      "acknowledgedAt": "2027-03-04T14:20:00.000Z",
+      "channel": "CLINIC_UI"
     }
   },
   "LabReportCorrected": {
@@ -13001,6 +13174,12 @@ export const EVENT_META = {
     "status": "v2-draft",
     "schemaFile": "LabCriticalEscalated.schema.json"
   },
+  "LabCriticalAcknowledged": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "CriticalAlert",
+    "status": "v2-draft",
+    "schemaFile": "LabCriticalAcknowledged.schema.json"
+  },
   "LabReportCorrected": {
     "producer": "kiorly-lab",
     "aggregateType": "LabReport",
@@ -13471,7 +13650,7 @@ export const EVENT_META = {
   }
 } as const;
 
-export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed";
+export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed";
 
 export interface EventEnvelope<T extends string = string, D = Record<string, unknown>> {
   eventId: string;
@@ -13551,14 +13730,16 @@ export type LabOrderCancelledData = { "labOrderId": string; "clinicId": string; 
 export type LabOrderCancelledEvent = EventEnvelope<"LabOrderCancelled", LabOrderCancelledData>;
 export type LabOrderSupersededData = { "labOrderId": string; "supersededBy": string; "clinicId": string; "patientRef": string; "version": number; "supersededByVersion": number; "reasonCode"?: "AMENDED" | "TESTS_ADDED" | "TESTS_REMOVED" | "CORRECTED" | "OTHER"; "supersededAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type LabOrderSupersededEvent = EventEnvelope<"LabOrderSuperseded", LabOrderSupersededData>;
-export type LabStructuredResultsSharedData = { "reportId": string; "orderId": string; "reportVersion": number; "patientRef": string; "consentToken": string; "verifyRef"?: string; "performingLab": { "labId": string; "name": string; "branch"?: string; [k: string]: unknown }; "collectedAt"?: string; "releasedAt"?: string; "items": Array<{ "testCode"?: string; "loincNum"?: string; "analyteName": string; "valueType": "NUMERIC" | "TEXT" | "QUALITATIVE"; "value": unknown; "unit"?: string; "ucumUnit"?: string; "refLow"?: number | null; "refHigh"?: number | null; "refText"?: string; "flag"?: "NORMAL" | "LOW" | "HIGH" | "CRITICAL_LOW" | "CRITICAL_HIGH" | "ABNORMAL"; "method"?: string; [k: string]: unknown }>; [k: string]: unknown };
+export type LabStructuredResultsSharedData = { "reportId": string; "orderId": string; "reportVersion": number; "patientRef": string; "consentToken": string; "consentEvidence"?: { "capturedAt": string; "channel": "PRINTED" | "PATIENT_LINK_OTP" | "KIORLY_CLINIC_IMPORT" | "KIORLY_NURSE_IMPORT" | "KIOREX_VAULT"; "scope": Array<"KIOREX_VAULT">; "expiresAt"?: string; "revoked"?: boolean; [k: string]: unknown }; "verifyRef"?: string; "performingLab": { "labId": string; "name": string; "branch"?: string; [k: string]: unknown }; "collectedAt"?: string; "releasedAt"?: string; "items": Array<{ "testCode"?: string; "loincNum"?: string; "analyteName": string; "valueType": "NUMERIC" | "TEXT" | "QUALITATIVE"; "value": unknown; "unit"?: string; "ucumUnit"?: string; "refLow"?: number | null; "refHigh"?: number | null; "refText"?: string; "flag"?: "NORMAL" | "LOW" | "HIGH" | "CRITICAL_LOW" | "CRITICAL_HIGH" | "ABNORMAL"; "method"?: string; [k: string]: unknown }>; [k: string]: unknown };
 export type LabStructuredResultsSharedEvent = EventEnvelope<"LabStructuredResultsShared", LabStructuredResultsSharedData>;
 export type LabOrderCreatedData = { "orderId": string; "orderNumber": string; "source": "KIOREX_BOOKING" | "KIORLY_CLINIC"; "originEdition"?: "NURSE"; "sourceRef"?: string | null; "labId": string; [k: string]: unknown };
 export type LabOrderCreatedEvent = EventEnvelope<"LabOrderCreated", LabOrderCreatedData>;
-export type LabOrderStatusChangedData = { "orderId": string; "orderNumber": string; "source": "KIOREX_BOOKING" | "KIORLY_CLINIC"; "originEdition"?: "NURSE"; "sourceRef"?: string | null; "previousStatus": "DRAFT" | "AWAITING_COLLECTION" | "COLLECTED" | "IN_LAB" | "PARTIALLY_RESULTED" | "AWAITING_VALIDATION" | "VALIDATED" | "RELEASED" | "CANCELLED"; "nextStatus": "DRAFT" | "AWAITING_COLLECTION" | "COLLECTED" | "IN_LAB" | "PARTIALLY_RESULTED" | "AWAITING_VALIDATION" | "VALIDATED" | "RELEASED" | "CANCELLED"; [k: string]: unknown };
+export type LabOrderStatusChangedData = { "orderId": string; "orderNumber": string; "source": "KIOREX_BOOKING" | "KIORLY_CLINIC"; "originEdition"?: "NURSE"; "sourceRef"?: string | null; "labOrderId"?: string; "previousStatus": "DRAFT" | "AWAITING_COLLECTION" | "COLLECTED" | "IN_LAB" | "PARTIALLY_RESULTED" | "AWAITING_VALIDATION" | "VALIDATED" | "RELEASED" | "CANCELLED"; "nextStatus": "DRAFT" | "AWAITING_COLLECTION" | "COLLECTED" | "IN_LAB" | "PARTIALLY_RESULTED" | "AWAITING_VALIDATION" | "VALIDATED" | "RELEASED" | "CANCELLED"; [k: string]: unknown };
 export type LabOrderStatusChangedEvent = EventEnvelope<"LabOrderStatusChanged", LabOrderStatusChangedData>;
 export type LabCriticalEscalatedData = { "alertId": string; "orderId"?: string | null; "level": number; "values"?: never; "results"?: never; [k: string]: unknown };
 export type LabCriticalEscalatedEvent = EventEnvelope<"LabCriticalEscalated", LabCriticalEscalatedData>;
+export type LabCriticalAcknowledgedData = { "alertId": string; "orderId"?: string | null; "labOrderId"?: string | null; "reportId"?: string | null; "clinicId": string; "acknowledgedBy": { "id": string; "role"?: "DOCTOR" | "NURSE" | "OTHER"; [k: string]: unknown }; "acknowledgedAt": string; "channel": "CLINIC_UI" | "PHONE" | "KIOREX_APP" | "OTHER"; "values"?: never; "results"?: never; [k: string]: unknown };
+export type LabCriticalAcknowledgedEvent = EventEnvelope<"LabCriticalAcknowledged", LabCriticalAcknowledgedData>;
 export type LabReportCorrectedData = { "reportId": string; "orderId": string; "reportVersion": number; "values"?: never; "results"?: never; [k: string]: unknown };
 export type LabReportCorrectedEvent = EventEnvelope<"LabReportCorrected", LabReportCorrectedData>;
 export type LabInvoiceIssuedData = { "invoiceId": string; "orderId": string; "sourceRef"?: string | null; "currency": string; "total": number; [k: string]: unknown };
@@ -13755,6 +13936,7 @@ export interface EventMap {
   "LabOrderCreated": LabOrderCreatedEvent;
   "LabOrderStatusChanged": LabOrderStatusChangedEvent;
   "LabCriticalEscalated": LabCriticalEscalatedEvent;
+  "LabCriticalAcknowledged": LabCriticalAcknowledgedEvent;
   "LabReportCorrected": LabReportCorrectedEvent;
   "LabInvoiceIssued": LabInvoiceIssuedEvent;
   "LabPaymentRecorded": LabPaymentRecordedEvent;

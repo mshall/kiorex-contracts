@@ -100,6 +100,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lab/facility-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Kiorly Lab posts a facility verification state (1.18.0, additive)
+         * @description Product-key HMAC (product `kiorly-lab` only; any other product is refused with 403 PRODUCT_NOT_ALLOWED). Idempotent upsert by labId; send the Lab event id in X-Kiorly-Event-Id. Not a webhook: the Lab calls it when a facility verification state changes (verified, expired, revoked) and Kiorex never writes back.
+         */
+        post: operations["postLabFacilityRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -191,6 +211,27 @@ export interface components {
             occurredAt: string;
             /** @description Same payload as events/ProviderVerificationUpdateRequested.schema.json. Arrives through the existing POST /webhooks/kiorly receiver; the new value itself is never in the event. */
             data: Record<string, never>;
+        };
+        /** @description 1.18.0 (additive). Facility verification state the Lab (not Kiorex, not the lab owner) maintains through maker-checker. Kiorex shows accreditation to patients only from a VERIFIED record that names a body and an unexpired validity; everything else is shown as not verified. Self-declared fields (hours, location, homeCollection, branches) are labelled declared in the UI. Never carries licence documents or personal data. */
+        LabFacilityRecordPost: {
+            labId: string;
+            name?: string;
+            /** @enum {string} */
+            verification: "NOT_VERIFIED" | "VERIFIED" | "EXPIRED" | "REVOKED";
+            licenceNo?: string;
+            accreditationBody?: string;
+            /** @description Test codes inside the accreditation scope; absent = scope not stated. */
+            accreditationScope?: string[];
+            /** Format: date-time */
+            accreditationValidUntil?: string;
+            /** Format: date-time */
+            verifiedAt?: string;
+            lat?: number;
+            lng?: number;
+            /** @description As declared: { mon: ["08:00-20:00"], ... }. */
+            hours?: Record<string, never>;
+            homeCollection?: boolean;
+            branches?: Record<string, never>[];
         };
     };
     responses: never;
@@ -510,6 +551,53 @@ export interface operations {
             };
             /** @description Transient failure; Kiorly retries */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    postLabFacilityRecord: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Kiorly-Event-Id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabFacilityRecordPost"];
+            };
+        };
+        responses: {
+            /** @description Upserted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        labId?: string;
+                        verification?: string;
+                    };
+                };
+            };
+            /** @description INVALID_LAB | INVALID_VERIFICATION | INVALID_DATE */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PRODUCT_NOT_ALLOWED */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
