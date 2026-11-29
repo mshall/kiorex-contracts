@@ -394,6 +394,103 @@ export const EVENTS = [
     data: { properties: { reportId: ID, orderId: ID, labId: ID, patientRef: ID, reportVersion: { type: "integer", minimum: 1 }, signedAt: TS, secureLink: { type: "string", format: "uri" }, channels: { type: "array", items: { enum: ["PATIENT_LINK", "KIOREX_VAULT", "KIORLY_CLINIC", "PRINTED"] } }, values: false, results: false }, required: ["reportId", "orderId", "labId", "patientRef", "reportVersion", "signedAt", "secureLink"] },
     example: { aggregateId: "rep_01JF3ZE000", data: { reportId: "rep_01JF3ZE000", orderId: "lab_ord_01", labId: "lab_01", patientRef: "sub_01JF3Z0001", reportVersion: 1, signedAt: "2027-03-05T15:00:00.000Z", secureLink: "https://lab.kiorly.com/r/abc123", channels: ["KIOREX_VAULT"] } },
   },
+  // ---- Laboratory programme 1.17.0 (additive): report revocation, electronic lab orders, structured results to the patient wallet ----
+  {
+    type: "LabReportRevoked", producer: "kiorly-lab", aggregateType: "LabReport", status: "v2-draft",
+    description: "The laboratory revoked a signed report version (1.17.0, additive; ADR-064). Consumers (Kiorex vault, Kiorly Clinic imports, the shared verification portal) must stop presenting that version as valid and show it as withdrawn. Ids and a closed reason code only: the free-text reason stays in the laboratory. The version is not deleted; a corrected report arrives through LabReportCorrected / LabResultReleased.",
+    data: {
+      properties: {
+        reportId: ID, orderId: ID, labId: ID,
+        patientRef: { type: "string", minLength: 1, description: "Same opaque reference as in LabResultReleased." },
+        reportVersion: { type: "integer", minimum: 1 },
+        reasonCode: { enum: ["WRONG_PATIENT", "WRONG_DOCUMENT", "CLERICAL_ERROR", "OTHER"], description: "Closed list; the wording shown to people is the consumer's, translated EN and AR." },
+        revokedAt: TS,
+        values: false, results: false,
+      },
+      required: ["reportId", "orderId", "labId", "patientRef", "reportVersion", "revokedAt"],
+    },
+    example: { aggregateId: "rep_01JF3ZE000", data: { reportId: "rep_01JF3ZE000", orderId: "lab_ord_01", labId: "lab_01", patientRef: "sub_01JF3Z0001", reportVersion: 1, reasonCode: "WRONG_PATIENT", revokedAt: "2027-03-06T08:00:00.000Z" } },
+  },
+  {
+    type: "LabOrderIssued", producer: "kiorly-clinic", aggregateType: "LabOrderDocument", status: "v2-draft",
+    description: "A verified practitioner issued an electronic laboratory order (1.17.0, additive; Laboratory programme L-P1-1). Mirrors PrescriptionIssued: an immutable, hashed snapshot per version. Producers: Kiorly Clinic, Kiorex telemedicine, an external doctor through the intake API. Patient self-booking is NOT an order: it never carries this event. Needs a patient consent token. Nothing here authorises an additional chargeable test; reflex testing needs its own authorisation.",
+    data: {
+      properties: {
+        labOrderId: { ...ID, description: "Id of this version of the order: the order id for version 1, `<orderId>:v<N>` later. Same convention as PrescriptionIssued." },
+        issuerKind: { enum: ["KIORLY_CLINIC", "KIOREX_TELEMEDICINE", "EXTERNAL_DOCTOR"] },
+        encounterId: ID, clinicId: ID,
+        patientRef: { type: "string", minLength: 1, description: "Opaque patient reference, never a national ID." },
+        version: { type: "integer", minimum: 1 },
+        priority: { enum: ["ROUTINE", "URGENT", "STAT"] },
+        collectionType: { enum: ["LAB_VISIT", "HOME", "EITHER"] },
+        tests: { type: "array", minItems: 1, maxItems: 80, items: { type: "object", properties: { code: { type: "string", maxLength: 64 }, loincNum: { type: "string", maxLength: 16 }, nameEn: { type: "string", maxLength: 200 }, nameAr: { type: "string", maxLength: 200 }, specimenType: { type: "string", maxLength: 80 }, fasting: { type: "boolean" } }, required: ["nameEn"] } },
+        clinicalInfo: { type: "string", maxLength: 500, description: "Optional clinician-entered information the laboratory needs to process the order. Shared only under the consent token." },
+        validUntil: TS,
+        issuedAt: TS,
+        digestSha256: { type: "string", pattern: "^[a-f0-9]{64}$", description: "SHA-256 of the canonical order snapshot." },
+        trustLevel: { enum: ["PLATFORM_ATTESTED", "PRACTITIONER_SIGNED", "LEGALLY_SIGNED"], description: "How strongly the issuer's approval is protected. PLATFORM_ATTESTED is not a legally recognised signature." },
+        prescriber: PRESCRIBER,
+        consentToken: { type: "string", minLength: 1 },
+        ...AGG,
+      },
+      required: ["labOrderId", "issuerKind", "clinicId", "patientRef", "version", "priority", "tests", "issuedAt", "consentToken"],
+    },
+    example: { aggregateId: "lo_01JF3ZK000", data: { labOrderId: "lo_01JF3ZK000", issuerKind: "KIORLY_CLINIC", encounterId: "enc_01JF3ZB000", clinicId: "clinic_01JF3Z7ZZZ", patientRef: "sub_01JF3Z0001", version: 1, priority: "ROUTINE", collectionType: "EITHER", tests: [{ code: "CBC", loincNum: "58410-2", nameEn: "Complete blood count", specimenType: "Whole blood EDTA" }], validUntil: "2027-03-30T09:00:00.000Z", issuedAt: "2027-03-04T09:00:00.000Z", digestSha256: "a".repeat(64), trustLevel: "PLATFORM_ATTESTED", consentToken: "ct_01JF3ZC111" } },
+  },
+  {
+    type: "LabOrderCancelled", producer: "kiorly-clinic", aggregateType: "LabOrderDocument", status: "v2-draft",
+    description: "The issuer cancelled an electronic laboratory order (1.17.0, additive). The laboratory must stop collection and processing of tests not yet started; results already released are unaffected and handled by the correction workflow. Ids and a closed reason code only.",
+    data: {
+      properties: {
+        labOrderId: ID, clinicId: ID, patientRef: { type: "string", minLength: 1 },
+        version: { type: "integer", minimum: 1 },
+        reasonCode: { enum: ["ISSUED_IN_ERROR", "CLINICAL_CHANGE", "PATIENT_REQUEST", "DUPLICATE", "OTHER"] },
+        cancelledAt: TS,
+        ...AGG,
+      },
+      required: ["labOrderId", "clinicId", "patientRef", "version", "cancelledAt"],
+    },
+    example: { aggregateId: "lo_01JF3ZK000", data: { labOrderId: "lo_01JF3ZK000", clinicId: "clinic_01JF3Z7ZZZ", patientRef: "sub_01JF3Z0001", version: 1, reasonCode: "DUPLICATE", cancelledAt: "2027-03-04T10:00:00.000Z" } },
+  },
+  {
+    type: "LabOrderSuperseded", producer: "kiorly-clinic", aggregateType: "LabOrderDocument", status: "v2-draft",
+    description: "The issuer amended an electronic laboratory order; the earlier version is replaced (1.17.0, additive). The laboratory keeps work already started under the old version and applies the new version to everything not yet started. Added tests that are chargeable are shown to the patient for confirmation by the consumer.",
+    data: {
+      properties: {
+        labOrderId: ID, supersededBy: ID, clinicId: ID, patientRef: { type: "string", minLength: 1 },
+        version: { type: "integer", minimum: 1 }, supersededByVersion: { type: "integer", minimum: 2 },
+        reasonCode: { enum: ["AMENDED", "TESTS_ADDED", "TESTS_REMOVED", "CORRECTED", "OTHER"] },
+        supersededAt: TS,
+        ...AGG,
+      },
+      required: ["labOrderId", "supersededBy", "clinicId", "patientRef", "version", "supersededByVersion", "supersededAt"],
+    },
+    example: { aggregateId: "lo_01JF3ZK000", data: { labOrderId: "lo_01JF3ZK000", supersededBy: "lo_01JF3ZK000:v2", clinicId: "clinic_01JF3Z7ZZZ", patientRef: "sub_01JF3Z0001", version: 1, supersededByVersion: 2, reasonCode: "TESTS_ADDED", supersededAt: "2027-03-04T11:00:00.000Z" } },
+  },
+  {
+    type: "LabStructuredResultsShared", producer: "kiorly-lab", aggregateType: "LabReport", status: "v2-draft",
+    description: "Structured results of a released report version for the patient's Kiorex Diagnostic Wallet (1.17.0, additive; L-P1-2). Unlike LabResultReleased this carries result values, so it is sent only to a consenting vault (consentToken, channel KIOREX_VAULT). Original value, original unit, original reference interval, performing laboratory and method are preserved; a consumer may add a normalised unit but must not replace the original. Comparability across reports is the consumer's decision and requires the same method and unit family.",
+    data: {
+      properties: {
+        reportId: ID, orderId: ID, reportVersion: { type: "integer", minimum: 1 },
+        patientRef: { type: "string", minLength: 1 },
+        consentToken: { type: "string", minLength: 1 },
+        verifyRef: { type: "string", pattern: "^[A-Za-z0-9_-]{24}$", description: "Opaque ADR-064 reference so the wallet can show the live verification status." },
+        performingLab: { type: "object", properties: { labId: ID, name: { type: "string", maxLength: 200 }, branch: { type: "string", maxLength: 200 } }, required: ["labId", "name"] },
+        collectedAt: TS, releasedAt: TS,
+        items: { type: "array", minItems: 1, maxItems: 500, items: { type: "object", properties: {
+          testCode: { type: "string", maxLength: 64 }, loincNum: { type: "string", maxLength: 16 }, analyteName: { type: "string", maxLength: 200 },
+          valueType: { enum: ["NUMERIC", "TEXT", "QUALITATIVE"] }, value: { anyOf: [{ type: "string", maxLength: 2000 }, { type: "number" }] },
+          unit: { type: "string", maxLength: 40, description: "Original unit exactly as reported." }, ucumUnit: { type: "string", maxLength: 40 },
+          refLow: { type: ["number", "null"] }, refHigh: { type: ["number", "null"] }, refText: { type: "string", maxLength: 200 },
+          flag: { enum: ["NORMAL", "LOW", "HIGH", "CRITICAL_LOW", "CRITICAL_HIGH", "ABNORMAL"] },
+          method: { type: "string", maxLength: 120 },
+        }, required: ["analyteName", "valueType", "value"] } },
+      },
+      required: ["reportId", "orderId", "reportVersion", "patientRef", "consentToken", "performingLab", "items"],
+    },
+    example: { aggregateId: "rep_01JF3ZE000", data: { reportId: "rep_01JF3ZE000", orderId: "lab_ord_01", reportVersion: 1, patientRef: "sub_01JF3Z0001", consentToken: "ct_01JF3ZC111", verifyRef: "AbCdEfGhIjKlMnOpQrStUvWx", performingLab: { labId: "lab_01", name: "Synthetic Cairo Lab" }, collectedAt: "2027-03-04T08:00:00.000Z", releasedAt: "2027-03-04T14:00:00.000Z", items: [{ testCode: "GLU", loincNum: "2345-7", analyteName: "Glucose", valueType: "NUMERIC", value: 90, unit: "mg/dL", ucumUnit: "mg/dL", refLow: 70, refHigh: 99, flag: "NORMAL", method: "Hexokinase" }] } },
+  },
   // ---- Kiorly Lab local drafts (NH-LB-025; mirror kiorly-lab apps/api outbox emitters; additive in 1.3.0) ----
   {
     type: "LabOrderCreated", producer: "kiorly-lab", aggregateType: "LabOrder", status: "v2-draft",

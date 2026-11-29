@@ -244,6 +244,46 @@
       "status": "v2-draft"
     },
     {
+      "type": "LabReportRevoked",
+      "aliases": [],
+      "file": "LabReportRevoked",
+      "producer": "kiorly-lab",
+      "aggregateType": "LabReport",
+      "status": "v2-draft"
+    },
+    {
+      "type": "LabOrderIssued",
+      "aliases": [],
+      "file": "LabOrderIssued",
+      "producer": "kiorly-clinic",
+      "aggregateType": "LabOrderDocument",
+      "status": "v2-draft"
+    },
+    {
+      "type": "LabOrderCancelled",
+      "aliases": [],
+      "file": "LabOrderCancelled",
+      "producer": "kiorly-clinic",
+      "aggregateType": "LabOrderDocument",
+      "status": "v2-draft"
+    },
+    {
+      "type": "LabOrderSuperseded",
+      "aliases": [],
+      "file": "LabOrderSuperseded",
+      "producer": "kiorly-clinic",
+      "aggregateType": "LabOrderDocument",
+      "status": "v2-draft"
+    },
+    {
+      "type": "LabStructuredResultsShared",
+      "aliases": [],
+      "file": "LabStructuredResultsShared",
+      "producer": "kiorly-lab",
+      "aggregateType": "LabReport",
+      "status": "v2-draft"
+    },
+    {
       "type": "LabOrderCreated",
       "aliases": [],
       "file": "LabOrderCreated",

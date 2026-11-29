@@ -3384,6 +3384,631 @@ export const EVENT_SCHEMAS = {
       "data"
     ]
   },
+  "LabReportRevoked": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/LabReportRevoked.schema.json",
+    "title": "LabReportRevoked",
+    "description": "The laboratory revoked a signed report version (1.17.0, additive; ADR-064). Consumers (Kiorex vault, Kiorly Clinic imports, the shared verification portal) must stop presenting that version as valid and show it as withdrawn. Ids and a closed reason code only: the free-text reason stays in the laboratory. The version is not deleted; a corrected report arrives through LabReportCorrected / LabResultReleased.",
+    "x-producer": "kiorly-lab",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "LabReportRevoked"
+      },
+      "aggregateType": {
+        "const": "LabReport"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "orderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "labId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Same opaque reference as in LabResultReleased."
+          },
+          "reportVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reasonCode": {
+            "enum": [
+              "WRONG_PATIENT",
+              "WRONG_DOCUMENT",
+              "CLERICAL_ERROR",
+              "OTHER"
+            ],
+            "description": "Closed list; the wording shown to people is the consumer's, translated EN and AR."
+          },
+          "revokedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "values": false,
+          "results": false
+        },
+        "required": [
+          "reportId",
+          "orderId",
+          "labId",
+          "patientRef",
+          "reportVersion",
+          "revokedAt"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "LabOrderIssued": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/LabOrderIssued.schema.json",
+    "title": "LabOrderIssued",
+    "description": "A verified practitioner issued an electronic laboratory order (1.17.0, additive; Laboratory programme L-P1-1). Mirrors PrescriptionIssued: an immutable, hashed snapshot per version. Producers: Kiorly Clinic, Kiorex telemedicine, an external doctor through the intake API. Patient self-booking is NOT an order: it never carries this event. Needs a patient consent token. Nothing here authorises an additional chargeable test; reflex testing needs its own authorisation.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "LabOrderIssued"
+      },
+      "aggregateType": {
+        "const": "LabOrderDocument"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "labOrderId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Id of this version of the order: the order id for version 1, `<orderId>:v<N>` later. Same convention as PrescriptionIssued."
+          },
+          "issuerKind": {
+            "enum": [
+              "KIORLY_CLINIC",
+              "KIOREX_TELEMEDICINE",
+              "EXTERNAL_DOCTOR"
+            ]
+          },
+          "encounterId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clinicId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Opaque patient reference, never a national ID."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "priority": {
+            "enum": [
+              "ROUTINE",
+              "URGENT",
+              "STAT"
+            ]
+          },
+          "collectionType": {
+            "enum": [
+              "LAB_VISIT",
+              "HOME",
+              "EITHER"
+            ]
+          },
+          "tests": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 80,
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "loincNum": {
+                  "type": "string",
+                  "maxLength": 16
+                },
+                "nameEn": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "nameAr": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "specimenType": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "fasting": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "nameEn"
+              ]
+            }
+          },
+          "clinicalInfo": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional clinician-entered information the laboratory needs to process the order. Shared only under the consent token."
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "digestSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 of the canonical order snapshot."
+          },
+          "trustLevel": {
+            "enum": [
+              "PLATFORM_ATTESTED",
+              "PRACTITIONER_SIGNED",
+              "LEGALLY_SIGNED"
+            ],
+            "description": "How strongly the issuer's approval is protected. PLATFORM_ATTESTED is not a legally recognised signature."
+          },
+          "prescriber": {
+            "type": "object",
+            "description": "Prescriber identity as the issuing Clinic holds it (additive, 1.15.0).",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "nameAr": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "licenceNo": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "Professional licence or syndicate number as entered and verified in the Clinic."
+              },
+              "licenceVerified": {
+                "type": "boolean",
+                "description": "True only when the Clinic verified the licence (VERIFIED status)."
+              },
+              "profession": {
+                "type": "string"
+              },
+              "specialty": {
+                "type": "string"
+              },
+              "facility": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "nameAr": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                }
+              }
+            }
+          },
+          "consentToken": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "labOrderId",
+          "issuerKind",
+          "clinicId",
+          "patientRef",
+          "version",
+          "priority",
+          "tests",
+          "issuedAt",
+          "consentToken"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "LabOrderCancelled": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/LabOrderCancelled.schema.json",
+    "title": "LabOrderCancelled",
+    "description": "The issuer cancelled an electronic laboratory order (1.17.0, additive). The laboratory must stop collection and processing of tests not yet started; results already released are unaffected and handled by the correction workflow. Ids and a closed reason code only.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "LabOrderCancelled"
+      },
+      "aggregateType": {
+        "const": "LabOrderDocument"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "labOrderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clinicId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reasonCode": {
+            "enum": [
+              "ISSUED_IN_ERROR",
+              "CLINICAL_CHANGE",
+              "PATIENT_REQUEST",
+              "DUPLICATE",
+              "OTHER"
+            ]
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "labOrderId",
+          "clinicId",
+          "patientRef",
+          "version",
+          "cancelledAt"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "LabOrderSuperseded": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/LabOrderSuperseded.schema.json",
+    "title": "LabOrderSuperseded",
+    "description": "The issuer amended an electronic laboratory order; the earlier version is replaced (1.17.0, additive). The laboratory keeps work already started under the old version and applies the new version to everything not yet started. Added tests that are chargeable are shown to the patient for confirmation by the consumer.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "LabOrderSuperseded"
+      },
+      "aggregateType": {
+        "const": "LabOrderDocument"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "labOrderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "supersededBy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clinicId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "supersededByVersion": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "reasonCode": {
+            "enum": [
+              "AMENDED",
+              "TESTS_ADDED",
+              "TESTS_REMOVED",
+              "CORRECTED",
+              "OTHER"
+            ]
+          },
+          "supersededAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "labOrderId",
+          "supersededBy",
+          "clinicId",
+          "patientRef",
+          "version",
+          "supersededByVersion",
+          "supersededAt"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "LabStructuredResultsShared": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/LabStructuredResultsShared.schema.json",
+    "title": "LabStructuredResultsShared",
+    "description": "Structured results of a released report version for the patient's Kiorex Diagnostic Wallet (1.17.0, additive; L-P1-2). Unlike LabResultReleased this carries result values, so it is sent only to a consenting vault (consentToken, channel KIOREX_VAULT). Original value, original unit, original reference interval, performing laboratory and method are preserved; a consumer may add a normalised unit but must not replace the original. Comparability across reports is the consumer's decision and requires the same method and unit family.",
+    "x-producer": "kiorly-lab",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "LabStructuredResultsShared"
+      },
+      "aggregateType": {
+        "const": "LabReport"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "orderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reportVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "consentToken": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verifyRef": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{24}$",
+            "description": "Opaque ADR-064 reference so the wallet can show the live verification status."
+          },
+          "performingLab": {
+            "type": "object",
+            "properties": {
+              "labId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "branch": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "labId",
+              "name"
+            ]
+          },
+          "collectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "releasedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "properties": {
+                "testCode": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "loincNum": {
+                  "type": "string",
+                  "maxLength": 16
+                },
+                "analyteName": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "valueType": {
+                  "enum": [
+                    "NUMERIC",
+                    "TEXT",
+                    "QUALITATIVE"
+                  ]
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 2000
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "unit": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "Original unit exactly as reported."
+                },
+                "ucumUnit": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "refLow": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "refHigh": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "refText": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "flag": {
+                  "enum": [
+                    "NORMAL",
+                    "LOW",
+                    "HIGH",
+                    "CRITICAL_LOW",
+                    "CRITICAL_HIGH",
+                    "ABNORMAL"
+                  ]
+                },
+                "method": {
+                  "type": "string",
+                  "maxLength": 120
+                }
+              },
+              "required": [
+                "analyteName",
+                "valueType",
+                "value"
+              ]
+            }
+          }
+        },
+        "required": [
+          "reportId",
+          "orderId",
+          "reportVersion",
+          "patientRef",
+          "consentToken",
+          "performingLab",
+          "items"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
   "LabOrderCreated": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://contracts.kiorex.com/events/LabOrderCreated.schema.json",
@@ -10560,6 +11185,125 @@ export const EVENT_EXAMPLES = {
       ]
     }
   },
+  "LabReportRevoked": {
+    "eventId": "01JF3ZEVTLABREPOR",
+    "type": "LabReportRevoked",
+    "aggregateType": "LabReport",
+    "aggregateId": "rep_01JF3ZE000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "reportId": "rep_01JF3ZE000",
+      "orderId": "lab_ord_01",
+      "labId": "lab_01",
+      "patientRef": "sub_01JF3Z0001",
+      "reportVersion": 1,
+      "reasonCode": "WRONG_PATIENT",
+      "revokedAt": "2027-03-06T08:00:00.000Z"
+    }
+  },
+  "LabOrderIssued": {
+    "eventId": "01JF3ZEVTLABORDER",
+    "type": "LabOrderIssued",
+    "aggregateType": "LabOrderDocument",
+    "aggregateId": "lo_01JF3ZK000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "labOrderId": "lo_01JF3ZK000",
+      "issuerKind": "KIORLY_CLINIC",
+      "encounterId": "enc_01JF3ZB000",
+      "clinicId": "clinic_01JF3Z7ZZZ",
+      "patientRef": "sub_01JF3Z0001",
+      "version": 1,
+      "priority": "ROUTINE",
+      "collectionType": "EITHER",
+      "tests": [
+        {
+          "code": "CBC",
+          "loincNum": "58410-2",
+          "nameEn": "Complete blood count",
+          "specimenType": "Whole blood EDTA"
+        }
+      ],
+      "validUntil": "2027-03-30T09:00:00.000Z",
+      "issuedAt": "2027-03-04T09:00:00.000Z",
+      "digestSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "trustLevel": "PLATFORM_ATTESTED",
+      "consentToken": "ct_01JF3ZC111"
+    }
+  },
+  "LabOrderCancelled": {
+    "eventId": "01JF3ZEVTLABORDER",
+    "type": "LabOrderCancelled",
+    "aggregateType": "LabOrderDocument",
+    "aggregateId": "lo_01JF3ZK000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "labOrderId": "lo_01JF3ZK000",
+      "clinicId": "clinic_01JF3Z7ZZZ",
+      "patientRef": "sub_01JF3Z0001",
+      "version": 1,
+      "reasonCode": "DUPLICATE",
+      "cancelledAt": "2027-03-04T10:00:00.000Z"
+    }
+  },
+  "LabOrderSuperseded": {
+    "eventId": "01JF3ZEVTLABORDER",
+    "type": "LabOrderSuperseded",
+    "aggregateType": "LabOrderDocument",
+    "aggregateId": "lo_01JF3ZK000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "labOrderId": "lo_01JF3ZK000",
+      "supersededBy": "lo_01JF3ZK000:v2",
+      "clinicId": "clinic_01JF3Z7ZZZ",
+      "patientRef": "sub_01JF3Z0001",
+      "version": 1,
+      "supersededByVersion": 2,
+      "reasonCode": "TESTS_ADDED",
+      "supersededAt": "2027-03-04T11:00:00.000Z"
+    }
+  },
+  "LabStructuredResultsShared": {
+    "eventId": "01JF3ZEVTLABSTRUC",
+    "type": "LabStructuredResultsShared",
+    "aggregateType": "LabReport",
+    "aggregateId": "rep_01JF3ZE000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "reportId": "rep_01JF3ZE000",
+      "orderId": "lab_ord_01",
+      "reportVersion": 1,
+      "patientRef": "sub_01JF3Z0001",
+      "consentToken": "ct_01JF3ZC111",
+      "verifyRef": "AbCdEfGhIjKlMnOpQrStUvWx",
+      "performingLab": {
+        "labId": "lab_01",
+        "name": "Synthetic Cairo Lab"
+      },
+      "collectedAt": "2027-03-04T08:00:00.000Z",
+      "releasedAt": "2027-03-04T14:00:00.000Z",
+      "items": [
+        {
+          "testCode": "GLU",
+          "loincNum": "2345-7",
+          "analyteName": "Glucose",
+          "valueType": "NUMERIC",
+          "value": 90,
+          "unit": "mg/dL",
+          "ucumUnit": "mg/dL",
+          "refLow": 70,
+          "refHigh": 99,
+          "flag": "NORMAL",
+          "method": "Hexokinase"
+        }
+      ]
+    }
+  },
   "LabOrderCreated": {
     "eventId": "01JF3ZEVTLABORDER",
     "type": "LabOrderCreated",
@@ -12209,6 +12953,36 @@ export const EVENT_META = {
     "status": "v2-draft",
     "schemaFile": "LabResultReleased.schema.json"
   },
+  "LabReportRevoked": {
+    "producer": "kiorly-lab",
+    "aggregateType": "LabReport",
+    "status": "v2-draft",
+    "schemaFile": "LabReportRevoked.schema.json"
+  },
+  "LabOrderIssued": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "LabOrderDocument",
+    "status": "v2-draft",
+    "schemaFile": "LabOrderIssued.schema.json"
+  },
+  "LabOrderCancelled": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "LabOrderDocument",
+    "status": "v2-draft",
+    "schemaFile": "LabOrderCancelled.schema.json"
+  },
+  "LabOrderSuperseded": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "LabOrderDocument",
+    "status": "v2-draft",
+    "schemaFile": "LabOrderSuperseded.schema.json"
+  },
+  "LabStructuredResultsShared": {
+    "producer": "kiorly-lab",
+    "aggregateType": "LabReport",
+    "status": "v2-draft",
+    "schemaFile": "LabStructuredResultsShared.schema.json"
+  },
   "LabOrderCreated": {
     "producer": "kiorly-lab",
     "aggregateType": "LabOrder",
@@ -12697,7 +13471,7 @@ export const EVENT_META = {
   }
 } as const;
 
-export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed";
+export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed";
 
 export interface EventEnvelope<T extends string = string, D = Record<string, unknown>> {
   eventId: string;
@@ -12769,6 +13543,16 @@ export type OrderRejectedData = { "orderId": string; "pharmacyId": string; "reje
 export type OrderRejectedEvent = EventEnvelope<"OrderRejected", OrderRejectedData>;
 export type LabResultReleasedData = { "reportId": string; "orderId": string; "labId": string; "patientRef": string; "reportVersion": number; "signedAt": string; "secureLink": string; "channels"?: Array<"PATIENT_LINK" | "KIOREX_VAULT" | "KIORLY_CLINIC" | "PRINTED">; "values"?: never; "results"?: never; [k: string]: unknown };
 export type LabResultReleasedEvent = EventEnvelope<"LabResultReleased", LabResultReleasedData>;
+export type LabReportRevokedData = { "reportId": string; "orderId": string; "labId": string; "patientRef": string; "reportVersion": number; "reasonCode"?: "WRONG_PATIENT" | "WRONG_DOCUMENT" | "CLERICAL_ERROR" | "OTHER"; "revokedAt": string; "values"?: never; "results"?: never; [k: string]: unknown };
+export type LabReportRevokedEvent = EventEnvelope<"LabReportRevoked", LabReportRevokedData>;
+export type LabOrderIssuedData = { "labOrderId": string; "issuerKind": "KIORLY_CLINIC" | "KIOREX_TELEMEDICINE" | "EXTERNAL_DOCTOR"; "encounterId"?: string; "clinicId": string; "patientRef": string; "version": number; "priority": "ROUTINE" | "URGENT" | "STAT"; "collectionType"?: "LAB_VISIT" | "HOME" | "EITHER"; "tests": Array<{ "code"?: string; "loincNum"?: string; "nameEn": string; "nameAr"?: string; "specimenType"?: string; "fasting"?: boolean; [k: string]: unknown }>; "clinicalInfo"?: string; "validUntil"?: string; "issuedAt": string; "digestSha256"?: string; "trustLevel"?: "PLATFORM_ATTESTED" | "PRACTITIONER_SIGNED" | "LEGALLY_SIGNED"; "prescriber"?: { "id"?: string; "name"?: string; "nameAr"?: string; "licenceNo"?: string; "licenceVerified"?: boolean; "profession"?: string; "specialty"?: string; "facility"?: { "id"?: string; "name"?: string; "nameAr"?: string; [k: string]: unknown }; [k: string]: unknown }; "consentToken": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type LabOrderIssuedEvent = EventEnvelope<"LabOrderIssued", LabOrderIssuedData>;
+export type LabOrderCancelledData = { "labOrderId": string; "clinicId": string; "patientRef": string; "version": number; "reasonCode"?: "ISSUED_IN_ERROR" | "CLINICAL_CHANGE" | "PATIENT_REQUEST" | "DUPLICATE" | "OTHER"; "cancelledAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type LabOrderCancelledEvent = EventEnvelope<"LabOrderCancelled", LabOrderCancelledData>;
+export type LabOrderSupersededData = { "labOrderId": string; "supersededBy": string; "clinicId": string; "patientRef": string; "version": number; "supersededByVersion": number; "reasonCode"?: "AMENDED" | "TESTS_ADDED" | "TESTS_REMOVED" | "CORRECTED" | "OTHER"; "supersededAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type LabOrderSupersededEvent = EventEnvelope<"LabOrderSuperseded", LabOrderSupersededData>;
+export type LabStructuredResultsSharedData = { "reportId": string; "orderId": string; "reportVersion": number; "patientRef": string; "consentToken": string; "verifyRef"?: string; "performingLab": { "labId": string; "name": string; "branch"?: string; [k: string]: unknown }; "collectedAt"?: string; "releasedAt"?: string; "items": Array<{ "testCode"?: string; "loincNum"?: string; "analyteName": string; "valueType": "NUMERIC" | "TEXT" | "QUALITATIVE"; "value": unknown; "unit"?: string; "ucumUnit"?: string; "refLow"?: number | null; "refHigh"?: number | null; "refText"?: string; "flag"?: "NORMAL" | "LOW" | "HIGH" | "CRITICAL_LOW" | "CRITICAL_HIGH" | "ABNORMAL"; "method"?: string; [k: string]: unknown }>; [k: string]: unknown };
+export type LabStructuredResultsSharedEvent = EventEnvelope<"LabStructuredResultsShared", LabStructuredResultsSharedData>;
 export type LabOrderCreatedData = { "orderId": string; "orderNumber": string; "source": "KIOREX_BOOKING" | "KIORLY_CLINIC"; "originEdition"?: "NURSE"; "sourceRef"?: string | null; "labId": string; [k: string]: unknown };
 export type LabOrderCreatedEvent = EventEnvelope<"LabOrderCreated", LabOrderCreatedData>;
 export type LabOrderStatusChangedData = { "orderId": string; "orderNumber": string; "source": "KIOREX_BOOKING" | "KIORLY_CLINIC"; "originEdition"?: "NURSE"; "sourceRef"?: string | null; "previousStatus": "DRAFT" | "AWAITING_COLLECTION" | "COLLECTED" | "IN_LAB" | "PARTIALLY_RESULTED" | "AWAITING_VALIDATION" | "VALIDATED" | "RELEASED" | "CANCELLED"; "nextStatus": "DRAFT" | "AWAITING_COLLECTION" | "COLLECTED" | "IN_LAB" | "PARTIALLY_RESULTED" | "AWAITING_VALIDATION" | "VALIDATED" | "RELEASED" | "CANCELLED"; [k: string]: unknown };
@@ -12963,6 +13747,11 @@ export interface EventMap {
   "DispenseCompleted": DispenseCompletedEvent;
   "OrderRejected": OrderRejectedEvent;
   "LabResultReleased": LabResultReleasedEvent;
+  "LabReportRevoked": LabReportRevokedEvent;
+  "LabOrderIssued": LabOrderIssuedEvent;
+  "LabOrderCancelled": LabOrderCancelledEvent;
+  "LabOrderSuperseded": LabOrderSupersededEvent;
+  "LabStructuredResultsShared": LabStructuredResultsSharedEvent;
   "LabOrderCreated": LabOrderCreatedEvent;
   "LabOrderStatusChanged": LabOrderStatusChangedEvent;
   "LabCriticalEscalated": LabCriticalEscalatedEvent;

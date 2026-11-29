@@ -2,6 +2,16 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.17.0 (minor, additive; tagged locally `v1.17.0`, registry publish deferred, consumers use the vendored tarball)
+
+Laboratory programme (`_docs/lab/LAB_BACKLOG.md`). Nothing required was added to an existing event; no field, enum value, path or type string was removed or renamed. 1.16.0 payloads validate unchanged.
+
+### Added
+- `LabReportRevoked` (Lab): a signed report version was revoked (ADR-064). Ids, version, closed `reasonCode`; never values or free text.
+- `LabOrderIssued`, `LabOrderCancelled`, `LabOrderSuperseded` (Clinic, Kiorex telemedicine, external intake): electronic laboratory order as an immutable hashed snapshot per version, same conventions as the Prescription events. Needs a consent token; patient self-booking never uses them.
+- `LabStructuredResultsShared` (Lab to a consenting Kiorex vault): structured results with original value, unit, interval, method and performing lab, plus the opaque `verifyRef`. The only lab event that carries values.
+- Examples and TypeScript types are generated. Test `test/lab-1.17.test.ts`; older version-range assertions accept 1.17.
+
 ## 1.16.0 (minor, additive; tagged locally `v1.16.0`, registry publish deferred, consumers use the vendored tarball)
 
 eRx P1-3 (ERX_BACKLOG). Nothing required was added to an existing event; no field, enum value, path or type string was removed or renamed. 1.15.0 payloads validate unchanged.
