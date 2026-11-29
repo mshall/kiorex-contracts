@@ -2564,6 +2564,209 @@ export const EVENT_SCHEMAS = {
       "data"
     ]
   },
+  "PrescriptionCancelled": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PrescriptionCancelled.schema.json",
+    "title": "PrescriptionCancelled",
+    "description": "The issuing Clinic cancelled an issued prescription (1.16.0, additive; eRx P1-3). Consumers (Kiorex vault, Kiorly Pharmacy, any registry) must stop honouring every version of the prescription: Pharmacy refuses to validate or dispense it and shows the cancellation to the pharmacist, Kiorex shows it as cancelled and revokes its tokens. Idempotent on eventId and on prescriptionId (a second cancel changes nothing). Identifiers, a closed reason code and times only: no free text (the doctor's note stays in the Clinic, it can contain clinical content), no patient name, no drug names. A dispense that already happened is not undone by this event.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PrescriptionCancelled"
+      },
+      "aggregateType": {
+        "const": "Prescription"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "prescriptionId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Same id the PrescriptionIssued event used for the cancelled version (encounterId for v1, `<encounterId>:v<N>` for later versions)."
+          },
+          "encounterId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clinicId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Same opaque reference as in PrescriptionIssued; never a national ID."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Snapshot version that was cancelled. Cancelling cancels the whole prescription: all older versions are already superseded."
+          },
+          "digestSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Optional: SHA-256 (hex) of the canonical snapshot that was cancelled, so a consumer can match the exact content it holds."
+          },
+          "reasonCode": {
+            "enum": [
+              "ISSUED_IN_ERROR",
+              "CLINICAL_CHANGE",
+              "PATIENT_REQUEST",
+              "SAFETY",
+              "OTHER"
+            ],
+            "description": "Closed list; wording shown to people is the consumer's, translated EN and AR by the human reviewers."
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cancelledBy": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "description": "Prescriber or supervisor user id at the issuing Clinic (no name)."
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "prescriptionId",
+          "clinicId",
+          "patientRef",
+          "version",
+          "cancelledAt"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PrescriptionSuperseded": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PrescriptionSuperseded.schema.json",
+    "title": "PrescriptionSuperseded",
+    "description": "The issuing Clinic amended and re-signed a prescription; the earlier version is replaced (1.16.0, additive; eRx P1-3). Until 1.16.0 the new version arrived only as a fresh PrescriptionIssued with prescriptionId `<encounterId>:v<N>` and the consumer had to guess it replaced the earlier one. Now the Clinic sends this event for the OLD version, naming the new one. Consumers mark the old version SUPERSEDED, refuse to dispense from it and point to supersededBy; a dispense of the old version that already completed stays on record. Idempotent on eventId and on (prescriptionId, supersededBy). Identifiers and times only.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PrescriptionSuperseded"
+      },
+      "aggregateType": {
+        "const": "Prescription"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "prescriptionId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Id of the version that is no longer valid (as sent in its PrescriptionIssued)."
+          },
+          "supersededBy": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Id of the new version (`<encounterId>:v<N>`), the one PrescriptionIssued carries."
+          },
+          "encounterId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clinicId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Version number of the superseded snapshot."
+          },
+          "supersededByVersion": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "digestSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Optional: digest of the superseded canonical snapshot."
+          },
+          "supersededByDigestSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Optional: digest of the new canonical snapshot."
+          },
+          "reasonCode": {
+            "enum": [
+              "AMENDED",
+              "CORRECTED",
+              "OTHER"
+            ]
+          },
+          "supersededAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "prescriptionId",
+          "supersededBy",
+          "clinicId",
+          "patientRef",
+          "version",
+          "supersededByVersion",
+          "supersededAt"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
   "LabOrderPlaced": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://contracts.kiorex.com/events/LabOrderPlaced.schema.json",
@@ -10206,6 +10409,49 @@ export const EVENT_EXAMPLES = {
       ]
     }
   },
+  "PrescriptionCancelled": {
+    "eventId": "01JF3ZEVTPRESCRIP",
+    "type": "PrescriptionCancelled",
+    "aggregateType": "Prescription",
+    "aggregateId": "rx_01JF3ZC000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "prescriptionId": "rx_01JF3ZC000",
+      "encounterId": "enc_01JF3ZB000",
+      "clinicId": "clinic_01JF3Z7ZZZ",
+      "patientRef": "sub_01JF3Z0001",
+      "version": 1,
+      "reasonCode": "ISSUED_IN_ERROR",
+      "cancelledAt": "2027-03-05T13:00:00.000Z",
+      "cancelledBy": {
+        "id": "clin_01JF3Z7AAA"
+      },
+      "aggregateType": "Prescription",
+      "aggregateId": "rx_01JF3ZC000"
+    }
+  },
+  "PrescriptionSuperseded": {
+    "eventId": "01JF3ZEVTPRESCRIP",
+    "type": "PrescriptionSuperseded",
+    "aggregateType": "Prescription",
+    "aggregateId": "rx_01JF3ZC000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "prescriptionId": "rx_01JF3ZC000",
+      "supersededBy": "rx_01JF3ZC000:v2",
+      "encounterId": "enc_01JF3ZB000",
+      "clinicId": "clinic_01JF3Z7ZZZ",
+      "patientRef": "sub_01JF3Z0001",
+      "version": 1,
+      "supersededByVersion": 2,
+      "reasonCode": "AMENDED",
+      "supersededAt": "2027-03-05T12:30:00.000Z",
+      "aggregateType": "Prescription",
+      "aggregateId": "rx_01JF3ZC000"
+    }
+  },
   "LabOrderPlaced": {
     "eventId": "01JF3ZEVTLABORDER",
     "type": "LabOrderPlaced",
@@ -11915,6 +12161,18 @@ export const EVENT_META = {
     "status": "emitted",
     "schemaFile": "PrescriptionIssued.schema.json"
   },
+  "PrescriptionCancelled": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "Prescription",
+    "status": "v2-draft",
+    "schemaFile": "PrescriptionCancelled.schema.json"
+  },
+  "PrescriptionSuperseded": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "Prescription",
+    "status": "v2-draft",
+    "schemaFile": "PrescriptionSuperseded.schema.json"
+  },
   "LabOrderPlaced": {
     "producer": "kiorly-clinic",
     "aggregateType": "LabOrder",
@@ -12439,7 +12697,7 @@ export const EVENT_META = {
   }
 } as const;
 
-export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed";
+export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed";
 
 export interface EventEnvelope<T extends string = string, D = Record<string, unknown>> {
   eventId: string;
@@ -12495,6 +12753,10 @@ export type WaitlistOfferData = { "offerId": string; "waitlistRef": string; "cli
 export type WaitlistOfferEvent = EventEnvelope<"WAITLIST_OFFER", WaitlistOfferData>;
 export type PrescriptionIssuedData = { "prescriptionId": string; "encounterId"?: string; "clinicId": string; "patientRef": string; "prescriberId": string; "consentToken": string; "issuedAt": string; "aggregateType"?: string; "aggregateId"?: string; "validUntil"?: string; "validityDays"?: number; "prescriber"?: { "id"?: string; "name"?: string; "nameAr"?: string; "licenceNo"?: string; "licenceVerified"?: boolean; "profession"?: string; "specialty"?: string; "facility"?: { "id"?: string; "name"?: string; "nameAr"?: string; [k: string]: unknown }; [k: string]: unknown }; "items": Array<{ "activeIngredient": string; "drugName"?: string; "strength"?: string; "dose"?: string; "quantity": number; "controlled"?: boolean; "form"?: string; "route"?: string; "frequency"?: string; "durationDays"?: number; "refills"?: number; "quantitySource"?: "PRESCRIBER" | "DERIVED" | "UNSPECIFIED"; [k: string]: unknown }>; [k: string]: unknown };
 export type PrescriptionIssuedEvent = EventEnvelope<"PrescriptionIssued", PrescriptionIssuedData>;
+export type PrescriptionCancelledData = { "prescriptionId": string; "encounterId"?: string; "clinicId": string; "patientRef": string; "version": number; "digestSha256"?: string; "reasonCode"?: "ISSUED_IN_ERROR" | "CLINICAL_CHANGE" | "PATIENT_REQUEST" | "SAFETY" | "OTHER"; "cancelledAt": string; "cancelledBy"?: { "id": string; [k: string]: unknown }; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PrescriptionCancelledEvent = EventEnvelope<"PrescriptionCancelled", PrescriptionCancelledData>;
+export type PrescriptionSupersededData = { "prescriptionId": string; "supersededBy": string; "encounterId"?: string; "clinicId": string; "patientRef": string; "version": number; "supersededByVersion": number; "digestSha256"?: string; "supersededByDigestSha256"?: string; "reasonCode"?: "AMENDED" | "CORRECTED" | "OTHER"; "supersededAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PrescriptionSupersededEvent = EventEnvelope<"PrescriptionSuperseded", PrescriptionSupersededData>;
 export type LabOrderPlacedData = { "orderId": string; "encounterId"?: string; "clinicId": string; "patientRef": string; "orderingClinicianId"?: string; "consentToken": string; "orderedAt": string; "appointmentId"?: string; "items": Array<{ "code"?: string; "nameEn": string; "nameAr"?: string; [k: string]: unknown }>; "notes"?: string; "preferredLabId"?: string; "aggregateType"?: string; "aggregateId"?: string; "originEdition"?: "CLINIC" | "NURSE"; "prescriberName"?: string; "identifiersChecked"?: Array<"fullName" | "dateOfBirth" | "phone" | "nationalId" | "externalId">; "patient"?: { "fullName": string; "dateOfBirth"?: string; "sex"?: "M" | "F" | "OTHER" | "UNKNOWN"; "phone"?: string; "preferredLocale"?: "ar" | "en"; [k: string]: unknown }; "nurseCollection"?: { "visitRef": string; "collectorRef": string; "collectorName"?: string; "collectedAt": string; "handedOverAt"?: string; "temperatureC"?: number; "samples": Array<{ "label": string; "specimenType": string; "container"?: string; [k: string]: unknown }>; [k: string]: unknown }; [k: string]: unknown };
 export type LabOrderPlacedEvent = EventEnvelope<"LabOrderPlaced", LabOrderPlacedData>;
 export type OrderReadyData = { "orderId": string; "pharmacyId": string; "branchId"?: string; "readyAt": string; "pharmacistSignoff": { "userId": string; "signedAt": string; [k: string]: unknown }; [k: string]: unknown };
@@ -12693,6 +12955,8 @@ export interface EventMap {
   "RECORD_SHARE_REVOKED": RecordShareRevokedEvent;
   "WAITLIST_OFFER": WaitlistOfferEvent;
   "PrescriptionIssued": PrescriptionIssuedEvent;
+  "PrescriptionCancelled": PrescriptionCancelledEvent;
+  "PrescriptionSuperseded": PrescriptionSupersededEvent;
   "LabOrderPlaced": LabOrderPlacedEvent;
   "OrderReady": OrderReadyEvent;
   "OrderOutForDelivery": OrderOutForDeliveryEvent;

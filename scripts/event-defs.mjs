@@ -285,6 +285,46 @@ export const EVENTS = [
     example: { aggregateId: "rx_01JF3ZC000", data: { prescriptionId: "rx_01JF3ZC000", encounterId: "enc_01JF3ZB000", clinicId: "clinic_01JF3Z7ZZZ", patientRef: "sub_01JF3Z0001", prescriberId: "clin_01JF3Z7AAA", consentToken: "ct_01JF3ZC111", issuedAt: "2027-03-05T11:12:00.000Z", items: [{ activeIngredient: "amoxicillin", strength: "500 mg", quantity: 21 }] } },
   },
   {
+    type: "PrescriptionCancelled", producer: "kiorly-clinic", aggregateType: "Prescription", status: "v2-draft",
+    description: "The issuing Clinic cancelled an issued prescription (1.16.0, additive; eRx P1-3). Consumers (Kiorex vault, Kiorly Pharmacy, any registry) must stop honouring every version of the prescription: Pharmacy refuses to validate or dispense it and shows the cancellation to the pharmacist, Kiorex shows it as cancelled and revokes its tokens. Idempotent on eventId and on prescriptionId (a second cancel changes nothing). Identifiers, a closed reason code and times only: no free text (the doctor's note stays in the Clinic, it can contain clinical content), no patient name, no drug names. A dispense that already happened is not undone by this event.",
+    data: {
+      properties: {
+        prescriptionId: { ...ID, description: "Same id the PrescriptionIssued event used for the cancelled version (encounterId for v1, `<encounterId>:v<N>` for later versions)." },
+        encounterId: ID, clinicId: ID,
+        patientRef: { type: "string", minLength: 1, description: "Same opaque reference as in PrescriptionIssued; never a national ID." },
+        version: { type: "integer", minimum: 1, description: "Snapshot version that was cancelled. Cancelling cancels the whole prescription: all older versions are already superseded." },
+        digestSha256: { type: "string", pattern: "^[a-f0-9]{64}$", description: "Optional: SHA-256 (hex) of the canonical snapshot that was cancelled, so a consumer can match the exact content it holds." },
+        reasonCode: { enum: ["ISSUED_IN_ERROR", "CLINICAL_CHANGE", "PATIENT_REQUEST", "SAFETY", "OTHER"], description: "Closed list; wording shown to people is the consumer's, translated EN and AR by the human reviewers." },
+        cancelledAt: TS,
+        cancelledBy: { type: "object", properties: { id: ID }, required: ["id"], description: "Prescriber or supervisor user id at the issuing Clinic (no name)." },
+        ...AGG,
+      },
+      required: ["prescriptionId", "clinicId", "patientRef", "version", "cancelledAt"],
+    },
+    example: { aggregateId: "rx_01JF3ZC000", data: { prescriptionId: "rx_01JF3ZC000", encounterId: "enc_01JF3ZB000", clinicId: "clinic_01JF3Z7ZZZ", patientRef: "sub_01JF3Z0001", version: 1, reasonCode: "ISSUED_IN_ERROR", cancelledAt: "2027-03-05T13:00:00.000Z", cancelledBy: { id: "clin_01JF3Z7AAA" }, aggregateType: "Prescription", aggregateId: "rx_01JF3ZC000" } },
+  },
+  {
+    type: "PrescriptionSuperseded", producer: "kiorly-clinic", aggregateType: "Prescription", status: "v2-draft",
+    description: "The issuing Clinic amended and re-signed a prescription; the earlier version is replaced (1.16.0, additive; eRx P1-3). Until 1.16.0 the new version arrived only as a fresh PrescriptionIssued with prescriptionId `<encounterId>:v<N>` and the consumer had to guess it replaced the earlier one. Now the Clinic sends this event for the OLD version, naming the new one. Consumers mark the old version SUPERSEDED, refuse to dispense from it and point to supersededBy; a dispense of the old version that already completed stays on record. Idempotent on eventId and on (prescriptionId, supersededBy). Identifiers and times only.",
+    data: {
+      properties: {
+        prescriptionId: { ...ID, description: "Id of the version that is no longer valid (as sent in its PrescriptionIssued)." },
+        supersededBy: { ...ID, description: "Id of the new version (`<encounterId>:v<N>`), the one PrescriptionIssued carries." },
+        encounterId: ID, clinicId: ID,
+        patientRef: { type: "string", minLength: 1 },
+        version: { type: "integer", minimum: 1, description: "Version number of the superseded snapshot." },
+        supersededByVersion: { type: "integer", minimum: 2 },
+        digestSha256: { type: "string", pattern: "^[a-f0-9]{64}$", description: "Optional: digest of the superseded canonical snapshot." },
+        supersededByDigestSha256: { type: "string", pattern: "^[a-f0-9]{64}$", description: "Optional: digest of the new canonical snapshot." },
+        reasonCode: { enum: ["AMENDED", "CORRECTED", "OTHER"] },
+        supersededAt: TS,
+        ...AGG,
+      },
+      required: ["prescriptionId", "supersededBy", "clinicId", "patientRef", "version", "supersededByVersion", "supersededAt"],
+    },
+    example: { aggregateId: "rx_01JF3ZC000", data: { prescriptionId: "rx_01JF3ZC000", supersededBy: "rx_01JF3ZC000:v2", encounterId: "enc_01JF3ZB000", clinicId: "clinic_01JF3Z7ZZZ", patientRef: "sub_01JF3Z0001", version: 1, supersededByVersion: 2, reasonCode: "AMENDED", supersededAt: "2027-03-05T12:30:00.000Z", aggregateType: "Prescription", aggregateId: "rx_01JF3ZC000" } },
+  },
+  {
     type: "LabOrderPlaced", producer: "kiorly-clinic", aggregateType: "LabOrder", status: "emitted",
     description: "Kiorly Clinic handed a lab order to Kiorly Lab via Kiorex (KCV204, clinic.lab_order_handoff). A patient consent token (LAB_RESULTS record-share grant) is required. One event per order. Additive in 1.1.0; 1.6.0 adds the optional Nurse-edition fields (originEdition, prescriberName, identifiersChecked, patient, nurseCollection).",
     data: {

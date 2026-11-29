@@ -2,6 +2,18 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.16.0 (minor, additive; tagged locally `v1.16.0`, registry publish deferred, consumers use the vendored tarball)
+
+eRx P1-3 (ERX_BACKLOG). Nothing required was added to an existing event; no field, enum value, path or type string was removed or renamed. 1.15.0 payloads validate unchanged.
+
+### Added
+- Event `PrescriptionCancelled` (Clinic to Pharmacy and the Kiorex vault, status v2-draft: the Clinic emitter is P2-6): `prescriptionId` (the id `PrescriptionIssued` used for that version), `clinicId`, `patientRef`, `version`, `cancelledAt` required; optional `encounterId`, `digestSha256` (hex of the cancelled canonical snapshot), closed `reasonCode` (`ISSUED_IN_ERROR | CLINICAL_CHANGE | PATIENT_REQUEST | SAFETY | OTHER`), `cancelledBy.id`. No free text, no patient name, no drug names (the doctor's note stays in the Clinic). Consumers stop honouring every version; a dispense already completed is not undone.
+- Event `PrescriptionSuperseded` (Clinic, status v2-draft): sent for the OLD version after an amend and re-sign, naming `supersededBy` (the `<encounterId>:v<N>` id that the new `PrescriptionIssued` carries) and `supersededByVersion`; optional digests of both snapshots and `reasonCode` (`AMENDED | CORRECTED | OTHER`). Replaces the consumer-side guess documented in 1.15 ("treat the `:vN` id as a replacement").
+- Both are idempotent on `eventId` (and on the prescription ids); examples and TypeScript types are generated. Test `test/erx-1.16.test.ts`; the version-range assertions of older tests accept 1.16.
+
+### Not in 1.16.0 (still needs P1-1 and founder decisions D-1 to D-5)
+- The `ErxDocument` schema, the registry events (`RxClaimed`, `RxDispensed`, `RxClaimReleased`, `RxStatusChanged`) and the registry and verify OpenAPI. The shared logic lives in `@kiorex/erx-core` (separate package) so the contract does not duplicate it.
+
 ## 1.15.0 (minor, additive; tagged locally `v1.15.0`, registry publish deferred, consumers use the vendored tarball)
 
 eRx P0-5 / P0-6 (ERX_BACKLOG). Nothing required was added; no field, enum value, path or type string was removed or renamed.

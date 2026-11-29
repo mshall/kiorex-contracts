@@ -180,6 +180,22 @@
       "status": "emitted"
     },
     {
+      "type": "PrescriptionCancelled",
+      "aliases": [],
+      "file": "PrescriptionCancelled",
+      "producer": "kiorly-clinic",
+      "aggregateType": "Prescription",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PrescriptionSuperseded",
+      "aliases": [],
+      "file": "PrescriptionSuperseded",
+      "producer": "kiorly-clinic",
+      "aggregateType": "Prescription",
+      "status": "v2-draft"
+    },
+    {
       "type": "LabOrderPlaced",
       "aliases": [],
       "file": "LabOrderPlaced",
