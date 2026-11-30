@@ -101,6 +101,79 @@ const chargeProps = {
 };
 
 /** Each def: type, aliases?, producer, aggregateType, status ('emitted'|'v2-draft'|'kiorly-extra'), description, data schema, example (data + aggregateId), kxNote? */
+
+// ---- 1.21.0 patient identity events (helper; payload shapes mirror the engine builders exactly) ----
+const PI_ID = { type: "string", minLength: 1, maxLength: 128 };
+const PI_CODE = { type: "string", minLength: 1, maxLength: 64 };
+const PI_COUNT = { type: "integer", minimum: 0 };
+const PI_ENV = {
+  eventVersion: { const: 1, description: "Engine event version (additive, 1.21.0)." },
+  tenantId: PI_ID,
+  correlationId: PI_ID,
+};
+const PI_AGG = {
+  aggregateType: { type: "string", description: "Injected by the Kiorly outbox; mirrors the envelope field." },
+  aggregateId: { type: "string", description: "Injected by the Kiorly outbox; mirrors the envelope field." },
+};
+const piEvent = (type, producer, aggregateType, aggregateId, description, fields, required, example) => ({
+  type, producer, aggregateType, status: "v2-draft", group: "patient-identity",
+  description: `${description} (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.`,
+  data: {
+    properties: { ...fields, ...PI_ENV, ...PI_AGG },
+    required: [...required, "eventVersion", "tenantId", "correlationId"],
+    additionalProperties: false,
+  },
+  example: { aggregateId, data: { ...example, eventVersion: 1, tenantId: "tenant_01JF6P0000", correlationId: "corr_01JF6P0001", aggregateType, aggregateId } },
+});
+const PI_STR_ARR = { type: "array", items: PI_CODE, maxItems: 64 };
+const PATIENT_IDENTITY_EVENTS = [
+  piEvent("PatientRegistrationStarted", "kiorly-clinic", "PatientRegistration", "reg_01JF6P1000", "A patient registration (front desk, QR self-registration, kiosk, WhatsApp or voice draft) was started",
+    { registrationId: PI_ID, branchId: PI_ID, channel: PI_CODE }, ["registrationId", "branchId", "channel"],
+    { registrationId: "reg_01JF6P1000", branchId: "branch_01JF6P2000", channel: "QR_SELF" }),
+  piEvent("PatientRegistrationCompleted", "kiorly-clinic", "PatientRegistration", "reg_01JF6P1000", "A patient registration completed and produced a patient identity",
+    { registrationId: PI_ID, patientId: PI_ID, level: PI_CODE, channel: PI_CODE }, ["registrationId", "patientId", "level", "channel"],
+    { registrationId: "reg_01JF6P1000", patientId: "pat_01JF6P3000", level: "BASIC", channel: "QR_SELF" }),
+  piEvent("PatientRegistrationFailed", "kiorly-clinic", "PatientRegistration", "reg_01JF6P1000", "A patient registration failed; closed reason code only",
+    { registrationId: PI_ID, reasonCode: PI_CODE }, ["registrationId", "reasonCode"],
+    { registrationId: "reg_01JF6P1000", reasonCode: "NID_INVALID" }),
+  piEvent("PatientIdentityCreated", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "A new patient identity was created at an identity level",
+    { patientId: PI_ID, identityLevel: PI_CODE }, ["patientId", "identityLevel"],
+    { patientId: "pat_01JF6P3000", identityLevel: "BASIC" }),
+  piEvent("PatientIdentityVerified", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "A patient identity was verified by a method and reached an identity level",
+    { patientId: PI_ID, method: PI_CODE, identityLevel: PI_CODE }, ["patientId", "method", "identityLevel"],
+    { patientId: "pat_01JF6P3000", method: "NID_CHECKSUM", identityLevel: "VERIFIED" }),
+  piEvent("PatientIdentityMatched", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "The identity match engine compared a patient with a candidate and produced an outcome and a score",
+    { patientId: PI_ID, candidatePatientId: PI_ID, outcome: PI_CODE, score: { type: "number" } }, ["patientId", "candidatePatientId", "outcome", "score"],
+    { patientId: "pat_01JF6P3000", candidatePatientId: "pat_01JF6P3001", outcome: "REVIEW", score: 0.82 }),
+  piEvent("PatientIdentityConflictDetected", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "A conflict between two patient identities was detected; closed conflict codes only",
+    { patientId: PI_ID, otherPatientId: PI_ID, conflictCodes: PI_STR_ARR }, ["patientId", "otherPatientId", "conflictCodes"],
+    { patientId: "pat_01JF6P3000", otherPatientId: "pat_01JF6P3001", conflictCodes: ["NID_MISMATCH"] }),
+  piEvent("PatientProfileUpdated", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "A patient profile was updated; field names only, never values",
+    { patientId: PI_ID, changedFields: PI_STR_ARR }, ["patientId", "changedFields"],
+    { patientId: "pat_01JF6P3000", changedFields: ["mobile", "address"] }),
+  piEvent("PatientRecordLinked", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "A record was linked to a patient identity",
+    { patientId: PI_ID, linkedRecordType: PI_CODE, linkedRecordId: PI_ID }, ["patientId", "linkedRecordType", "linkedRecordId"],
+    { patientId: "pat_01JF6P3000", linkedRecordType: "APPOINTMENT", linkedRecordId: "appt_01JF6P4000" }),
+  piEvent("PatientIdentityMerged", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "Two patient identities were merged into a survivor",
+    { survivorPatientId: PI_ID, mergedPatientId: PI_ID, mergeId: PI_ID }, ["survivorPatientId", "mergedPatientId", "mergeId"],
+    { survivorPatientId: "pat_01JF6P3000", mergedPatientId: "pat_01JF6P3001", mergeId: "mrg_01JF6P5000" }),
+  piEvent("PatientConsentGranted", "kiorly-clinic", "PatientConsent", "cns_01JF6P6000", "A patient granted a consent for a purpose and scope",
+    { patientId: PI_ID, consentId: PI_ID, purposeCode: PI_CODE, scopeCode: PI_CODE }, ["patientId", "consentId", "purposeCode", "scopeCode"],
+    { patientId: "pat_01JF6P3000", consentId: "cns_01JF6P6000", purposeCode: "TREATMENT", scopeCode: "CLINIC" }),
+  piEvent("PatientConsentRevoked", "kiorly-clinic", "PatientConsent", "cns_01JF6P6000", "A patient revoked a consent",
+    { patientId: PI_ID, consentId: PI_ID, purposeCode: PI_CODE }, ["patientId", "consentId", "purposeCode"],
+    { patientId: "pat_01JF6P3000", consentId: "cns_01JF6P6000", purposeCode: "TREATMENT" }),
+  piEvent("PatientRelationshipCreated", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "A relationship (guardian, dependant, family) between a patient and another person was created",
+    { patientId: PI_ID, relatedPersonId: PI_ID, relationshipType: PI_CODE }, ["patientId", "relatedPersonId", "relationshipType"],
+    { patientId: "pat_01JF6P3000", relatedPersonId: "pat_01JF6P3002", relationshipType: "GUARDIAN" }),
+  piEvent("PatientMigrationCompleted", "kiorly-clinic", "PatientMigration", "mig_01JF6P7000", "A patient data migration run completed; counts only",
+    { migrationId: PI_ID, created: PI_COUNT, skipped: PI_COUNT, review: PI_COUNT, conflicts: PI_COUNT, invalid: PI_COUNT }, ["migrationId", "created", "skipped", "review", "conflicts", "invalid"],
+    { migrationId: "mig_01JF6P7000", created: 120, skipped: 4, review: 7, conflicts: 2, invalid: 1 }),
+  piEvent("HealthPassportRedeemed", "kiorex", "HealthPassport", "jti_01JF6P8000", "A Kiorex health passport token was redeemed by a provider tenant for a purpose",
+    { subjectRef: PI_ID, jti: PI_ID, purpose: PI_CODE, providerTenantId: PI_ID }, ["subjectRef", "jti", "purpose", "providerTenantId"],
+    { subjectRef: "sub_01JF3Z0001", jti: "jti_01JF6P8000", purpose: "TREATMENT", providerTenantId: "tenant_01JF6P9000" }),
+];
+
 export const EVENTS = [
   {
     type: "APPOINTMENT_CONFIRMED", producer: "kiorly-clinic", aggregateType: "Appointment", status: "emitted",
@@ -1123,6 +1196,8 @@ export const EVENTS = [
     },
     example: { aggregateId: "rp_01JF5R1000", data: { findingId: "cf_01JF5R3000", reportId: "rp_01JF5R1000", organizationId: "org_01JF5R2000", toLevel: 2, escalatedAt: "2027-03-05T09:30:00.000Z" } },
   },
+  // ---- 1.21.0 Patient identity programme (additive). Opaque ids, closed codes, counts and timestamps only: never names, phones, national ids, dates of birth, addresses, e-mail or free text. Mirrors @kiorex/patient-identity src/events.ts. ----
+  ...PATIENT_IDENTITY_EVENTS,
 ];
 
 export const ENVELOPE = {

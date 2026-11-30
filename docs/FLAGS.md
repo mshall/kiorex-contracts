@@ -81,5 +81,14 @@ Snapshot of `flags/catalogue.json` (KX-08 section 09; default state **ON**). Rul
 | `dental.lab_work_orders` | kiorly-dental | Launch-locked | global, market, org | `dental.enabled` | yes (GDN1) | New dental lab work orders cannot be created; existing work orders stay readable and finish their lifecycle |
 | `dental.staff_app` | kiorly-dental | Launch-locked | global, market, org | `dental.enabled` | yes (GDN1) | Dental screens hidden in the Kiorly staff app; records stay readable on the web |
 | `dental.ai` | kiorly-dental | Launch-locked | global, market, org | `dental.enabled`, `ai_assistant` | yes (GDN1) | Dental AI suggestions hidden; signed dental records unaffected |
+| `patients.identity_match` | kiorly-clinic | Module | global, market, org |  | no | No match suggestions on new registrations; staff search and manual merge review remain; existing identities and drafts unchanged |
+| `patients.self_registration` | kiorly-clinic | Module | global, market, org |  | no | QR self-registration links stop accepting new drafts; front-desk registration unaffected; submitted drafts stay reviewable |
+| `patients.voice_draft` | kiorly-clinic | AI | global, market, org |  | no | Voice-to-draft hidden; staff type the registration; saved drafts stay reviewable |
+| `patients.id_ocr_draft` | kiorly-clinic | AI | global, market, org |  | no | ID-card scan prefill hidden; staff type the fields; saved drafts stay reviewable |
+| `patients.kiosk` | kiorly-clinic | Module | global, market, org | `patients.self_registration` | no | Kiosk registration mode unavailable; QR and front-desk registration unaffected; submitted drafts stay reviewable |
+| `patients.whatsapp_onboarding` | kiorly-clinic | Integration | global, market, org | `patients.self_registration`, `whatsapp_reminders` | no | No new WhatsApp onboarding links are sent; QR and front-desk registration unaffected; existing drafts stay reviewable |
+| `patients.offline_drafts` | kiorly-clinic | Module | global, market, org |  | no | Offline draft capture hidden in the staff app; drafts already queued still sync and stay reviewable |
+| `patients.onboarding_analytics` | kiorly-clinic | Module | global, market, org |  | no | Registration funnel analytics stop updating; stored aggregates stay readable |
+| `kiorex.health_passport` | kiorex | Module | global, market |  | no | New health passports cannot be issued or redeemed; existing records and consents stay readable and exportable |
 
 Back to the [README](../README.md) · [Docs index](INDEX.md)

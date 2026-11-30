@@ -11176,6 +11176,1201 @@ export const EVENT_SCHEMAS = {
       "aggregateType",
       "data"
     ]
+  },
+  "PatientRegistrationStarted": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PatientRegistrationStarted.schema.json",
+    "title": "PatientRegistrationStarted",
+    "description": "A patient registration (front desk, QR self-registration, kiosk, WhatsApp or voice draft) was started (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PatientRegistrationStarted"
+      },
+      "aggregateType": {
+        "const": "PatientRegistration"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "registrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "branchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "registrationId",
+          "branchId",
+          "channel",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PatientRegistrationCompleted": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PatientRegistrationCompleted.schema.json",
+    "title": "PatientRegistrationCompleted",
+    "description": "A patient registration completed and produced a patient identity (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PatientRegistrationCompleted"
+      },
+      "aggregateType": {
+        "const": "PatientRegistration"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "registrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "patientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "level": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "registrationId",
+          "patientId",
+          "level",
+          "channel",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PatientRegistrationFailed": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PatientRegistrationFailed.schema.json",
+    "title": "PatientRegistrationFailed",
+    "description": "A patient registration failed; closed reason code only (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PatientRegistrationFailed"
+      },
+      "aggregateType": {
+        "const": "PatientRegistration"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "registrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "reasonCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "registrationId",
+          "reasonCode",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PatientIdentityCreated": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PatientIdentityCreated.schema.json",
+    "title": "PatientIdentityCreated",
+    "description": "A new patient identity was created at an identity level (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PatientIdentityCreated"
+      },
+      "aggregateType": {
+        "const": "PatientIdentity"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "identityLevel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "patientId",
+          "identityLevel",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PatientIdentityVerified": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PatientIdentityVerified.schema.json",
+    "title": "PatientIdentityVerified",
+    "description": "A patient identity was verified by a method and reached an identity level (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PatientIdentityVerified"
+      },
+      "aggregateType": {
+        "const": "PatientIdentity"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "identityLevel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "patientId",
+          "method",
+          "identityLevel",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PatientIdentityMatched": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PatientIdentityMatched.schema.json",
+    "title": "PatientIdentityMatched",
+    "description": "The identity match engine compared a patient with a candidate and produced an outcome and a score (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PatientIdentityMatched"
+      },
+      "aggregateType": {
+        "const": "PatientIdentity"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "candidatePatientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "outcome": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "score": {
+            "type": "number"
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "patientId",
+          "candidatePatientId",
+          "outcome",
+          "score",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PatientIdentityConflictDetected": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PatientIdentityConflictDetected.schema.json",
+    "title": "PatientIdentityConflictDetected",
+    "description": "A conflict between two patient identities was detected; closed conflict codes only (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PatientIdentityConflictDetected"
+      },
+      "aggregateType": {
+        "const": "PatientIdentity"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "otherPatientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "conflictCodes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 64
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "patientId",
+          "otherPatientId",
+          "conflictCodes",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PatientProfileUpdated": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PatientProfileUpdated.schema.json",
+    "title": "PatientProfileUpdated",
+    "description": "A patient profile was updated; field names only, never values (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PatientProfileUpdated"
+      },
+      "aggregateType": {
+        "const": "PatientIdentity"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "changedFields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 64
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "patientId",
+          "changedFields",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PatientRecordLinked": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PatientRecordLinked.schema.json",
+    "title": "PatientRecordLinked",
+    "description": "A record was linked to a patient identity (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PatientRecordLinked"
+      },
+      "aggregateType": {
+        "const": "PatientIdentity"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "linkedRecordType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "linkedRecordId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "patientId",
+          "linkedRecordType",
+          "linkedRecordId",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PatientIdentityMerged": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PatientIdentityMerged.schema.json",
+    "title": "PatientIdentityMerged",
+    "description": "Two patient identities were merged into a survivor (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PatientIdentityMerged"
+      },
+      "aggregateType": {
+        "const": "PatientIdentity"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "survivorPatientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "mergedPatientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "mergeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "survivorPatientId",
+          "mergedPatientId",
+          "mergeId",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PatientConsentGranted": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PatientConsentGranted.schema.json",
+    "title": "PatientConsentGranted",
+    "description": "A patient granted a consent for a purpose and scope (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PatientConsentGranted"
+      },
+      "aggregateType": {
+        "const": "PatientConsent"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "consentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "purposeCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "scopeCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "patientId",
+          "consentId",
+          "purposeCode",
+          "scopeCode",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PatientConsentRevoked": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PatientConsentRevoked.schema.json",
+    "title": "PatientConsentRevoked",
+    "description": "A patient revoked a consent (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PatientConsentRevoked"
+      },
+      "aggregateType": {
+        "const": "PatientConsent"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "consentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "purposeCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "patientId",
+          "consentId",
+          "purposeCode",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PatientRelationshipCreated": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PatientRelationshipCreated.schema.json",
+    "title": "PatientRelationshipCreated",
+    "description": "A relationship (guardian, dependant, family) between a patient and another person was created (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PatientRelationshipCreated"
+      },
+      "aggregateType": {
+        "const": "PatientIdentity"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "relatedPersonId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "relationshipType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "patientId",
+          "relatedPersonId",
+          "relationshipType",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PatientMigrationCompleted": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PatientMigrationCompleted.schema.json",
+    "title": "PatientMigrationCompleted",
+    "description": "A patient data migration run completed; counts only (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PatientMigrationCompleted"
+      },
+      "aggregateType": {
+        "const": "PatientMigration"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "migrationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "created": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "review": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "conflicts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "invalid": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "migrationId",
+          "created",
+          "skipped",
+          "review",
+          "conflicts",
+          "invalid",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "HealthPassportRedeemed": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/HealthPassportRedeemed.schema.json",
+    "title": "HealthPassportRedeemed",
+    "description": "A Kiorex health passport token was redeemed by a provider tenant for a purpose (1.21.0, additive). Minimal PII: opaque ids, closed codes, counts and timestamps only; never a name, phone, national id, date of birth, address, e-mail or free text. Consumers look the person up by opaque id through an authorised API.",
+    "x-producer": "kiorex",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "HealthPassportRedeemed"
+      },
+      "aggregateType": {
+        "const": "HealthPassport"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "subjectRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "jti": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "providerTenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "eventVersion": {
+            "const": 1,
+            "description": "Engine event version (additive, 1.21.0)."
+          },
+          "tenantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "subjectRef",
+          "jti",
+          "purpose",
+          "providerTenantId",
+          "eventVersion",
+          "tenantId",
+          "correlationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
   }
 } as const;
 
@@ -13441,6 +14636,284 @@ export const EVENT_EXAMPLES = {
       "toLevel": 2,
       "escalatedAt": "2027-03-05T09:30:00.000Z"
     }
+  },
+  "PatientRegistrationStarted": {
+    "eventId": "01JF3ZEVTPATIENTR",
+    "type": "PatientRegistrationStarted",
+    "aggregateType": "PatientRegistration",
+    "aggregateId": "reg_01JF6P1000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "registrationId": "reg_01JF6P1000",
+      "branchId": "branch_01JF6P2000",
+      "channel": "QR_SELF",
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "PatientRegistration",
+      "aggregateId": "reg_01JF6P1000"
+    }
+  },
+  "PatientRegistrationCompleted": {
+    "eventId": "01JF3ZEVTPATIENTR",
+    "type": "PatientRegistrationCompleted",
+    "aggregateType": "PatientRegistration",
+    "aggregateId": "reg_01JF6P1000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "registrationId": "reg_01JF6P1000",
+      "patientId": "pat_01JF6P3000",
+      "level": "BASIC",
+      "channel": "QR_SELF",
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "PatientRegistration",
+      "aggregateId": "reg_01JF6P1000"
+    }
+  },
+  "PatientRegistrationFailed": {
+    "eventId": "01JF3ZEVTPATIENTR",
+    "type": "PatientRegistrationFailed",
+    "aggregateType": "PatientRegistration",
+    "aggregateId": "reg_01JF6P1000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "registrationId": "reg_01JF6P1000",
+      "reasonCode": "NID_INVALID",
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "PatientRegistration",
+      "aggregateId": "reg_01JF6P1000"
+    }
+  },
+  "PatientIdentityCreated": {
+    "eventId": "01JF3ZEVTPATIENTI",
+    "type": "PatientIdentityCreated",
+    "aggregateType": "PatientIdentity",
+    "aggregateId": "pat_01JF6P3000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "patientId": "pat_01JF6P3000",
+      "identityLevel": "BASIC",
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "PatientIdentity",
+      "aggregateId": "pat_01JF6P3000"
+    }
+  },
+  "PatientIdentityVerified": {
+    "eventId": "01JF3ZEVTPATIENTI",
+    "type": "PatientIdentityVerified",
+    "aggregateType": "PatientIdentity",
+    "aggregateId": "pat_01JF6P3000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "patientId": "pat_01JF6P3000",
+      "method": "NID_CHECKSUM",
+      "identityLevel": "VERIFIED",
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "PatientIdentity",
+      "aggregateId": "pat_01JF6P3000"
+    }
+  },
+  "PatientIdentityMatched": {
+    "eventId": "01JF3ZEVTPATIENTI",
+    "type": "PatientIdentityMatched",
+    "aggregateType": "PatientIdentity",
+    "aggregateId": "pat_01JF6P3000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "patientId": "pat_01JF6P3000",
+      "candidatePatientId": "pat_01JF6P3001",
+      "outcome": "REVIEW",
+      "score": 0.82,
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "PatientIdentity",
+      "aggregateId": "pat_01JF6P3000"
+    }
+  },
+  "PatientIdentityConflictDetected": {
+    "eventId": "01JF3ZEVTPATIENTI",
+    "type": "PatientIdentityConflictDetected",
+    "aggregateType": "PatientIdentity",
+    "aggregateId": "pat_01JF6P3000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "patientId": "pat_01JF6P3000",
+      "otherPatientId": "pat_01JF6P3001",
+      "conflictCodes": [
+        "NID_MISMATCH"
+      ],
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "PatientIdentity",
+      "aggregateId": "pat_01JF6P3000"
+    }
+  },
+  "PatientProfileUpdated": {
+    "eventId": "01JF3ZEVTPATIENTP",
+    "type": "PatientProfileUpdated",
+    "aggregateType": "PatientIdentity",
+    "aggregateId": "pat_01JF6P3000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "patientId": "pat_01JF6P3000",
+      "changedFields": [
+        "mobile",
+        "address"
+      ],
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "PatientIdentity",
+      "aggregateId": "pat_01JF6P3000"
+    }
+  },
+  "PatientRecordLinked": {
+    "eventId": "01JF3ZEVTPATIENTR",
+    "type": "PatientRecordLinked",
+    "aggregateType": "PatientIdentity",
+    "aggregateId": "pat_01JF6P3000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "patientId": "pat_01JF6P3000",
+      "linkedRecordType": "APPOINTMENT",
+      "linkedRecordId": "appt_01JF6P4000",
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "PatientIdentity",
+      "aggregateId": "pat_01JF6P3000"
+    }
+  },
+  "PatientIdentityMerged": {
+    "eventId": "01JF3ZEVTPATIENTI",
+    "type": "PatientIdentityMerged",
+    "aggregateType": "PatientIdentity",
+    "aggregateId": "pat_01JF6P3000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "survivorPatientId": "pat_01JF6P3000",
+      "mergedPatientId": "pat_01JF6P3001",
+      "mergeId": "mrg_01JF6P5000",
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "PatientIdentity",
+      "aggregateId": "pat_01JF6P3000"
+    }
+  },
+  "PatientConsentGranted": {
+    "eventId": "01JF3ZEVTPATIENTC",
+    "type": "PatientConsentGranted",
+    "aggregateType": "PatientConsent",
+    "aggregateId": "cns_01JF6P6000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "patientId": "pat_01JF6P3000",
+      "consentId": "cns_01JF6P6000",
+      "purposeCode": "TREATMENT",
+      "scopeCode": "CLINIC",
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "PatientConsent",
+      "aggregateId": "cns_01JF6P6000"
+    }
+  },
+  "PatientConsentRevoked": {
+    "eventId": "01JF3ZEVTPATIENTC",
+    "type": "PatientConsentRevoked",
+    "aggregateType": "PatientConsent",
+    "aggregateId": "cns_01JF6P6000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "patientId": "pat_01JF6P3000",
+      "consentId": "cns_01JF6P6000",
+      "purposeCode": "TREATMENT",
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "PatientConsent",
+      "aggregateId": "cns_01JF6P6000"
+    }
+  },
+  "PatientRelationshipCreated": {
+    "eventId": "01JF3ZEVTPATIENTR",
+    "type": "PatientRelationshipCreated",
+    "aggregateType": "PatientIdentity",
+    "aggregateId": "pat_01JF6P3000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "patientId": "pat_01JF6P3000",
+      "relatedPersonId": "pat_01JF6P3002",
+      "relationshipType": "GUARDIAN",
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "PatientIdentity",
+      "aggregateId": "pat_01JF6P3000"
+    }
+  },
+  "PatientMigrationCompleted": {
+    "eventId": "01JF3ZEVTPATIENTM",
+    "type": "PatientMigrationCompleted",
+    "aggregateType": "PatientMigration",
+    "aggregateId": "mig_01JF6P7000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "migrationId": "mig_01JF6P7000",
+      "created": 120,
+      "skipped": 4,
+      "review": 7,
+      "conflicts": 2,
+      "invalid": 1,
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "PatientMigration",
+      "aggregateId": "mig_01JF6P7000"
+    }
+  },
+  "HealthPassportRedeemed": {
+    "eventId": "01JF3ZEVTHEALTHPA",
+    "type": "HealthPassportRedeemed",
+    "aggregateType": "HealthPassport",
+    "aggregateId": "jti_01JF6P8000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "subjectRef": "sub_01JF3Z0001",
+      "jti": "jti_01JF6P8000",
+      "purpose": "TREATMENT",
+      "providerTenantId": "tenant_01JF6P9000",
+      "eventVersion": 1,
+      "tenantId": "tenant_01JF6P0000",
+      "correlationId": "corr_01JF6P0001",
+      "aggregateType": "HealthPassport",
+      "aggregateId": "jti_01JF6P8000"
+    }
   }
 } as const;
 
@@ -14181,10 +15654,100 @@ export const EVENT_META = {
     "aggregateType": "RadiologyReport",
     "status": "v2-draft",
     "schemaFile": "RadiologyCriticalFindingEscalated.schema.json"
+  },
+  "PatientRegistrationStarted": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "PatientRegistration",
+    "status": "v2-draft",
+    "schemaFile": "PatientRegistrationStarted.schema.json"
+  },
+  "PatientRegistrationCompleted": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "PatientRegistration",
+    "status": "v2-draft",
+    "schemaFile": "PatientRegistrationCompleted.schema.json"
+  },
+  "PatientRegistrationFailed": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "PatientRegistration",
+    "status": "v2-draft",
+    "schemaFile": "PatientRegistrationFailed.schema.json"
+  },
+  "PatientIdentityCreated": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "PatientIdentity",
+    "status": "v2-draft",
+    "schemaFile": "PatientIdentityCreated.schema.json"
+  },
+  "PatientIdentityVerified": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "PatientIdentity",
+    "status": "v2-draft",
+    "schemaFile": "PatientIdentityVerified.schema.json"
+  },
+  "PatientIdentityMatched": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "PatientIdentity",
+    "status": "v2-draft",
+    "schemaFile": "PatientIdentityMatched.schema.json"
+  },
+  "PatientIdentityConflictDetected": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "PatientIdentity",
+    "status": "v2-draft",
+    "schemaFile": "PatientIdentityConflictDetected.schema.json"
+  },
+  "PatientProfileUpdated": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "PatientIdentity",
+    "status": "v2-draft",
+    "schemaFile": "PatientProfileUpdated.schema.json"
+  },
+  "PatientRecordLinked": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "PatientIdentity",
+    "status": "v2-draft",
+    "schemaFile": "PatientRecordLinked.schema.json"
+  },
+  "PatientIdentityMerged": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "PatientIdentity",
+    "status": "v2-draft",
+    "schemaFile": "PatientIdentityMerged.schema.json"
+  },
+  "PatientConsentGranted": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "PatientConsent",
+    "status": "v2-draft",
+    "schemaFile": "PatientConsentGranted.schema.json"
+  },
+  "PatientConsentRevoked": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "PatientConsent",
+    "status": "v2-draft",
+    "schemaFile": "PatientConsentRevoked.schema.json"
+  },
+  "PatientRelationshipCreated": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "PatientIdentity",
+    "status": "v2-draft",
+    "schemaFile": "PatientRelationshipCreated.schema.json"
+  },
+  "PatientMigrationCompleted": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "PatientMigration",
+    "status": "v2-draft",
+    "schemaFile": "PatientMigrationCompleted.schema.json"
+  },
+  "HealthPassportRedeemed": {
+    "producer": "kiorex",
+    "aggregateType": "HealthPassport",
+    "status": "v2-draft",
+    "schemaFile": "HealthPassportRedeemed.schema.json"
   }
 } as const;
 
-export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated";
+export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed";
 
 export interface EventEnvelope<T extends string = string, D = Record<string, unknown>> {
   eventId: string;
@@ -14440,6 +16003,36 @@ export type RadiologyReportReleasedData = { "reportId": string; "versionNo": num
 export type RadiologyReportReleasedEvent = EventEnvelope<"RadiologyReportReleased", RadiologyReportReleasedData>;
 export type RadiologyCriticalFindingEscalatedData = { "findingId": string; "reportId": string; "organizationId": string; "toLevel": number; "escalatedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type RadiologyCriticalFindingEscalatedEvent = EventEnvelope<"RadiologyCriticalFindingEscalated", RadiologyCriticalFindingEscalatedData>;
+export type PatientRegistrationStartedData = { "registrationId": string; "branchId": string; "channel": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PatientRegistrationStartedEvent = EventEnvelope<"PatientRegistrationStarted", PatientRegistrationStartedData>;
+export type PatientRegistrationCompletedData = { "registrationId": string; "patientId": string; "level": string; "channel": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PatientRegistrationCompletedEvent = EventEnvelope<"PatientRegistrationCompleted", PatientRegistrationCompletedData>;
+export type PatientRegistrationFailedData = { "registrationId": string; "reasonCode": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PatientRegistrationFailedEvent = EventEnvelope<"PatientRegistrationFailed", PatientRegistrationFailedData>;
+export type PatientIdentityCreatedData = { "patientId": string; "identityLevel": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PatientIdentityCreatedEvent = EventEnvelope<"PatientIdentityCreated", PatientIdentityCreatedData>;
+export type PatientIdentityVerifiedData = { "patientId": string; "method": string; "identityLevel": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PatientIdentityVerifiedEvent = EventEnvelope<"PatientIdentityVerified", PatientIdentityVerifiedData>;
+export type PatientIdentityMatchedData = { "patientId": string; "candidatePatientId": string; "outcome": string; "score": number; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PatientIdentityMatchedEvent = EventEnvelope<"PatientIdentityMatched", PatientIdentityMatchedData>;
+export type PatientIdentityConflictDetectedData = { "patientId": string; "otherPatientId": string; "conflictCodes": Array<string>; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PatientIdentityConflictDetectedEvent = EventEnvelope<"PatientIdentityConflictDetected", PatientIdentityConflictDetectedData>;
+export type PatientProfileUpdatedData = { "patientId": string; "changedFields": Array<string>; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PatientProfileUpdatedEvent = EventEnvelope<"PatientProfileUpdated", PatientProfileUpdatedData>;
+export type PatientRecordLinkedData = { "patientId": string; "linkedRecordType": string; "linkedRecordId": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PatientRecordLinkedEvent = EventEnvelope<"PatientRecordLinked", PatientRecordLinkedData>;
+export type PatientIdentityMergedData = { "survivorPatientId": string; "mergedPatientId": string; "mergeId": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PatientIdentityMergedEvent = EventEnvelope<"PatientIdentityMerged", PatientIdentityMergedData>;
+export type PatientConsentGrantedData = { "patientId": string; "consentId": string; "purposeCode": string; "scopeCode": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PatientConsentGrantedEvent = EventEnvelope<"PatientConsentGranted", PatientConsentGrantedData>;
+export type PatientConsentRevokedData = { "patientId": string; "consentId": string; "purposeCode": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PatientConsentRevokedEvent = EventEnvelope<"PatientConsentRevoked", PatientConsentRevokedData>;
+export type PatientRelationshipCreatedData = { "patientId": string; "relatedPersonId": string; "relationshipType": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PatientRelationshipCreatedEvent = EventEnvelope<"PatientRelationshipCreated", PatientRelationshipCreatedData>;
+export type PatientMigrationCompletedData = { "migrationId": string; "created": number; "skipped": number; "review": number; "conflicts": number; "invalid": number; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PatientMigrationCompletedEvent = EventEnvelope<"PatientMigrationCompleted", PatientMigrationCompletedData>;
+export type HealthPassportRedeemedData = { "subjectRef": string; "jti": string; "purpose": string; "providerTenantId": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type HealthPassportRedeemedEvent = EventEnvelope<"HealthPassportRedeemed", HealthPassportRedeemedData>;
 
 export interface EventMap {
   "APPOINTMENT_CONFIRMED": AppointmentConfirmedEvent;
@@ -14564,4 +16157,19 @@ export interface EventMap {
   "RadiologyReferralSuperseded": RadiologyReferralSupersededEvent;
   "RadiologyReportReleased": RadiologyReportReleasedEvent;
   "RadiologyCriticalFindingEscalated": RadiologyCriticalFindingEscalatedEvent;
+  "PatientRegistrationStarted": PatientRegistrationStartedEvent;
+  "PatientRegistrationCompleted": PatientRegistrationCompletedEvent;
+  "PatientRegistrationFailed": PatientRegistrationFailedEvent;
+  "PatientIdentityCreated": PatientIdentityCreatedEvent;
+  "PatientIdentityVerified": PatientIdentityVerifiedEvent;
+  "PatientIdentityMatched": PatientIdentityMatchedEvent;
+  "PatientIdentityConflictDetected": PatientIdentityConflictDetectedEvent;
+  "PatientProfileUpdated": PatientProfileUpdatedEvent;
+  "PatientRecordLinked": PatientRecordLinkedEvent;
+  "PatientIdentityMerged": PatientIdentityMergedEvent;
+  "PatientConsentGranted": PatientConsentGrantedEvent;
+  "PatientConsentRevoked": PatientConsentRevokedEvent;
+  "PatientRelationshipCreated": PatientRelationshipCreatedEvent;
+  "PatientMigrationCompleted": PatientMigrationCompletedEvent;
+  "HealthPassportRedeemed": HealthPassportRedeemedEvent;
 }

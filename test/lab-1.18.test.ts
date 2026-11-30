@@ -7,7 +7,7 @@ import { CONTRACTS_VERSION, validateEvent } from "../src/index.js";
 const json = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
 
 describe("Laboratory integration contract additions 1.18.0 (additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(18|19|20)\./); expect(json("package.json").version).toMatch(/^1\.(18|19|20)\./); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(18|19|20|21)\./); expect(json("package.json").version).toMatch(/^1\.(18|19|20|21)\./); });
 
   it("LabCriticalAcknowledged: ids, who, when, channel; never values", () => {
     const ex = json("events/examples/LabCriticalAcknowledged.example.json");

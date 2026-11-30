@@ -1829,6 +1829,154 @@ export const FLAG_CATALOGUE = [
     ],
     "keyPattern": false,
     "note": "Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)"
+  },
+  {
+    "key": "patients.identity_match",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No match suggestions on new registrations; staff search and manual merge review remain; existing identities and drafts unchanged",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)"
+  },
+  {
+    "key": "patients.self_registration",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "QR self-registration links stop accepting new drafts; front-desk registration unaffected; submitted drafts stay reviewable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)"
+  },
+  {
+    "key": "patients.voice_draft",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "AI",
+    "whenOff": "Voice-to-draft hidden; staff type the registration; saved drafts stay reviewable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)"
+  },
+  {
+    "key": "patients.id_ocr_draft",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "AI",
+    "whenOff": "ID-card scan prefill hidden; staff type the fields; saved drafts stay reviewable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)"
+  },
+  {
+    "key": "patients.kiosk",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Kiosk registration mode unavailable; QR and front-desk registration unaffected; submitted drafts stay reviewable",
+    "dependsOn": [
+      "patients.self_registration"
+    ],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)"
+  },
+  {
+    "key": "patients.whatsapp_onboarding",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Integration",
+    "whenOff": "No new WhatsApp onboarding links are sent; QR and front-desk registration unaffected; existing drafts stay reviewable",
+    "dependsOn": [
+      "patients.self_registration",
+      "whatsapp_reminders"
+    ],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)"
+  },
+  {
+    "key": "patients.offline_drafts",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Offline draft capture hidden in the staff app; drafts already queued still sync and stay reviewable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)"
+  },
+  {
+    "key": "patients.onboarding_analytics",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Registration funnel analytics stop updating; stored aggregates stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)"
+  },
+  {
+    "key": "kiorex.health_passport",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Module",
+    "whenOff": "New health passports cannot be issued or redeemed; existing records and consents stay readable and exportable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)"
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -1940,7 +2088,16 @@ export const FLAG_KEYS = [
   "dental.imaging",
   "dental.lab_work_orders",
   "dental.staff_app",
-  "dental.ai"
+  "dental.ai",
+  "patients.identity_match",
+  "patients.self_registration",
+  "patients.voice_draft",
+  "patients.id_ocr_draft",
+  "patients.kiosk",
+  "patients.whatsapp_onboarding",
+  "patients.offline_drafts",
+  "patients.onboarding_analytics",
+  "kiorex.health_passport"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -2053,6 +2210,15 @@ export const FLAGS = {
   DENTAL_LAB_WORK_ORDERS: "dental.lab_work_orders",
   DENTAL_STAFF_APP: "dental.staff_app",
   DENTAL_AI: "dental.ai",
+  PATIENTS_IDENTITY_MATCH: "patients.identity_match",
+  PATIENTS_SELF_REGISTRATION: "patients.self_registration",
+  PATIENTS_VOICE_DRAFT: "patients.voice_draft",
+  PATIENTS_ID_OCR_DRAFT: "patients.id_ocr_draft",
+  PATIENTS_KIOSK: "patients.kiosk",
+  PATIENTS_WHATSAPP_ONBOARDING: "patients.whatsapp_onboarding",
+  PATIENTS_OFFLINE_DRAFTS: "patients.offline_drafts",
+  PATIENTS_ONBOARDING_ANALYTICS: "patients.onboarding_analytics",
+  KIOREX_HEALTH_PASSPORT: "kiorex.health_passport",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */

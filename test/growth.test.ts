@@ -20,8 +20,8 @@ const cat = readJson("flags/catalogue.json");
 
 describe("1.10.0 growth contract is an additive minor", () => {
   it("version (the 1.11.0 minor only adds to it, see test/link-registry-1.11.test.ts)", () => {
-    expect(CONTRACTS_VERSION).toMatch(/^1\.(11|12|13|14|15|16|17|18|19|20)\.\d+$/);
-    expect(readJson("package.json").version).toMatch(/^1\.(11|12|13|14|15|16|17|18|19|20)\.\d+$/);
+    expect(CONTRACTS_VERSION).toMatch(/^1\.(11|12|13|14|15|16|17|18|19|20|21)\.\d+$/);
+    expect(readJson("package.json").version).toMatch(/^1\.(11|12|13|14|15|16|17|18|19|20|21)\.\d+$/);
     expect(market.info.version).toMatch(/^1\.[567]\.\d+$/);
   });
 

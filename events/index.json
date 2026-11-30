@@ -978,6 +978,126 @@
       "producer": "kiorly-radiology",
       "aggregateType": "RadiologyReport",
       "status": "v2-draft"
+    },
+    {
+      "type": "PatientRegistrationStarted",
+      "aliases": [],
+      "file": "PatientRegistrationStarted",
+      "producer": "kiorly-clinic",
+      "aggregateType": "PatientRegistration",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PatientRegistrationCompleted",
+      "aliases": [],
+      "file": "PatientRegistrationCompleted",
+      "producer": "kiorly-clinic",
+      "aggregateType": "PatientRegistration",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PatientRegistrationFailed",
+      "aliases": [],
+      "file": "PatientRegistrationFailed",
+      "producer": "kiorly-clinic",
+      "aggregateType": "PatientRegistration",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PatientIdentityCreated",
+      "aliases": [],
+      "file": "PatientIdentityCreated",
+      "producer": "kiorly-clinic",
+      "aggregateType": "PatientIdentity",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PatientIdentityVerified",
+      "aliases": [],
+      "file": "PatientIdentityVerified",
+      "producer": "kiorly-clinic",
+      "aggregateType": "PatientIdentity",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PatientIdentityMatched",
+      "aliases": [],
+      "file": "PatientIdentityMatched",
+      "producer": "kiorly-clinic",
+      "aggregateType": "PatientIdentity",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PatientIdentityConflictDetected",
+      "aliases": [],
+      "file": "PatientIdentityConflictDetected",
+      "producer": "kiorly-clinic",
+      "aggregateType": "PatientIdentity",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PatientProfileUpdated",
+      "aliases": [],
+      "file": "PatientProfileUpdated",
+      "producer": "kiorly-clinic",
+      "aggregateType": "PatientIdentity",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PatientRecordLinked",
+      "aliases": [],
+      "file": "PatientRecordLinked",
+      "producer": "kiorly-clinic",
+      "aggregateType": "PatientIdentity",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PatientIdentityMerged",
+      "aliases": [],
+      "file": "PatientIdentityMerged",
+      "producer": "kiorly-clinic",
+      "aggregateType": "PatientIdentity",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PatientConsentGranted",
+      "aliases": [],
+      "file": "PatientConsentGranted",
+      "producer": "kiorly-clinic",
+      "aggregateType": "PatientConsent",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PatientConsentRevoked",
+      "aliases": [],
+      "file": "PatientConsentRevoked",
+      "producer": "kiorly-clinic",
+      "aggregateType": "PatientConsent",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PatientRelationshipCreated",
+      "aliases": [],
+      "file": "PatientRelationshipCreated",
+      "producer": "kiorly-clinic",
+      "aggregateType": "PatientIdentity",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PatientMigrationCompleted",
+      "aliases": [],
+      "file": "PatientMigrationCompleted",
+      "producer": "kiorly-clinic",
+      "aggregateType": "PatientMigration",
+      "status": "v2-draft"
+    },
+    {
+      "type": "HealthPassportRedeemed",
+      "aliases": [],
+      "file": "HealthPassportRedeemed",
+      "producer": "kiorex",
+      "aggregateType": "HealthPassport",
+      "status": "v2-draft"
     }
   ]
 }

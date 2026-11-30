@@ -1811,6 +1811,154 @@
       ],
       "note": "Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)",
       "keyPattern": false
+    },
+    {
+      "key": "patients.identity_match",
+      "product": "kiorly-clinic",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Module",
+      "whenOff": "No match suggestions on new registrations; staff search and manual merge review remain; existing identities and drafts unchanged",
+      "dependsOn": [],
+      "launchLocked": false,
+      "gate": null,
+      "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)",
+      "keyPattern": false
+    },
+    {
+      "key": "patients.self_registration",
+      "product": "kiorly-clinic",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Module",
+      "whenOff": "QR self-registration links stop accepting new drafts; front-desk registration unaffected; submitted drafts stay reviewable",
+      "dependsOn": [],
+      "launchLocked": false,
+      "gate": null,
+      "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)",
+      "keyPattern": false
+    },
+    {
+      "key": "patients.voice_draft",
+      "product": "kiorly-clinic",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "AI",
+      "whenOff": "Voice-to-draft hidden; staff type the registration; saved drafts stay reviewable",
+      "dependsOn": [],
+      "launchLocked": false,
+      "gate": null,
+      "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)",
+      "keyPattern": false
+    },
+    {
+      "key": "patients.id_ocr_draft",
+      "product": "kiorly-clinic",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "AI",
+      "whenOff": "ID-card scan prefill hidden; staff type the fields; saved drafts stay reviewable",
+      "dependsOn": [],
+      "launchLocked": false,
+      "gate": null,
+      "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)",
+      "keyPattern": false
+    },
+    {
+      "key": "patients.kiosk",
+      "product": "kiorly-clinic",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Module",
+      "whenOff": "Kiosk registration mode unavailable; QR and front-desk registration unaffected; submitted drafts stay reviewable",
+      "dependsOn": [
+        "patients.self_registration"
+      ],
+      "launchLocked": false,
+      "gate": null,
+      "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)",
+      "keyPattern": false
+    },
+    {
+      "key": "patients.whatsapp_onboarding",
+      "product": "kiorly-clinic",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Integration",
+      "whenOff": "No new WhatsApp onboarding links are sent; QR and front-desk registration unaffected; existing drafts stay reviewable",
+      "dependsOn": [
+        "patients.self_registration",
+        "whatsapp_reminders"
+      ],
+      "launchLocked": false,
+      "gate": null,
+      "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)",
+      "keyPattern": false
+    },
+    {
+      "key": "patients.offline_drafts",
+      "product": "kiorly-clinic",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Module",
+      "whenOff": "Offline draft capture hidden in the staff app; drafts already queued still sync and stay reviewable",
+      "dependsOn": [],
+      "launchLocked": false,
+      "gate": null,
+      "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)",
+      "keyPattern": false
+    },
+    {
+      "key": "patients.onboarding_analytics",
+      "product": "kiorly-clinic",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Module",
+      "whenOff": "Registration funnel analytics stop updating; stored aggregates stay readable",
+      "dependsOn": [],
+      "launchLocked": false,
+      "gate": null,
+      "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)",
+      "keyPattern": false
+    },
+    {
+      "key": "kiorex.health_passport",
+      "product": "kiorex",
+      "scopes": [
+        "global",
+        "market"
+      ],
+      "class": "Module",
+      "whenOff": "New health passports cannot be issued or redeemed; existing records and consents stay readable and exportable",
+      "dependsOn": [],
+      "launchLocked": false,
+      "gate": null,
+      "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)",
+      "keyPattern": false
     }
   ]
 }

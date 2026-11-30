@@ -2,6 +2,16 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.21.0 (minor, additive; tagged locally `v1.21.0`, registry publish deferred, consumers use the vendored tarball)
+
+Patient identity programme (`@kiorex/patient-identity`, ADR-023 ships ON). Nothing required was added to an existing event, schema, OpenAPI path or flag; no field, enum value or type string was removed or renamed. 1.20.0 payloads and catalogue entries validate unchanged.
+
+### Added
+- Fifteen events, minimal PII (opaque ids, closed codes, counts and timestamps; no name, phone, national id, date of birth, address, e-mail or free text), `additionalProperties: false` on `data`, payloads mirroring the engine builders: `PatientRegistrationStarted`, `PatientRegistrationCompleted`, `PatientRegistrationFailed`, `PatientIdentityCreated`, `PatientIdentityVerified`, `PatientIdentityMatched`, `PatientIdentityConflictDetected`, `PatientProfileUpdated`, `PatientRecordLinked`, `PatientIdentityMerged`, `PatientConsentGranted`, `PatientConsentRevoked`, `PatientRelationshipCreated`, `PatientMigrationCompleted` (producer `kiorly-clinic`) and `HealthPassportRedeemed` (producer `kiorex`). `eventVersion` (1), `tenantId` and `correlationId` are required members of `data`; `eventId` and `occurredAt` are the envelope's.
+- Nine flags, all default ON, none launch-locked: `patients.identity_match`, `patients.self_registration`, `patients.voice_draft`, `patients.id_ocr_draft`, `patients.kiosk`, `patients.whatsapp_onboarding`, `patients.offline_drafts`, `patients.onboarding_analytics` (kiorly-clinic) and `kiorex.health_passport` (kiorex). The National ID checksum, duplicate guard, consent and audit rules are safety controls and have no flag (ADR-025).
+- Not added: a RADIOLOGY partner kind. The partner `kind` enums (partner-intake, pharmacy, lab, marketplace OpenAPI) are shared response/request enums across several specs; widening them could break strict consumers, and Radiology has no partner-intake path in the contract yet.
+- Examples and types are generated. Test `test/identity-1.21.test.ts`; older version-range assertions accept 1.21.
+
 ## 1.20.0 (minor, additive; tagged locally `v1.20.0`, registry publish deferred, consumers use the vendored tarball)
 
 Kiorly Dental (KDE, ADR-095). Flags only: no event, schema, OpenAPI path or existing flag changed; 1.19.0 payloads and catalogue entries are unchanged.
