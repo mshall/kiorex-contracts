@@ -6,7 +6,7 @@ const json = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.me
 const base = { eventId: "evt_1", occurredAt: "2027-03-05T11:12:00.000Z", producer: "kiorly-clinic", version: "1", aggregateId: "enc_1" };
 
 describe("eRx P0 contract additions 1.15.0 (additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(15|16|17|18|19)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(15|16|17|18|19|20)\.\d+$/); });
   it("the 1.14 PrescriptionIssued example still validates unchanged", () => {
     const ex = json("events/examples/PrescriptionIssued.example.json");
     expect(validateEvent("PrescriptionIssued", ex).valid).toBe(true);

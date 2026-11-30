@@ -75,5 +75,11 @@ Snapshot of `flags/catalogue.json` (KX-08 section 09; default state **ON**). Rul
 | `kiorex.whatsapp_ai_assistant` | kiorex | Launch-locked | global, market | `kiorex.whatsapp_booking` | yes (Meta approval + consent copy + clinical-safety review (NEEDS_HUMAN)) | The deterministic WhatsApp booking machine answers; no AI orchestration turn runs |
 | `growth.experiments` | kiorex | Module | global, market | `growth.analytics_visitor` | no | All visitors get the control experience; assignments are not written |
 | `growth.integrations.<kind>` | kiorex | Integration | global, market |  | no | That growth integration (ads spend pull, search console, store listing metrics) stops syncing; stored aggregates stay |
+| `dental.enabled` | kiorly-dental | Launch-locked | global, market, org |  | yes (GDN1) | Dental engine hidden for new use; existing dental records, charts, plans and invoices stay readable and exportable |
+| `dental.marketplace` | kiorly-dental | Launch-locked | global, market | `kiorex.marketplace`, `dental.enabled` | yes (GDN2) | Dental services not shown on the Kiorex listing; booked dental appointments honoured; the clinic keeps its single listing |
+| `dental.imaging` | kiorly-dental | Launch-locked | global, market, org | `dental.enabled` | yes (GDN1) | New dental imaging requests hidden; existing requests and reports stay readable |
+| `dental.lab_work_orders` | kiorly-dental | Launch-locked | global, market, org | `dental.enabled` | yes (GDN1) | New dental lab work orders cannot be created; existing work orders stay readable and finish their lifecycle |
+| `dental.staff_app` | kiorly-dental | Launch-locked | global, market, org | `dental.enabled` | yes (GDN1) | Dental screens hidden in the Kiorly staff app; records stay readable on the web |
+| `dental.ai` | kiorly-dental | Launch-locked | global, market, org | `dental.enabled`, `ai_assistant` | yes (GDN1) | Dental AI suggestions hidden; signed dental records unaffected |
 
 Back to the [README](../README.md) · [Docs index](INDEX.md)

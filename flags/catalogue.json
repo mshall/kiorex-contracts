@@ -1686,6 +1686,131 @@
       "gate": "Counsel (loyalty scheme, consumer promotion and points expiry rules, NH 11 and 18) and finance (points liability); every amount, tier threshold and partner legal text is NEEDS_HUMAN",
       "note": "PROPOSED_DEFAULT (growth Phase 4, work package P4-D; unreleased)",
       "keyPattern": false
+    },
+    {
+      "key": "dental.enabled",
+      "product": "kiorly-dental",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Dental engine hidden for new use; existing dental records, charts, plans and invoices stay readable and exportable",
+      "dependsOn": [],
+      "launchLocked": true,
+      "gate": "GDN1: dental clinical safety review by a credentialed dentist (NEEDS_HUMAN)",
+      "gateIds": [
+        "GDN1"
+      ],
+      "note": "Clinic maps its pack_dental entitlement to dental.access at its adapter. Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)",
+      "keyPattern": false
+    },
+    {
+      "key": "dental.marketplace",
+      "product": "kiorly-dental",
+      "scopes": [
+        "global",
+        "market"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Dental services not shown on the Kiorex listing; booked dental appointments honoured; the clinic keeps its single listing",
+      "dependsOn": [
+        "kiorex.marketplace",
+        "dental.enabled"
+      ],
+      "launchLocked": true,
+      "gate": "GDN2: marketplace listing, counsel and dental board review (NEEDS_HUMAN)",
+      "gateIds": [
+        "GDN2"
+      ],
+      "note": "A dentist keeps one listing (ADR-095). Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)",
+      "keyPattern": false
+    },
+    {
+      "key": "dental.imaging",
+      "product": "kiorly-dental",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "New dental imaging requests hidden; existing requests and reports stay readable",
+      "dependsOn": [
+        "dental.enabled"
+      ],
+      "launchLocked": true,
+      "gate": "GDN1: dental clinical safety review by a credentialed dentist (NEEDS_HUMAN)",
+      "gateIds": [
+        "GDN1"
+      ],
+      "note": "Uses the Radiology referral contracts; never re-implemented. Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)",
+      "keyPattern": false
+    },
+    {
+      "key": "dental.lab_work_orders",
+      "product": "kiorly-dental",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "New dental lab work orders cannot be created; existing work orders stay readable and finish their lifecycle",
+      "dependsOn": [
+        "dental.enabled"
+      ],
+      "launchLocked": true,
+      "gate": "GDN1: dental clinical safety review by a credentialed dentist (NEEDS_HUMAN)",
+      "gateIds": [
+        "GDN1"
+      ],
+      "note": "External vendor work orders; never LabOrderIssued. Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)",
+      "keyPattern": false
+    },
+    {
+      "key": "dental.staff_app",
+      "product": "kiorly-dental",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Dental screens hidden in the Kiorly staff app; records stay readable on the web",
+      "dependsOn": [
+        "dental.enabled"
+      ],
+      "launchLocked": true,
+      "gate": "GDN1: dental clinical safety review by a credentialed dentist (NEEDS_HUMAN)",
+      "gateIds": [
+        "GDN1"
+      ],
+      "note": "Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)",
+      "keyPattern": false
+    },
+    {
+      "key": "dental.ai",
+      "product": "kiorly-dental",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Dental AI suggestions hidden; signed dental records unaffected",
+      "dependsOn": [
+        "dental.enabled",
+        "ai_assistant"
+      ],
+      "launchLocked": true,
+      "gate": "GDN1: dental clinical safety review by a credentialed dentist (NEEDS_HUMAN)",
+      "gateIds": [
+        "GDN1"
+      ],
+      "note": "Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)",
+      "keyPattern": false
     }
   ]
 }

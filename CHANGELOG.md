@@ -2,6 +2,16 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.20.0 (minor, additive; tagged locally `v1.20.0`, registry publish deferred, consumers use the vendored tarball)
+
+Kiorly Dental (KDE, ADR-095). Flags only: no event, schema, OpenAPI path or existing flag changed; 1.19.0 payloads and catalogue entries are unchanged.
+
+### Added
+- Six launch-locked flags, product `kiorly-dental`, all effective OFF until gate evidence exists: `dental.enabled` (GDN1), `dental.marketplace` (GDN2, depends on `kiorex.marketplace` and `dental.enabled`), `dental.imaging`, `dental.lab_work_orders`, `dental.staff_app` (GDN1, depend on `dental.enabled`), `dental.ai` (GDN1, depends on `dental.enabled` and `ai_assistant`). New gate ids: GDN1 (dental clinical safety review by a credentialed dentist, NEEDS_HUMAN) and GDN2 (marketplace: counsel and dental board review, NEEDS_HUMAN).
+- `FlagProduct` gains `kiorly-dental` (additive union member).
+- Sterilization, disinfection, consent, guardian and pregnancy-screening rules are safety controls and have no flag (ADR-025). Clinic keeps `pack_dental` and maps it to `dental.access` at its adapter; no live key is renamed.
+- Test `test/dental-1.20.test.ts`; older version-range assertions accept 1.20.
+
 ## 1.19.0 (minor, additive; tagged locally `v1.19.0`, registry publish deferred, consumers use the vendored tarball)
 
 Radiology programme (`_docs/radiology/RAD_BACKLOG.md`). Nothing required was added to an existing event; no field, enum value, path or type string was removed or renamed. 1.18.0 payloads validate unchanged.
