@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { CONTRACTS_VERSION, validateEvent } from "../src/index.js";
+
+const json = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
+const sig = { jws: "eyJhbGciOiJFUzI1NiJ9..c2ln", kid: "kms-abc", alg: "ES256", digestSha256: "a".repeat(64), version: 1, issuer: "clinic_1", signedAt: "2027-03-05T11:12:00.000Z", jwksUrl: "https://clinic.example/.well-known/kiorex-erx/jwks.json", trustLevel: "L2" };
+
+describe("eRx signature 1.22.0 (additive)", () => {
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.22\.\d+$/); expect(json("package.json").version).toMatch(/^1\.22\./); });
+  it("1.21 payload (no signature) still validates", () => {
+    expect(validateEvent("PrescriptionIssued", json("events/examples/PrescriptionIssued.example.json")).valid).toBe(true);
+  });
+  it("optional signature validates and its required parts are enforced", () => {
+    const ex = json("events/examples/PrescriptionIssued.example.json");
+    expect(validateEvent("PrescriptionIssued", { ...ex, data: { ...ex.data, signature: sig } }).valid).toBe(true);
+    for (const k of ["jws", "kid", "alg", "digestSha256", "version", "issuer", "signedAt"]) {
+      const { [k]: _o, ...rest } = sig as Record<string, unknown>;
+      expect(validateEvent("PrescriptionIssued", { ...ex, data: { ...ex.data, signature: rest } }).valid, `without ${k}`).toBe(false);
+    }
+    expect(validateEvent("PrescriptionIssued", { ...ex, data: { ...ex.data, signature: { ...sig, alg: "none" } } }).valid).toBe(false);
+    expect(validateEvent("PrescriptionIssued", { ...ex, data: { ...ex.data, signature: { ...sig, digestSha256: "xyz" } } }).valid).toBe(false);
+    expect(validateEvent("PrescriptionIssued", { ...ex, data: { ...ex.data, signature: { ...sig, trustLevel: "L9" } } }).valid).toBe(false);
+  });
+});

@@ -2,6 +2,14 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.22.0 (minor, additive; tagged locally `v1.22.0`, registry publish deferred, consumers use the vendored tarball)
+
+eRx signature (ADR-066, `@kiorex/erx-core` 0.3.0). One optional field; nothing required was added, nothing removed or renamed. 1.21.0 payloads validate unchanged.
+
+### Added
+- `PrescriptionIssued.data.signature` (optional): detached ES256 JWS (`header..signature`) over a statement of ids and the snapshot digest, `kid`, `alg`, `digestSha256`, `version`, `issuer`, `signedAt`, optional `jwksUrl` and a claimed `trustLevel` (receivers recompute the level from the key and never trust the claim). Absent means the prescription is level L1 (token only). A signature is a technical integrity control, not a statement of legal validity.
+- Test `test/erx-signature-1.22.test.ts`; older version-range assertions accept 1.22.
+
 ## 1.21.0 (minor, additive; tagged locally `v1.21.0`, registry publish deferred, consumers use the vendored tarball)
 
 Patient identity programme (`@kiorex/patient-identity`, ADR-023 ships ON). Nothing required was added to an existing event, schema, OpenAPI path or flag; no field, enum value or type string was removed or renamed. 1.20.0 payloads and catalogue entries validate unchanged.

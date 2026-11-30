@@ -2373,7 +2373,7 @@ export const EVENT_SCHEMAS = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://contracts.kiorex.com/events/PrescriptionIssued.schema.json",
     "title": "PrescriptionIssued",
-    "description": "Kiorly Clinic issued an e-prescription for hand-off to Kiorly Pharmacy via Kiorex. A patient consent token is required (KPRX01). Emitted by Kiorly Clinic (KCV203, clinic.eprescription_handoff) when staff hand off a signed Rx; one event per encounter (prescriptionId = encounterId). Until 1.15.0 Kiorly had no pack count, so item quantity was the placeholder 1; from 1.15.0 the optional quantitySource says whether the quantity is the prescriber's, derived, or that legacy placeholder, and validUntil, validityDays and prescriber (name, licence, facility) are additive optional fields.",
+    "description": "Kiorly Clinic issued an e-prescription for hand-off to Kiorly Pharmacy via Kiorex. A patient consent token is required (KPRX01). Emitted by Kiorly Clinic (KCV203, clinic.eprescription_handoff) when staff hand off a signed Rx; one event per encounter (prescriptionId = encounterId). Until 1.15.0 Kiorly had no pack count, so item quantity was the placeholder 1; from 1.15.0 the optional quantitySource says whether the quantity is the prescriber's, derived, or that legacy placeholder, and validUntil, validityDays and prescriber (name, licence, facility) are additive optional fields. From 1.22.0 an optional `signature` carries the detached ES256 JWS of the snapshot digest.",
     "x-producer": "kiorly-clinic",
     "x-status": "emitted",
     "allOf": [
@@ -2486,6 +2486,64 @@ export const EVENT_SCHEMAS = {
                 }
               }
             }
+          },
+          "signature": {
+            "type": "object",
+            "description": "Optional (1.22.0, additive; eRx signing, ADR-066): the issuer's detached ES256 JWS over a statement of ids and the snapshot digest (never prescription content). The receiver rebuilds the statement from its own copy, verifies against the issuer's published key set (jwksUrl) and fails closed on any mismatch. Absent = L1 (token only). A signature is an integrity control, not a statement of legal validity.",
+            "properties": {
+              "jws": {
+                "type": "string",
+                "minLength": 10,
+                "maxLength": 2048,
+                "description": "Detached compact JWS `header..signature` (RFC 7515 appendix F)."
+              },
+              "kid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "alg": {
+                "const": "ES256"
+              },
+              "digestSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$",
+                "description": "SHA-256 of the canonical snapshot the Clinic signed."
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "issuer": {
+                "type": "string"
+              },
+              "signedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "jwksUrl": {
+                "type": "string",
+                "format": "uri",
+                "description": "Where the issuer publishes its public keys (JWKS, public keys only)."
+              },
+              "trustLevel": {
+                "enum": [
+                  "L1",
+                  "L2",
+                  "L3",
+                  "L4"
+                ],
+                "description": "Level the issuer claims; the receiver recomputes it from the key, never trusts this field."
+              }
+            },
+            "required": [
+              "jws",
+              "kid",
+              "alg",
+              "digestSha256",
+              "version",
+              "issuer",
+              "signedAt"
+            ]
           },
           "items": {
             "type": "array",
@@ -15801,7 +15859,7 @@ export type RecordShareRevokedData = { "patientId": string; "scope": "VISIT_SUMM
 export type RecordShareRevokedEvent = EventEnvelope<"RECORD_SHARE_REVOKED", RecordShareRevokedData>;
 export type WaitlistOfferData = { "offerId": string; "waitlistRef": string; "clinicId": string; "clinicianId": string; "typeId"?: string; "startsAt": string; "endsAt"?: string; "expiresAt": string; "feeAmount"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type WaitlistOfferEvent = EventEnvelope<"WAITLIST_OFFER", WaitlistOfferData>;
-export type PrescriptionIssuedData = { "prescriptionId": string; "encounterId"?: string; "clinicId": string; "patientRef": string; "prescriberId": string; "consentToken": string; "issuedAt": string; "aggregateType"?: string; "aggregateId"?: string; "validUntil"?: string; "validityDays"?: number; "prescriber"?: { "id"?: string; "name"?: string; "nameAr"?: string; "licenceNo"?: string; "licenceVerified"?: boolean; "profession"?: string; "specialty"?: string; "facility"?: { "id"?: string; "name"?: string; "nameAr"?: string; [k: string]: unknown }; [k: string]: unknown }; "items": Array<{ "activeIngredient": string; "drugName"?: string; "strength"?: string; "dose"?: string; "quantity": number; "controlled"?: boolean; "form"?: string; "route"?: string; "frequency"?: string; "durationDays"?: number; "refills"?: number; "quantitySource"?: "PRESCRIBER" | "DERIVED" | "UNSPECIFIED"; [k: string]: unknown }>; [k: string]: unknown };
+export type PrescriptionIssuedData = { "prescriptionId": string; "encounterId"?: string; "clinicId": string; "patientRef": string; "prescriberId": string; "consentToken": string; "issuedAt": string; "aggregateType"?: string; "aggregateId"?: string; "validUntil"?: string; "validityDays"?: number; "prescriber"?: { "id"?: string; "name"?: string; "nameAr"?: string; "licenceNo"?: string; "licenceVerified"?: boolean; "profession"?: string; "specialty"?: string; "facility"?: { "id"?: string; "name"?: string; "nameAr"?: string; [k: string]: unknown }; [k: string]: unknown }; "signature"?: { "jws": string; "kid": string; "alg": "ES256"; "digestSha256": string; "version": number; "issuer": string; "signedAt": string; "jwksUrl"?: string; "trustLevel"?: "L1" | "L2" | "L3" | "L4"; [k: string]: unknown }; "items": Array<{ "activeIngredient": string; "drugName"?: string; "strength"?: string; "dose"?: string; "quantity": number; "controlled"?: boolean; "form"?: string; "route"?: string; "frequency"?: string; "durationDays"?: number; "refills"?: number; "quantitySource"?: "PRESCRIBER" | "DERIVED" | "UNSPECIFIED"; [k: string]: unknown }>; [k: string]: unknown };
 export type PrescriptionIssuedEvent = EventEnvelope<"PrescriptionIssued", PrescriptionIssuedData>;
 export type PrescriptionCancelledData = { "prescriptionId": string; "encounterId"?: string; "clinicId": string; "patientRef": string; "version": number; "digestSha256"?: string; "reasonCode"?: "ISSUED_IN_ERROR" | "CLINICAL_CHANGE" | "PATIENT_REQUEST" | "SAFETY" | "OTHER"; "cancelledAt": string; "cancelledBy"?: { "id": string; [k: string]: unknown }; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type PrescriptionCancelledEvent = EventEnvelope<"PrescriptionCancelled", PrescriptionCancelledData>;

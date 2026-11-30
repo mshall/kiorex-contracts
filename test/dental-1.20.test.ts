@@ -5,7 +5,7 @@ const KEYS = ["dental.enabled", "dental.marketplace", "dental.imaging", "dental.
 const by = (k: string) => FLAG_CATALOGUE.find((f) => f.key === k) as any;
 
 describe("Kiorly Dental flags 1.20.0 (additive, ADR-095)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(20|21)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(20|21|22)\.\d+$/); });
 
   it("exactly the six dental keys exist, product kiorly-dental, launch-locked with GDN gates", () => {
     expect(FLAG_CATALOGUE.filter((f) => f.key.startsWith("dental.")).map((f) => f.key).sort()).toEqual([...KEYS].sort());
