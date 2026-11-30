@@ -19,6 +19,6 @@ export type * as WebhooksApi from "./generated/webhooks.js";
 export type * as PartnerIntakeApi from "./generated/partner-intake.js";
 export type * as GrowthApi from "./generated/growth.js";
 export { GROWTH_CONFIG_SCHEMAS, ACQUISITION_BLOCK_SCHEMA } from "./generated/growth-schemas.js";
-export const CONTRACTS_VERSION = "1.23.0";
+export const CONTRACTS_VERSION = "1.24.0";
 export * from "./reference-catalogue.js";
 export type * as ReferenceCatalogueApi from "./generated/reference-catalogue.js";

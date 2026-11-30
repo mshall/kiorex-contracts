@@ -2,6 +2,10 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.24.0 (minor, additive; tagged locally `v1.24.0`, registry publish deferred, consumers use the vendored tarball)
+
+- `PrescriptionIssued.data.signature.contentSha256` (optional): SHA-256 of the canonical hand-off content, signed with the statement, so a pharmacy can prove the drugs, quantities, validity and prescriber it received are what the Clinic signed. 1.23.0 payloads validate unchanged.
+
 ## 1.23.0 (minor, additive; tagged locally `v1.23.0`, registry publish deferred, consumers use the vendored tarball)
 
 eRx doctor notifications. One new event; no existing event, field or flag changed. 1.22.0 payloads validate unchanged.

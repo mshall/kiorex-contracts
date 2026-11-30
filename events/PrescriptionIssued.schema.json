@@ -138,6 +138,11 @@
               "pattern": "^[a-f0-9]{64}$",
               "description": "SHA-256 of the canonical snapshot the Clinic signed."
             },
+            "contentSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "description": "SHA-256 of the canonical JSON of the hand-off content (prescriptionId, clinicId, issuedAt, validUntil, validityDays, prescriber, items). The receiver recomputes it from what it RECEIVED; any change to drugs, quantities, validity or prescriber then fails verification. Added in 1.24.0."
+            },
             "version": {
               "type": "integer",
               "minimum": 1
