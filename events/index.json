@@ -938,6 +938,46 @@
       "producer": "kiorex",
       "aggregateType": "PartnershipProgram",
       "status": "v2-draft"
+    },
+    {
+      "type": "RadiologyReferralIssued",
+      "aliases": [],
+      "file": "RadiologyReferralIssued",
+      "producer": "kiorly-clinic",
+      "aggregateType": "RadiologyReferral",
+      "status": "v2-draft"
+    },
+    {
+      "type": "RadiologyReferralCancelled",
+      "aliases": [],
+      "file": "RadiologyReferralCancelled",
+      "producer": "kiorly-clinic",
+      "aggregateType": "RadiologyReferral",
+      "status": "v2-draft"
+    },
+    {
+      "type": "RadiologyReferralSuperseded",
+      "aliases": [],
+      "file": "RadiologyReferralSuperseded",
+      "producer": "kiorly-clinic",
+      "aggregateType": "RadiologyReferral",
+      "status": "v2-draft"
+    },
+    {
+      "type": "RadiologyReportReleased",
+      "aliases": [],
+      "file": "RadiologyReportReleased",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyReport",
+      "status": "v2-draft"
+    },
+    {
+      "type": "RadiologyCriticalFindingEscalated",
+      "aliases": [],
+      "file": "RadiologyCriticalFindingEscalated",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyReport",
+      "status": "v2-draft"
     }
   ]
 }

@@ -10757,6 +10757,425 @@ export const EVENT_SCHEMAS = {
       "aggregateType",
       "data"
     ]
+  },
+  "RadiologyReferralIssued": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyReferralIssued.schema.json",
+    "title": "RadiologyReferralIssued",
+    "description": "A verified practitioner issued an electronic radiology referral (1.19.0, additive). Immutable hashed snapshot per version; same trust model as the Prescription and Lab order events. The opaque referral reference is NEVER in the event: it is shown to the patient only. Needs patient consent; patient self-booking never uses this event.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyReferralIssued"
+      },
+      "aggregateType": {
+        "const": "RadiologyReferral"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "referralId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clinicId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "encounterId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "modality": {
+            "enum": [
+              "XR",
+              "US",
+              "CT",
+              "MR",
+              "MG",
+              "DX",
+              "NM",
+              "PT",
+              "FL",
+              "BMD",
+              "OPG",
+              "CBCT",
+              "CEPH",
+              "OTHER"
+            ]
+          },
+          "priority": {
+            "enum": [
+              "ROUTINE",
+              "URGENT",
+              "STAT"
+            ]
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "digestSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "trustLevel": {
+            "enum": [
+              "PLATFORM_ATTESTED"
+            ]
+          },
+          "consentToken": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "referralId",
+          "clinicId",
+          "patientRef",
+          "version",
+          "modality",
+          "priority",
+          "issuedAt",
+          "validUntil",
+          "digestSha256",
+          "trustLevel",
+          "consentToken"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "RadiologyReferralCancelled": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyReferralCancelled.schema.json",
+    "title": "RadiologyReferralCancelled",
+    "description": "The issuer cancelled a radiology referral (1.19.0, additive). The imaging centre must revoke the reference and stop booking against it; examinations already performed are unaffected. Ids and a closed reason code only.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyReferralCancelled"
+      },
+      "aggregateType": {
+        "const": "RadiologyReferral"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "referralId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clinicId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reasonCode": {
+            "enum": [
+              "ISSUED_IN_ERROR",
+              "CLINICAL_CHANGE",
+              "PATIENT_REQUEST",
+              "DUPLICATE",
+              "OTHER"
+            ]
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "referralId",
+          "clinicId",
+          "patientRef",
+          "version",
+          "cancelledAt"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "RadiologyReferralSuperseded": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyReferralSuperseded.schema.json",
+    "title": "RadiologyReferralSuperseded",
+    "description": "The issuer amended a radiology referral; the earlier version and its reference are replaced (1.19.0, additive). Work already started under the old version is kept; the new version governs everything not yet started.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyReferralSuperseded"
+      },
+      "aggregateType": {
+        "const": "RadiologyReferral"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "referralId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "supersededBy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clinicId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "supersededByVersion": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "reasonCode": {
+            "enum": [
+              "AMENDED",
+              "MODALITY_CHANGED",
+              "CORRECTED",
+              "OTHER"
+            ]
+          },
+          "supersededAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "referralId",
+          "supersededBy",
+          "clinicId",
+          "patientRef",
+          "version",
+          "supersededByVersion",
+          "supersededAt"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "RadiologyReportReleased": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyReportReleased.schema.json",
+    "title": "RadiologyReportReleased",
+    "description": "A signed radiology report version was released to the patient and the referrer (1.19.0, additive). Ids, version and the sealed content hash only: the report text and findings are fetched by the authorised reader from the Radiology service, never carried in the event.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyReportReleased"
+      },
+      "aggregateType": {
+        "const": "RadiologyReport"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "versionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contentHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "releasedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "reportId",
+          "versionNo",
+          "organizationId",
+          "patientRef",
+          "contentHash",
+          "releasedAt"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "RadiologyCriticalFindingEscalated": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyCriticalFindingEscalated.schema.json",
+    "title": "RadiologyCriticalFindingEscalated",
+    "description": "A critical imaging finding was not acknowledged in time and moved to the next escalation level (1.19.0, additive). Ids and the level only: the finding text is never in the event; the referrer is reached through a non-push channel by the Radiology service.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyCriticalFindingEscalated"
+      },
+      "aggregateType": {
+        "const": "RadiologyReport"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reportId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "toLevel": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "escalatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "findingId",
+          "reportId",
+          "organizationId",
+          "toLevel",
+          "escalatedAt"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
   }
 } as const;
 
@@ -12937,6 +13356,91 @@ export const EVENT_EXAMPLES = {
       "aggregateType": "PartnershipProgram",
       "aggregateId": "ptp_01JF4DC000"
     }
+  },
+  "RadiologyReferralIssued": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyReferralIssued",
+    "aggregateType": "RadiologyReferral",
+    "aggregateId": "rr_01JF5R0000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "referralId": "rr_01JF5R0000",
+      "clinicId": "clinic_01JF3Z7ZZZ",
+      "encounterId": "enc_01JF3ZB000",
+      "patientRef": "sub_01JF3Z0001",
+      "version": 1,
+      "modality": "XR",
+      "priority": "ROUTINE",
+      "issuedAt": "2027-03-04T09:00:00.000Z",
+      "validUntil": "2027-04-03T09:00:00.000Z",
+      "digestSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "trustLevel": "PLATFORM_ATTESTED",
+      "consentToken": "ct_01JF3ZC112"
+    }
+  },
+  "RadiologyReferralCancelled": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyReferralCancelled",
+    "aggregateType": "RadiologyReferral",
+    "aggregateId": "rr_01JF5R0000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "referralId": "rr_01JF5R0000",
+      "clinicId": "clinic_01JF3Z7ZZZ",
+      "patientRef": "sub_01JF3Z0001",
+      "version": 1,
+      "reasonCode": "DUPLICATE",
+      "cancelledAt": "2027-03-04T10:00:00.000Z"
+    }
+  },
+  "RadiologyReferralSuperseded": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyReferralSuperseded",
+    "aggregateType": "RadiologyReferral",
+    "aggregateId": "rr_01JF5R0000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "referralId": "rr_01JF5R0000",
+      "supersededBy": "rr_01JF5R0000:v2",
+      "clinicId": "clinic_01JF3Z7ZZZ",
+      "patientRef": "sub_01JF3Z0001",
+      "version": 1,
+      "supersededByVersion": 2,
+      "reasonCode": "AMENDED",
+      "supersededAt": "2027-03-04T11:00:00.000Z"
+    }
+  },
+  "RadiologyReportReleased": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyReportReleased",
+    "aggregateType": "RadiologyReport",
+    "aggregateId": "rp_01JF5R1000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "reportId": "rp_01JF5R1000",
+      "versionNo": 1,
+      "organizationId": "org_01JF5R2000",
+      "patientRef": "sub_01JF3Z0001",
+      "contentHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "releasedAt": "2027-03-05T09:00:00.000Z"
+    }
+  },
+  "RadiologyCriticalFindingEscalated": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyCriticalFindingEscalated",
+    "aggregateType": "RadiologyReport",
+    "aggregateId": "rp_01JF5R1000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "findingId": "cf_01JF5R3000",
+      "reportId": "rp_01JF5R1000",
+      "organizationId": "org_01JF5R2000",
+      "toLevel": 2,
+      "escalatedAt": "2027-03-05T09:30:00.000Z"
+    }
   }
 } as const;
 
@@ -13647,10 +14151,40 @@ export const EVENT_META = {
     "aggregateType": "PartnershipProgram",
     "status": "v2-draft",
     "schemaFile": "PartnershipCodeRedeemed.schema.json"
+  },
+  "RadiologyReferralIssued": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "RadiologyReferral",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyReferralIssued.schema.json"
+  },
+  "RadiologyReferralCancelled": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "RadiologyReferral",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyReferralCancelled.schema.json"
+  },
+  "RadiologyReferralSuperseded": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "RadiologyReferral",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyReferralSuperseded.schema.json"
+  },
+  "RadiologyReportReleased": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyReport",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyReportReleased.schema.json"
+  },
+  "RadiologyCriticalFindingEscalated": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyReport",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyCriticalFindingEscalated.schema.json"
   }
 } as const;
 
-export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed";
+export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated";
 
 export interface EventEnvelope<T extends string = string, D = Record<string, unknown>> {
   eventId: string;
@@ -13896,6 +14430,16 @@ export type LoyaltyPointsConvertedData = { "accountRef": string; "market"?: stri
 export type LoyaltyPointsConvertedEvent = EventEnvelope<"LoyaltyPointsConverted", LoyaltyPointsConvertedData>;
 export type PartnershipCodeRedeemedData = { "programRef": string; "redemptionRef": string; "lotRef": string; "market"?: string; "kind"?: "CODE_DISCOUNT" | "CO_PROMO" | "CARD_OFFER"; "amountMinor": number; "currency": string; "at": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type PartnershipCodeRedeemedEvent = EventEnvelope<"PartnershipCodeRedeemed", PartnershipCodeRedeemedData>;
+export type RadiologyReferralIssuedData = { "referralId": string; "clinicId": string; "encounterId"?: string; "patientRef": string; "version": number; "modality": "XR" | "US" | "CT" | "MR" | "MG" | "DX" | "NM" | "PT" | "FL" | "BMD" | "OPG" | "CBCT" | "CEPH" | "OTHER"; "priority": "ROUTINE" | "URGENT" | "STAT"; "issuedAt": string; "validUntil": string; "digestSha256": string; "trustLevel": "PLATFORM_ATTESTED"; "consentToken": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyReferralIssuedEvent = EventEnvelope<"RadiologyReferralIssued", RadiologyReferralIssuedData>;
+export type RadiologyReferralCancelledData = { "referralId": string; "clinicId": string; "patientRef": string; "version": number; "reasonCode"?: "ISSUED_IN_ERROR" | "CLINICAL_CHANGE" | "PATIENT_REQUEST" | "DUPLICATE" | "OTHER"; "cancelledAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyReferralCancelledEvent = EventEnvelope<"RadiologyReferralCancelled", RadiologyReferralCancelledData>;
+export type RadiologyReferralSupersededData = { "referralId": string; "supersededBy": string; "clinicId": string; "patientRef": string; "version": number; "supersededByVersion": number; "reasonCode"?: "AMENDED" | "MODALITY_CHANGED" | "CORRECTED" | "OTHER"; "supersededAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyReferralSupersededEvent = EventEnvelope<"RadiologyReferralSuperseded", RadiologyReferralSupersededData>;
+export type RadiologyReportReleasedData = { "reportId": string; "versionNo": number; "organizationId": string; "patientRef": string; "contentHash": string; "releasedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyReportReleasedEvent = EventEnvelope<"RadiologyReportReleased", RadiologyReportReleasedData>;
+export type RadiologyCriticalFindingEscalatedData = { "findingId": string; "reportId": string; "organizationId": string; "toLevel": number; "escalatedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyCriticalFindingEscalatedEvent = EventEnvelope<"RadiologyCriticalFindingEscalated", RadiologyCriticalFindingEscalatedData>;
 
 export interface EventMap {
   "APPOINTMENT_CONFIRMED": AppointmentConfirmedEvent;
@@ -14015,4 +14559,9 @@ export interface EventMap {
   "LoyaltyPointsAccrued": LoyaltyPointsAccruedEvent;
   "LoyaltyPointsConverted": LoyaltyPointsConvertedEvent;
   "PartnershipCodeRedeemed": PartnershipCodeRedeemedEvent;
+  "RadiologyReferralIssued": RadiologyReferralIssuedEvent;
+  "RadiologyReferralCancelled": RadiologyReferralCancelledEvent;
+  "RadiologyReferralSuperseded": RadiologyReferralSupersededEvent;
+  "RadiologyReportReleased": RadiologyReportReleasedEvent;
+  "RadiologyCriticalFindingEscalated": RadiologyCriticalFindingEscalatedEvent;
 }

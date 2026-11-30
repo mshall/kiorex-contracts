@@ -1,0 +1,14 @@
+{
+  "eventId": "01JF3ZEVTRADIOLOG",
+  "type": "RadiologyCriticalFindingEscalated",
+  "aggregateType": "RadiologyReport",
+  "aggregateId": "rp_01JF5R1000",
+  "occurredAt": "2027-03-04T09:12:44.000Z",
+  "data": {
+    "findingId": "cf_01JF5R3000",
+    "reportId": "rp_01JF5R1000",
+    "organizationId": "org_01JF5R2000",
+    "toLevel": 2,
+    "escalatedAt": "2027-03-05T09:30:00.000Z"
+  }
+}

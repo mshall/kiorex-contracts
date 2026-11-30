@@ -1070,6 +1070,59 @@ export const EVENTS = [
     data: { properties: { programRef: ID, redemptionRef: ID, lotRef: ID, market: MARKET, kind: { enum: ["CODE_DISCOUNT", "CO_PROMO", "CARD_OFFER"] }, amountMinor: { type: "integer", minimum: 1 }, currency: { type: "string", minLength: 3, maxLength: 3 }, at: TS, ...AGG }, required: ["programRef", "redemptionRef", "lotRef", "amountMinor", "currency", "at"] },
     example: { aggregateId: "ptp_01JF4DC000", data: { programRef: "ptp_01JF4DC000", redemptionRef: "pcr_01JF4DD000", lotRef: "rwl_01JF4DB001", market: "EG", kind: "CODE_DISCOUNT", amountMinor: 3000, currency: "EGP", at: "2027-03-04T09:12:44.000Z", aggregateType: "PartnershipProgram", aggregateId: "ptp_01JF4DC000" } },
   },
+  // ---- 1.19.0 Radiology programme (additive). Ids, hashes and closed codes only: never findings, impressions, names or contacts. ----
+  {
+    type: "RadiologyReferralIssued", producer: "kiorly-clinic", aggregateType: "RadiologyReferral", status: "v2-draft", group: "radiology",
+    description: "A verified practitioner issued an electronic radiology referral (1.19.0, additive). Immutable hashed snapshot per version; same trust model as the Prescription and Lab order events. The opaque referral reference is NEVER in the event: it is shown to the patient only. Needs patient consent; patient self-booking never uses this event.",
+    data: {
+      properties: {
+        referralId: ID, clinicId: ID, encounterId: ID, patientRef: { type: "string", minLength: 1 }, version: { type: "integer", minimum: 1 },
+        modality: { enum: ["XR", "US", "CT", "MR", "MG", "DX", "NM", "PT", "FL", "BMD", "OPG", "CBCT", "CEPH", "OTHER"] },
+        priority: { enum: ["ROUTINE", "URGENT", "STAT"] },
+        issuedAt: TS, validUntil: TS, digestSha256: { type: "string", pattern: "^[a-f0-9]{64}$" },
+        trustLevel: { enum: ["PLATFORM_ATTESTED"] }, consentToken: ID,
+        ...AGG,
+      },
+      required: ["referralId", "clinicId", "patientRef", "version", "modality", "priority", "issuedAt", "validUntil", "digestSha256", "trustLevel", "consentToken"],
+    },
+    example: { aggregateId: "rr_01JF5R0000", data: { referralId: "rr_01JF5R0000", clinicId: "clinic_01JF3Z7ZZZ", encounterId: "enc_01JF3ZB000", patientRef: "sub_01JF3Z0001", version: 1, modality: "XR", priority: "ROUTINE", issuedAt: "2027-03-04T09:00:00.000Z", validUntil: "2027-04-03T09:00:00.000Z", digestSha256: "b".repeat(64), trustLevel: "PLATFORM_ATTESTED", consentToken: "ct_01JF3ZC112" } },
+  },
+  {
+    type: "RadiologyReferralCancelled", producer: "kiorly-clinic", aggregateType: "RadiologyReferral", status: "v2-draft", group: "radiology",
+    description: "The issuer cancelled a radiology referral (1.19.0, additive). The imaging centre must revoke the reference and stop booking against it; examinations already performed are unaffected. Ids and a closed reason code only.",
+    data: {
+      properties: { referralId: ID, clinicId: ID, patientRef: { type: "string", minLength: 1 }, version: { type: "integer", minimum: 1 }, reasonCode: { enum: ["ISSUED_IN_ERROR", "CLINICAL_CHANGE", "PATIENT_REQUEST", "DUPLICATE", "OTHER"] }, cancelledAt: TS, ...AGG },
+      required: ["referralId", "clinicId", "patientRef", "version", "cancelledAt"],
+    },
+    example: { aggregateId: "rr_01JF5R0000", data: { referralId: "rr_01JF5R0000", clinicId: "clinic_01JF3Z7ZZZ", patientRef: "sub_01JF3Z0001", version: 1, reasonCode: "DUPLICATE", cancelledAt: "2027-03-04T10:00:00.000Z" } },
+  },
+  {
+    type: "RadiologyReferralSuperseded", producer: "kiorly-clinic", aggregateType: "RadiologyReferral", status: "v2-draft", group: "radiology",
+    description: "The issuer amended a radiology referral; the earlier version and its reference are replaced (1.19.0, additive). Work already started under the old version is kept; the new version governs everything not yet started.",
+    data: {
+      properties: { referralId: ID, supersededBy: ID, clinicId: ID, patientRef: { type: "string", minLength: 1 }, version: { type: "integer", minimum: 1 }, supersededByVersion: { type: "integer", minimum: 2 }, reasonCode: { enum: ["AMENDED", "MODALITY_CHANGED", "CORRECTED", "OTHER"] }, supersededAt: TS, ...AGG },
+      required: ["referralId", "supersededBy", "clinicId", "patientRef", "version", "supersededByVersion", "supersededAt"],
+    },
+    example: { aggregateId: "rr_01JF5R0000", data: { referralId: "rr_01JF5R0000", supersededBy: "rr_01JF5R0000:v2", clinicId: "clinic_01JF3Z7ZZZ", patientRef: "sub_01JF3Z0001", version: 1, supersededByVersion: 2, reasonCode: "AMENDED", supersededAt: "2027-03-04T11:00:00.000Z" } },
+  },
+  {
+    type: "RadiologyReportReleased", producer: "kiorly-radiology", aggregateType: "RadiologyReport", status: "v2-draft", group: "radiology",
+    description: "A signed radiology report version was released to the patient and the referrer (1.19.0, additive). Ids, version and the sealed content hash only: the report text and findings are fetched by the authorised reader from the Radiology service, never carried in the event.",
+    data: {
+      properties: { reportId: ID, versionNo: { type: "integer", minimum: 1 }, organizationId: ID, patientRef: { type: "string", minLength: 1 }, contentHash: { type: "string", pattern: "^[a-f0-9]{64}$" }, releasedAt: TS, ...AGG },
+      required: ["reportId", "versionNo", "organizationId", "patientRef", "contentHash", "releasedAt"],
+    },
+    example: { aggregateId: "rp_01JF5R1000", data: { reportId: "rp_01JF5R1000", versionNo: 1, organizationId: "org_01JF5R2000", patientRef: "sub_01JF3Z0001", contentHash: "c".repeat(64), releasedAt: "2027-03-05T09:00:00.000Z" } },
+  },
+  {
+    type: "RadiologyCriticalFindingEscalated", producer: "kiorly-radiology", aggregateType: "RadiologyReport", status: "v2-draft", group: "radiology",
+    description: "A critical imaging finding was not acknowledged in time and moved to the next escalation level (1.19.0, additive). Ids and the level only: the finding text is never in the event; the referrer is reached through a non-push channel by the Radiology service.",
+    data: {
+      properties: { findingId: ID, reportId: ID, organizationId: ID, toLevel: { type: "integer", minimum: 1 }, escalatedAt: TS, ...AGG },
+      required: ["findingId", "reportId", "organizationId", "toLevel", "escalatedAt"],
+    },
+    example: { aggregateId: "rp_01JF5R1000", data: { findingId: "cf_01JF5R3000", reportId: "rp_01JF5R1000", organizationId: "org_01JF5R2000", toLevel: 2, escalatedAt: "2027-03-05T09:30:00.000Z" } },
+  },
 ];
 
 export const ENVELOPE = {

@@ -2,6 +2,15 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.19.0 (minor, additive; tagged locally `v1.19.0`, registry publish deferred, consumers use the vendored tarball)
+
+Radiology programme (`_docs/radiology/RAD_BACKLOG.md`). Nothing required was added to an existing event; no field, enum value, path or type string was removed or renamed. 1.18.0 payloads validate unchanged.
+
+### Added
+- `RadiologyReferralIssued`, `RadiologyReferralCancelled`, `RadiologyReferralSuperseded` (Clinic): electronic radiology referral as an immutable hashed snapshot per version, same conventions as the Prescription and Lab order events. The opaque referral reference is never in an event. Needs a consent token.
+- `RadiologyReportReleased`, `RadiologyCriticalFindingEscalated` (kiorly-radiology): ids, version, sealed content hash and level only; never report text, findings or contacts.
+- Examples and types are generated. Test `test/radiology-1.19.test.ts`; older version-range assertions accept 1.19.
+
 ## 1.18.0 (minor, additive; tagged locally `v1.18.0`, registry publish deferred, consumers use the vendored tarball)
 
 Laboratory integration stream (closes the cross-product gaps of LAB_CONTINUATION). Nothing required was added to an existing event or schema; no field, enum value, path or type string was removed or renamed. 1.17.0 payloads validate unchanged.
