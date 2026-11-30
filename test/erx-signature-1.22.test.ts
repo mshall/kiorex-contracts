@@ -6,7 +6,7 @@ const json = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.me
 const sig = { jws: "eyJhbGciOiJFUzI1NiJ9..c2ln", kid: "kms-abc", alg: "ES256", digestSha256: "a".repeat(64), version: 1, issuer: "clinic_1", signedAt: "2027-03-05T11:12:00.000Z", jwksUrl: "https://clinic.example/.well-known/kiorex-erx/jwks.json", trustLevel: "L2" };
 
 describe("eRx signature 1.22.0 (additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.22\.\d+$/); expect(json("package.json").version).toMatch(/^1\.22\./); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(22|23)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(22|23)\./); });
   it("1.21 payload (no signature) still validates", () => {
     expect(validateEvent("PrescriptionIssued", json("events/examples/PrescriptionIssued.example.json")).valid).toBe(true);
   });

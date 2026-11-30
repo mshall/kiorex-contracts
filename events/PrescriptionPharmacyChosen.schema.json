@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/PrescriptionPharmacyChosen.schema.json",
+  "title": "PrescriptionPharmacyChosen",
+  "description": "The patient chose, or changed, the pharmacy that receives an issued prescription (1.23.0, additive; eRx notifications). Kiorex sends it to the issuing Clinic so the prescribing doctor can be told. Identifiers, a closed choice kind, the pharmacy's business name and a time only: no patient name, no drug names, no free text. Idempotent on eventId.",
+  "x-producer": "kiorex",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "PrescriptionPharmacyChosen"
+    },
+    "aggregateType": {
+      "const": "Prescription"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "prescriptionId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Id of the prescription version as sent in its PrescriptionIssued (`<encounterId>` for v1, `<encounterId>:v<N>` later)."
+        },
+        "encounterId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clinicId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "choiceKind": {
+          "enum": [
+            "CHOSEN",
+            "CHANGED"
+          ],
+          "description": "CHOSEN: first choice. CHANGED: replaced an earlier choice before anything was dispensed."
+        },
+        "pharmacyRef": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque Kiorex id of the chosen pharmacy."
+        },
+        "pharmacyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Business name of the chosen pharmacy."
+        },
+        "chosenAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "prescriptionId",
+        "clinicId",
+        "choiceKind",
+        "pharmacyRef",
+        "pharmacyName",
+        "chosenAt"
+      ]
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

@@ -188,6 +188,14 @@
       "status": "v2-draft"
     },
     {
+      "type": "PrescriptionPharmacyChosen",
+      "aliases": [],
+      "file": "PrescriptionPharmacyChosen",
+      "producer": "kiorex",
+      "aggregateType": "Prescription",
+      "status": "v2-draft"
+    },
+    {
       "type": "PrescriptionSuperseded",
       "aliases": [],
       "file": "PrescriptionSuperseded",

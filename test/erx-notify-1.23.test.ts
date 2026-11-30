@@ -1,0 +1,17 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { CONTRACTS_VERSION, validateEvent } from "../src/index.js";
+const json = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
+describe("eRx notifications 1.23.0 (additive)", () => {
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.23\.\d+$/); });
+  it("PrescriptionPharmacyChosen example validates; required fields and the closed kind are enforced", () => {
+    const ex = json("events/examples/PrescriptionPharmacyChosen.example.json");
+    expect(validateEvent("PrescriptionPharmacyChosen", ex).valid).toBe(true);
+    for (const k of ["prescriptionId", "clinicId", "choiceKind", "pharmacyRef", "pharmacyName", "chosenAt"]) {
+      const { [k]: _o, ...rest } = ex.data;
+      expect(validateEvent("PrescriptionPharmacyChosen", { ...ex, data: rest }).valid, `without ${k}`).toBe(false);
+    }
+    expect(validateEvent("PrescriptionPharmacyChosen", { ...ex, data: { ...ex.data, choiceKind: "MAYBE" } }).valid).toBe(false);
+  });
+  it("1.22 payloads still validate", () => { expect(validateEvent("PrescriptionIssued", json("events/examples/PrescriptionIssued.example.json")).valid).toBe(true); });
+});

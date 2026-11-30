@@ -378,6 +378,23 @@ export const EVENTS = [
     example: { aggregateId: "rx_01JF3ZC000", data: { prescriptionId: "rx_01JF3ZC000", encounterId: "enc_01JF3ZB000", clinicId: "clinic_01JF3Z7ZZZ", patientRef: "sub_01JF3Z0001", version: 1, reasonCode: "ISSUED_IN_ERROR", cancelledAt: "2027-03-05T13:00:00.000Z", cancelledBy: { id: "clin_01JF3Z7AAA" }, aggregateType: "Prescription", aggregateId: "rx_01JF3ZC000" } },
   },
   {
+    type: "PrescriptionPharmacyChosen", producer: "kiorex", aggregateType: "Prescription", status: "v2-draft",
+    description: "The patient chose, or changed, the pharmacy that receives an issued prescription (1.23.0, additive; eRx notifications). Kiorex sends it to the issuing Clinic so the prescribing doctor can be told. Identifiers, a closed choice kind, the pharmacy's business name and a time only: no patient name, no drug names, no free text. Idempotent on eventId.",
+    data: {
+      properties: {
+        prescriptionId: { ...ID, description: "Id of the prescription version as sent in its PrescriptionIssued (`<encounterId>` for v1, `<encounterId>:v<N>` later)." },
+        encounterId: ID, clinicId: ID,
+        choiceKind: { enum: ["CHOSEN", "CHANGED"], description: "CHOSEN: first choice. CHANGED: replaced an earlier choice before anything was dispensed." },
+        pharmacyRef: { type: "string", minLength: 1, description: "Opaque Kiorex id of the chosen pharmacy." },
+        pharmacyName: { type: "string", minLength: 1, maxLength: 120, description: "Business name of the chosen pharmacy." },
+        chosenAt: TS,
+        ...AGG,
+      },
+      required: ["prescriptionId", "clinicId", "choiceKind", "pharmacyRef", "pharmacyName", "chosenAt"],
+    },
+    example: { aggregateId: "rx_01JF3ZC000", data: { prescriptionId: "rx_01JF3ZC000", encounterId: "enc_01JF3ZB000", clinicId: "clinic_01JF3Z7ZZZ", choiceKind: "CHOSEN", pharmacyRef: "ph_01JF3ZD000", pharmacyName: "Al Nour Pharmacy", chosenAt: "2027-03-05T12:00:00.000Z", aggregateType: "Prescription", aggregateId: "rx_01JF3ZC000" } },
+  },
+  {
     type: "PrescriptionSuperseded", producer: "kiorly-clinic", aggregateType: "Prescription", status: "v2-draft",
     description: "The issuing Clinic amended and re-signed a prescription; the earlier version is replaced (1.16.0, additive; eRx P1-3). Until 1.16.0 the new version arrived only as a fresh PrescriptionIssued with prescriptionId `<encounterId>:v<N>` and the consumer had to guess it replaced the earlier one. Now the Clinic sends this event for the OLD version, naming the new one. Consumers mark the old version SUPERSEDED, refuse to dispense from it and point to supersededBy; a dispense of the old version that already completed stays on record. Idempotent on eventId and on (prescriptionId, supersededBy). Identifiers and times only.",
     data: {

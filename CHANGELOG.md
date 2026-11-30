@@ -2,6 +2,13 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.23.0 (minor, additive; tagged locally `v1.23.0`, registry publish deferred, consumers use the vendored tarball)
+
+eRx doctor notifications. One new event; no existing event, field or flag changed. 1.22.0 payloads validate unchanged.
+
+### Added
+- `PrescriptionPharmacyChosen` (Kiorex to the issuing Clinic): the patient chose or changed the pharmacy (`choiceKind` CHOSEN or CHANGED), opaque `pharmacyRef`, the pharmacy's business name, time. No patient name, no drug names, no free text. Test `test/erx-notify-1.23.test.ts`.
+
 ## 1.22.0 (minor, additive; tagged locally `v1.22.0`, registry publish deferred, consumers use the vendored tarball)
 
 eRx signature (ADR-066, `@kiorex/erx-core` 0.3.0). One optional field; nothing required was added, nothing removed or renamed. 1.21.0 payloads validate unchanged.
