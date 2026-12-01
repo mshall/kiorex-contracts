@@ -1,0 +1,95 @@
+{
+ "CARE_PLAN_CONFIRMED": [
+  "address",
+  "phone",
+  "visitAddress"
+ ],
+ "CARE_PLAN_ENDED": [
+  "address",
+  "phone",
+  "visitAddress"
+ ],
+ "CampaignCreated": [
+  "objective"
+ ],
+ "CorporateLeadReferred": [
+  "companyName"
+ ],
+ "HOME_VISIT_ABORTED_UNSAFE": [
+  "address",
+  "phone",
+  "visitAddress"
+ ],
+ "HOME_VISIT_ASSIGNED": [
+  "address",
+  "displayName",
+  "email",
+  "phone",
+  "photoUrl",
+  "visitAddress"
+ ],
+ "HOME_VISIT_EN_ROUTE": [
+  "address",
+  "phone",
+  "visitAddress"
+ ],
+ "LabOrderIssued": [
+  "name",
+  "nameAr",
+  "nameEn"
+ ],
+ "LabOrderPlaced": [
+  "collectorName",
+  "dateOfBirth",
+  "fullName",
+  "nameAr",
+  "nameEn",
+  "notes",
+  "phone",
+  "prescriberName"
+ ],
+ "LabStructuredResultsShared": [
+  "analyteName",
+  "name"
+ ],
+ "MedicationOrderShared": [
+  "medications"
+ ],
+ "PRESCRIPTION_SHARED": [
+  "name",
+  "nameAr"
+ ],
+ "PROVIDER_PROMOTION_UPDATED": [
+  "name"
+ ],
+ "PrescriptionIssued": [
+  "drugName",
+  "name",
+  "nameAr"
+ ],
+ "PrescriptionPharmacyChosen": [
+  "pharmacyName"
+ ],
+ "PromotionReviewDecided": [
+  "note"
+ ],
+ "ProviderVerificationDecided": [
+  "note"
+ ],
+ "ReferralIssued": [
+  "diagnosis",
+  "notes"
+ ],
+ "SAFETY_ALERT_RAISED": [
+  "address",
+  "phone",
+  "visitAddress"
+ ],
+ "VISIT_SUMMARY_SHARED": [
+  "assessment",
+  "chiefComplaint",
+  "objective",
+  "soap",
+  "subjective"
+ ]
+}
