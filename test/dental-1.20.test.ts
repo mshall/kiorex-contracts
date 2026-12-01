@@ -1,22 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { CONTRACTS_VERSION, FLAG_CATALOGUE, FLAGS, SAFETY_NEVER_FLAGS } from "../src/index.js";
 
-const KEYS = ["dental.enabled", "dental.marketplace", "dental.imaging", "dental.lab_work_orders", "dental.staff_app", "dental.ai"] as const;
+const KEYS = ["dental.enabled", "dental.marketplace", "dental.imaging", "dental.lab_work_orders", "dental.staff_app", "dental.messaging", "dental.erx_handoff", "dental.patient_app", "dental.ai"] as const;
+const ORDINARY = ["dental.lab_work_orders", "dental.staff_app"];
 const by = (k: string) => FLAG_CATALOGUE.find((f) => f.key === k) as any;
 
 describe("Kiorly Dental flags 1.20.0 (additive, ADR-095)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(20|21|22|23|24)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(20|21|22|23|24|25)\.\d+$/); });
 
-  it("exactly the six dental keys exist, product kiorly-dental, launch-locked with GDN gates", () => {
+  it("exactly the nine dental keys exist; vendor, regulator and counsel dependent ones are launch-locked, the two ordinary capabilities are not", () => {
     expect(FLAG_CATALOGUE.filter((f) => f.key.startsWith("dental.")).map((f) => f.key).sort()).toEqual([...KEYS].sort());
     for (const k of KEYS) {
       const f = by(k);
       expect(f.product).toBe("kiorly-dental");
-      expect(f.class).toBe("Launch-locked");
-      expect(f.launchLocked).toBe(true);
-      expect(f.gateIds.length).toBeGreaterThan(0);
-      for (const g of f.gateIds) expect(f.gate).toContain(g);
-      expect(f.whenOff).toMatch(/readable|honoured|unaffected/);
+      if (ORDINARY.includes(k)) { expect(f.class).toBe("Module"); expect(f.launchLocked).toBe(false); expect(f.gate).toBeNull(); }
+      else { expect(f.launchLocked).toBe(true); expect(String(f.gate)).toMatch(/NEEDS_HUMAN/); for (const g of f.gateIds ?? []) expect(f.gate).toContain(g); }
+      expect(f.whenOff).toMatch(/readable|honoured|unaffected|queued|stay in Kiorly Dental|hidden/);
     }
     expect(FLAGS.DENTAL_ENABLED).toBe("dental.enabled");
   });
@@ -26,7 +25,8 @@ describe("Kiorly Dental flags 1.20.0 (additive, ADR-095)", () => {
     expect(by("dental.enabled").gateIds).toEqual(["GDN1"]);
     expect(by("dental.marketplace").dependsOn).toEqual(["kiorex.marketplace", "dental.enabled"]);
     expect(by("dental.marketplace").gateIds).toEqual(["GDN2"]);
-    for (const k of ["dental.imaging", "dental.lab_work_orders", "dental.staff_app"]) { expect(by(k).dependsOn).toEqual(["dental.enabled"]); expect(by(k).gateIds).toEqual(["GDN1"]); }
+    for (const k of ["dental.imaging", "dental.lab_work_orders", "dental.staff_app", "dental.messaging", "dental.erx_handoff", "dental.patient_app"]) expect(by(k).dependsOn).toEqual(["dental.enabled"]);
+    for (const k of ["dental.imaging", "dental.erx_handoff"]) expect(by(k).gateIds).toEqual(["GDN1"]);
     expect(by("dental.ai").dependsOn).toEqual(["dental.enabled", "ai_assistant"]);
     expect(by("ai_assistant")).toBeTruthy();
   });

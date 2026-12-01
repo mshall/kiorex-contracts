@@ -225,7 +225,7 @@ Shared contracts: events, flags catalogue, OpenAPI, vendored by every consumer a
 
 | Area | Status |
 |---|---|
-| Latest tag | `v1.24.0` (eRx signature `contentSha256`); 1.22.0 and 1.23.0 add the eRx signature and `PrescriptionPharmacyChosen`; 1.21.0 identity events and flags; 1.19.0 radiology referral events; all additive |
+| Latest tag | `v1.25.0` (Dental flags); 1.24.0 eRx signature `contentSha256`; 1.22.0 and 1.23.0 add the eRx signature and `PrescriptionPharmacyChosen`; 1.21.0 identity events and flags; 1.19.0 radiology referral events; all additive |
 | Registry publish | not done (scope owner decision); consumers vendor tarballs |
 
 Run and test: see the sections above.

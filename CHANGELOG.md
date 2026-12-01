@@ -2,6 +2,10 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.25.0 (minor, additive; tagged locally `v1.25.0`, registry publish deferred, consumers use the vendored tarball)
+
+Kiorly Dental completion. Three new flags (`dental.messaging`, `dental.erx_handoff`, `dental.patient_app`), each for something that depends on a vendor, a regulator or counsel. `dental.lab_work_orders` and `dental.staff_app` become ordinary Module flags (not launch-locked): they are internal capabilities, switched by the entitlement and `dental.enabled`. No event, schema or other flag changed.
+
 ## 1.24.0 (minor, additive; tagged locally `v1.24.0`, registry publish deferred, consumers use the vendored tarball)
 
 - `PrescriptionIssued.data.signature.contentSha256` (optional): SHA-256 of the canonical hand-off content, signed with the statement, so a pharmacy can prove the drugs, quantities, validity and prescriber it received are what the Clinic signed. 1.23.0 payloads validate unchanged.

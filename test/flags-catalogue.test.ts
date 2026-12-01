@@ -57,7 +57,7 @@ describe("flag catalogue (KX-08 §09)", () => {
       // 1.13.0 consolidated
       "growth.attribution_models", "growth.cohorts_ltv", "growth.fraud_scoring", "growth.automation_journeys", "growth.ai_recommendations", "growth.seo_automation", "growth.market_onboarding", "clinic.sponsored_promotions", "clinic.pay_collections",
       // 1.20.0 Kiorly Dental
-      "dental.enabled", "dental.marketplace", "dental.imaging", "dental.lab_work_orders", "dental.staff_app", "dental.ai",
+      "dental.enabled", "dental.marketplace", "dental.imaging", "dental.lab_work_orders", "dental.staff_app", "dental.messaging", "dental.erx_handoff", "dental.patient_app", "dental.ai",
       // 1.21.0 patient identity programme
       "patients.identity_match", "patients.self_registration", "patients.voice_draft", "patients.id_ocr_draft", "patients.kiosk", "patients.whatsapp_onboarding", "patients.offline_drafts", "patients.onboarding_analytics", "kiorex.health_passport",
     ];
@@ -95,7 +95,7 @@ describe("flag catalogue (KX-08 §09)", () => {
       // 1.13.2 (Kiorly Pay screens, funds-flow sign-off)
       "clinic.pay_collections",
       // 1.20.0 Kiorly Dental
-      "dental.enabled", "dental.marketplace", "dental.imaging", "dental.lab_work_orders", "dental.staff_app", "dental.ai",
+      "dental.enabled", "dental.marketplace", "dental.imaging", "dental.messaging", "dental.erx_handoff", "dental.patient_app", "dental.ai",
     ].sort());
   });
 });

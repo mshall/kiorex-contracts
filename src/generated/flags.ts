@@ -1774,18 +1774,15 @@ export const FLAG_CATALOGUE = [
       "market",
       "org"
     ],
-    "class": "Launch-locked",
+    "class": "Module",
     "whenOff": "New dental lab work orders cannot be created; existing work orders stay readable and finish their lifecycle",
     "dependsOn": [
       "dental.enabled"
     ],
-    "launchLocked": true,
-    "gate": "GDN1: dental clinical safety review by a credentialed dentist (NEEDS_HUMAN)",
-    "gateIds": [
-      "GDN1"
-    ],
+    "launchLocked": false,
+    "gate": null,
     "keyPattern": false,
-    "note": "External vendor work orders; never LabOrderIssued. Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)"
+    "note": "An ordinary capability since the Dental completion (1 Dec 2026): on for an organisation that has the entitlement and dental.enabled. External vendor work orders; never LabOrderIssued. Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)"
   },
   {
     "key": "dental.staff_app",
@@ -1795,18 +1792,15 @@ export const FLAG_CATALOGUE = [
       "market",
       "org"
     ],
-    "class": "Launch-locked",
+    "class": "Module",
     "whenOff": "Dental screens hidden in the Kiorly staff app; records stay readable on the web",
     "dependsOn": [
       "dental.enabled"
     ],
-    "launchLocked": true,
-    "gate": "GDN1: dental clinical safety review by a credentialed dentist (NEEDS_HUMAN)",
-    "gateIds": [
-      "GDN1"
-    ],
+    "launchLocked": false,
+    "gate": null,
     "keyPattern": false,
-    "note": "Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)"
+    "note": "An ordinary capability since the Dental completion (1 Dec 2026): on for an organisation that has the entitlement and dental.enabled. Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)"
   },
   {
     "key": "dental.ai",
@@ -1829,6 +1823,65 @@ export const FLAG_CATALOGUE = [
     ],
     "keyPattern": false,
     "note": "Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)"
+  },
+  {
+    "key": "dental.messaging",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Appointment and recall reminders are queued and logged, never sent; the front desk calls instead",
+    "dependsOn": [
+      "dental.enabled"
+    ],
+    "launchLocked": true,
+    "gate": "Messaging provider go-live: provider account, approved templates and sender registration (NEEDS_HUMAN, KX-24)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Messages go only to patients who agreed to receive them. Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)"
+  },
+  {
+    "key": "dental.erx_handoff",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Prescription records stay in Kiorly Dental for printing; nothing is sent to Kiorly Clinic eRx",
+    "dependsOn": [
+      "dental.enabled"
+    ],
+    "launchLocked": true,
+    "gate": "GDN1 plus the Clinic eRx hand-off endpoint and the prescriber's legal framework confirmed by counsel (NEEDS_HUMAN)",
+    "gateIds": [
+      "GDN1"
+    ],
+    "keyPattern": false,
+    "note": "A prescription record is not an electronic prescription and carries no legal validity by itself. Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)"
+  },
+  {
+    "key": "dental.patient_app",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "The dental care type, plan and visit views in the Kiorex patient app are hidden; the clinic's own records are unaffected",
+    "dependsOn": [
+      "dental.enabled"
+    ],
+    "launchLocked": true,
+    "gate": "Counsel sign-off on sharing dental records with the patient app (NEEDS_HUMAN)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Linked by a one-time code issued by clinic staff. Sterilization, disinfection, consent, guardian and pregnancy-screening rules are never flags (ADR-025, ADR-095)"
   },
   {
     "key": "patients.identity_match",
@@ -2089,6 +2142,9 @@ export const FLAG_KEYS = [
   "dental.lab_work_orders",
   "dental.staff_app",
   "dental.ai",
+  "dental.messaging",
+  "dental.erx_handoff",
+  "dental.patient_app",
   "patients.identity_match",
   "patients.self_registration",
   "patients.voice_draft",
@@ -2210,6 +2266,9 @@ export const FLAGS = {
   DENTAL_LAB_WORK_ORDERS: "dental.lab_work_orders",
   DENTAL_STAFF_APP: "dental.staff_app",
   DENTAL_AI: "dental.ai",
+  DENTAL_MESSAGING: "dental.messaging",
+  DENTAL_ERX_HANDOFF: "dental.erx_handoff",
+  DENTAL_PATIENT_APP: "dental.patient_app",
   PATIENTS_IDENTITY_MATCH: "patients.identity_match",
   PATIENTS_SELF_REGISTRATION: "patients.self_registration",
   PATIENTS_VOICE_DRAFT: "patients.voice_draft",
