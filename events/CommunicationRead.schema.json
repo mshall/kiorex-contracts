@@ -61,6 +61,7 @@
             "RECALL_REMINDER",
             "FAMILY_UPDATE",
             "CONVERSATIONAL_REPLY",
+            "SUPPLIER_ORDER",
             "REVIEW_INVITATION",
             "MARKETING"
           ]

@@ -403,6 +403,26 @@ export const COMMS_PURPOSES = [
     "note": "Reply inside an open WhatsApp session (assistant, booking flow). Free-form only while the 24 h window is open, else the template."
   },
   {
+    "code": "SUPPLIER_ORDER",
+    "class": "TRANSACTIONAL",
+    "chain": [
+      "EMAIL",
+      "WHATSAPP"
+    ],
+    "quietHours": "RESPECT",
+    "ttlSeconds": 604800,
+    "audience": "SUPPLIER",
+    "consent": "TRANSACTIONAL_BASIS",
+    "products": [
+      "kiorly-pharmacy",
+      "kiorly-lab",
+      "kiorly-dental"
+    ],
+    "safetyCritical": false,
+    "localFallbackRequired": false,
+    "note": "Business messages to a supplier or dental lab: purchase order, request for quotation, work order. Business contact only; never patient data (1.32.0, additive)."
+  },
+  {
     "code": "REVIEW_INVITATION",
     "class": "MARKETING",
     "chain": [
@@ -629,7 +649,8 @@ export const COMMS_RECIPIENT_KINDS = [
   "FAMILY_MEMBER",
   "STAFF",
   "EXTERNAL_CLINICIAN",
-  "PROSPECT"
+  "PROSPECT",
+  "SUPPLIER"
 ] as const;
 
 export const COMMS_DEEP_LINK_KINDS = [
@@ -736,6 +757,7 @@ export const COMMUNICATION_REQUEST_SCHEMA = {
         "RECALL_REMINDER",
         "FAMILY_UPDATE",
         "CONVERSATIONAL_REPLY",
+        "SUPPLIER_ORDER",
         "REVIEW_INVITATION",
         "MARKETING"
       ]
@@ -780,7 +802,8 @@ export const COMMUNICATION_REQUEST_SCHEMA = {
             "FAMILY_MEMBER",
             "STAFF",
             "EXTERNAL_CLINICIAN",
-            "PROSPECT"
+            "PROSPECT",
+            "SUPPLIER"
           ]
         },
         "subjectRef": {

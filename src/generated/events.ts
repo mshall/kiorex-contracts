@@ -14223,6 +14223,7 @@ export const EVENT_SCHEMAS = {
               "RECALL_REMINDER",
               "FAMILY_UPDATE",
               "CONVERSATIONAL_REPLY",
+              "SUPPLIER_ORDER",
               "REVIEW_INVITATION",
               "MARKETING"
             ]
@@ -14254,7 +14255,8 @@ export const EVENT_SCHEMAS = {
               "FAMILY_MEMBER",
               "STAFF",
               "EXTERNAL_CLINICIAN",
-              "PROSPECT"
+              "PROSPECT",
+              "SUPPLIER"
             ]
           },
           "subjectRef": {
@@ -14452,6 +14454,7 @@ export const EVENT_SCHEMAS = {
               "RECALL_REMINDER",
               "FAMILY_UPDATE",
               "CONVERSATIONAL_REPLY",
+              "SUPPLIER_ORDER",
               "REVIEW_INVITATION",
               "MARKETING"
             ]
@@ -14573,6 +14576,7 @@ export const EVENT_SCHEMAS = {
               "RECALL_REMINDER",
               "FAMILY_UPDATE",
               "CONVERSATIONAL_REPLY",
+              "SUPPLIER_ORDER",
               "REVIEW_INVITATION",
               "MARKETING"
             ]
@@ -14686,6 +14690,7 @@ export const EVENT_SCHEMAS = {
               "RECALL_REMINDER",
               "FAMILY_UPDATE",
               "CONVERSATIONAL_REPLY",
+              "SUPPLIER_ORDER",
               "REVIEW_INVITATION",
               "MARKETING"
             ]
@@ -19753,13 +19758,13 @@ export type PatientMigrationCompletedData = { "migrationId": string; "created": 
 export type PatientMigrationCompletedEvent = EventEnvelope<"PatientMigrationCompleted", PatientMigrationCompletedData>;
 export type HealthPassportRedeemedData = { "subjectRef": string; "jti": string; "purpose": string; "providerTenantId": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type HealthPassportRedeemedEvent = EventEnvelope<"HealthPassportRedeemed", HealthPassportRedeemedData>;
-export type CommunicationRequestedData = { "idempotencyKey": string; "orgId": string; "branchId"?: string; "market"?: string; "purpose": "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "REVIEW_INVITATION" | "MARKETING"; "templateKey": string; "templateVersion"?: number; "locale"?: "ar" | "en"; "recipientRef": string; "recipientKind": "PATIENT" | "GUARDIAN" | "FAMILY_MEMBER" | "STAFF" | "EXTERNAL_CLINICIAN" | "PROSPECT"; "subjectRef"?: string; "contactRef"?: string; "variables"?: Record<string, unknown>; "consentBasis": "TRANSACTIONAL" | "OPTED_IN" | "SECURITY" | "SAFETY" | "LEGAL_OBLIGATION"; "consentRef"?: string; "channels"?: Array<"WHATSAPP" | "SMS" | "EMAIL" | "PUSH">; "notBefore"?: string; "expiresAt"?: string; "dedupeKey"?: string; "dedupeWindowSeconds"?: number; "deepLinkKind"?: "NONE" | "APPOINTMENT" | "RESULT" | "REPORT" | "ORDER" | "PRESCRIPTION" | "INVOICE" | "ALERT" | "CONVERSATION" | "ACCOUNT"; "deepLinkRef"?: string; "dryRun"?: boolean; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type CommunicationRequestedData = { "idempotencyKey": string; "orgId": string; "branchId"?: string; "market"?: string; "purpose": "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "SUPPLIER_ORDER" | "REVIEW_INVITATION" | "MARKETING"; "templateKey": string; "templateVersion"?: number; "locale"?: "ar" | "en"; "recipientRef": string; "recipientKind": "PATIENT" | "GUARDIAN" | "FAMILY_MEMBER" | "STAFF" | "EXTERNAL_CLINICIAN" | "PROSPECT" | "SUPPLIER"; "subjectRef"?: string; "contactRef"?: string; "variables"?: Record<string, unknown>; "consentBasis": "TRANSACTIONAL" | "OPTED_IN" | "SECURITY" | "SAFETY" | "LEGAL_OBLIGATION"; "consentRef"?: string; "channels"?: Array<"WHATSAPP" | "SMS" | "EMAIL" | "PUSH">; "notBefore"?: string; "expiresAt"?: string; "dedupeKey"?: string; "dedupeWindowSeconds"?: number; "deepLinkKind"?: "NONE" | "APPOINTMENT" | "RESULT" | "REPORT" | "ORDER" | "PRESCRIPTION" | "INVOICE" | "ALERT" | "CONVERSATION" | "ACCOUNT"; "deepLinkRef"?: string; "dryRun"?: boolean; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type CommunicationRequestedEvent = EventEnvelope<"CommunicationRequested", CommunicationRequestedData>;
-export type CommunicationDeliveredData = { "communicationId": string; "idempotencyKey": string; "orgId": string; "recipientRef"?: string; "purpose": "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "REVIEW_INVITATION" | "MARKETING"; "channel": "WHATSAPP" | "SMS" | "EMAIL" | "PUSH"; "attemptNo"?: number; "fallbackUsed"?: boolean; "deliveredAt": string; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type CommunicationDeliveredData = { "communicationId": string; "idempotencyKey": string; "orgId": string; "recipientRef"?: string; "purpose": "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "SUPPLIER_ORDER" | "REVIEW_INVITATION" | "MARKETING"; "channel": "WHATSAPP" | "SMS" | "EMAIL" | "PUSH"; "attemptNo"?: number; "fallbackUsed"?: boolean; "deliveredAt": string; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type CommunicationDeliveredEvent = EventEnvelope<"CommunicationDelivered", CommunicationDeliveredData>;
-export type CommunicationReadData = { "communicationId": string; "idempotencyKey": string; "orgId": string; "recipientRef"?: string; "purpose": "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "REVIEW_INVITATION" | "MARKETING"; "channel": "WHATSAPP" | "SMS" | "EMAIL" | "PUSH"; "readAt": string; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type CommunicationReadData = { "communicationId": string; "idempotencyKey": string; "orgId": string; "recipientRef"?: string; "purpose": "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "SUPPLIER_ORDER" | "REVIEW_INVITATION" | "MARKETING"; "channel": "WHATSAPP" | "SMS" | "EMAIL" | "PUSH"; "readAt": string; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type CommunicationReadEvent = EventEnvelope<"CommunicationRead", CommunicationReadData>;
-export type CommunicationFailedData = { "communicationId": string; "idempotencyKey": string; "orgId": string; "recipientRef"?: string; "purpose": "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "REVIEW_INVITATION" | "MARKETING"; "failureCode": "RECIPIENT_OPTED_OUT" | "NO_CONSENT" | "NO_ROUTE" | "ADDRESS_INVALID" | "ADDRESS_SUPPRESSED" | "TEMPLATE_NOT_APPROVED" | "WHATSAPP_WINDOW_CLOSED" | "ALL_CHANNELS_FAILED" | "PROVIDER_REJECTED" | "EXPIRED" | "CANCELLED" | "REAL_MODE_NOT_APPROVED" | "TEST_MODE_RECIPIENT_BLOCKED" | "RATE_LIMITED_EXHAUSTED" | "SAMPLE_RECIPIENT"; "channelsTried"?: Array<"WHATSAPP" | "SMS" | "EMAIL" | "PUSH">; "lastChannel"?: "WHATSAPP" | "SMS" | "EMAIL" | "PUSH"; "resubmittable"?: boolean; "deadDeviceRefs"?: Array<string>; "failedAt": string; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type CommunicationFailedData = { "communicationId": string; "idempotencyKey": string; "orgId": string; "recipientRef"?: string; "purpose": "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "SUPPLIER_ORDER" | "REVIEW_INVITATION" | "MARKETING"; "failureCode": "RECIPIENT_OPTED_OUT" | "NO_CONSENT" | "NO_ROUTE" | "ADDRESS_INVALID" | "ADDRESS_SUPPRESSED" | "TEMPLATE_NOT_APPROVED" | "WHATSAPP_WINDOW_CLOSED" | "ALL_CHANNELS_FAILED" | "PROVIDER_REJECTED" | "EXPIRED" | "CANCELLED" | "REAL_MODE_NOT_APPROVED" | "TEST_MODE_RECIPIENT_BLOCKED" | "RATE_LIMITED_EXHAUSTED" | "SAMPLE_RECIPIENT"; "channelsTried"?: Array<"WHATSAPP" | "SMS" | "EMAIL" | "PUSH">; "lastChannel"?: "WHATSAPP" | "SMS" | "EMAIL" | "PUSH"; "resubmittable"?: boolean; "deadDeviceRefs"?: Array<string>; "failedAt": string; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type CommunicationFailedEvent = EventEnvelope<"CommunicationFailed", CommunicationFailedData>;
 export type CommunicationOptOutRecordedData = { "orgId"?: string; "market"?: string; "recipientRef"?: string; "communicationId"?: string; "channel": "WHATSAPP" | "SMS" | "EMAIL" | "PUSH" | "ALL"; "scope": "MARKETING" | "ALL_NON_ESSENTIAL"; "source": "STOP_KEYWORD" | "UNSUBSCRIBE_LINK" | "BOUNCE" | "COMPLAINT" | "PRODUCT" | "OPS"; "lifted"?: boolean; "recordedAt": string; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type CommunicationOptOutRecordedEvent = EventEnvelope<"CommunicationOptOutRecorded", CommunicationOptOutRecordedData>;

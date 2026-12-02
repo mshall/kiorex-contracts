@@ -2,6 +2,14 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.32.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Single communication layer (ADR-101) follow-up: supplier messages move to the hub too, so Pharmacy keeps no provider account of its own. One purpose and one recipient kind added; nothing removed or renamed; 1.31.0 payloads validate unchanged.
+
+### Added
+- Purpose `SUPPLIER_ORDER` (TRANSACTIONAL, chain e-mail then WhatsApp, respects quiet hours, 7-day expiry, products kiorly-pharmacy, kiorly-lab, kiorly-dental): purchase orders, requests for quotation and dental lab work orders to a business contact; never patient data.
+- Recipient kind `SUPPLIER` in `COMMS_RECIPIENT_KINDS` (request schema and `CommunicationRequested.recipientKind`).
+
 
 ## 1.31.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 

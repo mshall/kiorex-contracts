@@ -198,7 +198,7 @@ export interface components {
             /** @description ISO 3166-1 alpha-2; default is the organisation's market. */
             market?: string;
             /** @enum {unknown} */
-            purpose: "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "REVIEW_INVITATION" | "MARKETING";
+            purpose: "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "SUPPLIER_ORDER" | "REVIEW_INVITATION" | "MARKETING";
             /** @description Hub template registry key, e.g. `clinic.appointment_reminder`. Templates are EN/AR, per channel, versioned, and declare every variable they accept. */
             templateKey: string;
             /** @description Pin a version; default is the active version. */
@@ -251,7 +251,7 @@ export interface components {
             /** @description Opaque product-side id of the person (patient, staff user). Echoed in status events. */
             ref: string;
             /** @enum {unknown} */
-            kind: "PATIENT" | "GUARDIAN" | "FAMILY_MEMBER" | "STAFF" | "EXTERNAL_CLINICIAN" | "PROSPECT";
+            kind: "PATIENT" | "GUARDIAN" | "FAMILY_MEMBER" | "STAFF" | "EXTERNAL_CLINICIAN" | "PROSPECT" | "SUPPLIER";
             /** @description Kiorex Passport subject when linked; lets the hub use Passport-held contact points and preferences. */
             subjectRef?: string;
             /** @description E.164. */
@@ -306,7 +306,7 @@ export interface components {
             idempotencyKey: string;
             orgId: string;
             /** @enum {unknown} */
-            purpose: "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "REVIEW_INVITATION" | "MARKETING";
+            purpose: "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "SUPPLIER_ORDER" | "REVIEW_INVITATION" | "MARKETING";
             /** @enum {unknown} */
             state: "ACCEPTED" | "SCHEDULED" | "IN_PROGRESS" | "SENT" | "DELIVERED" | "READ" | "FAILED" | "SUPPRESSED" | "CANCELLED" | "EXPIRED";
             /** @enum {unknown} */
