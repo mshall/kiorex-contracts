@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/DentalInvoiceIssued.schema.json",
+  "title": "DentalInvoiceIssued",
+  "description": "A dental invoice was issued (total only) (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
+  "x-producer": "kiorly-radiology",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "DentalInvoiceIssued"
+    },
+    "aggregateType": {
+      "const": "DentalInvoice"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "invoiceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patientRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+        },
+        "totalMinor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Amount in minor units of the organisation's currency."
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "invoiceId",
+        "patientRef",
+        "totalMinor",
+        "currency",
+        "at"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

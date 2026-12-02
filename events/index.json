@@ -988,6 +988,198 @@
       "status": "v2-draft"
     },
     {
+      "type": "RadiologyReferralCreated",
+      "aliases": [],
+      "file": "RadiologyReferralCreated",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyReferral",
+      "status": "v2-draft"
+    },
+    {
+      "type": "RadiologyReferralVerified",
+      "aliases": [],
+      "file": "RadiologyReferralVerified",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyReferral",
+      "status": "v2-draft"
+    },
+    {
+      "type": "RadiologyAppointmentBooked",
+      "aliases": [],
+      "file": "RadiologyAppointmentBooked",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyBooking",
+      "status": "v2-draft"
+    },
+    {
+      "type": "RadiologyPatientCheckedIn",
+      "aliases": [],
+      "file": "RadiologyPatientCheckedIn",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyBooking",
+      "status": "v2-draft"
+    },
+    {
+      "type": "RadiologyExaminationStarted",
+      "aliases": [],
+      "file": "RadiologyExaminationStarted",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyExam",
+      "status": "v2-draft"
+    },
+    {
+      "type": "RadiologyExaminationCompleted",
+      "aliases": [],
+      "file": "RadiologyExaminationCompleted",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyExam",
+      "status": "v2-draft"
+    },
+    {
+      "type": "ImagingStudyReceived",
+      "aliases": [],
+      "file": "ImagingStudyReceived",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyExam",
+      "status": "v2-draft"
+    },
+    {
+      "type": "ImagingQualityCheckCompleted",
+      "aliases": [],
+      "file": "ImagingQualityCheckCompleted",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyExam",
+      "status": "v2-draft"
+    },
+    {
+      "type": "RadiologyReportSigned",
+      "aliases": [],
+      "file": "RadiologyReportSigned",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyReport",
+      "status": "v2-draft"
+    },
+    {
+      "type": "RadiologyReportAmended",
+      "aliases": [],
+      "file": "RadiologyReportAmended",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyReport",
+      "status": "v2-draft"
+    },
+    {
+      "type": "RadiologyChargeCaptured",
+      "aliases": [],
+      "file": "RadiologyChargeCaptured",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyExam",
+      "status": "v2-draft"
+    },
+    {
+      "type": "RadiologyReportShared",
+      "aliases": [],
+      "file": "RadiologyReportShared",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyReport",
+      "status": "v2-draft"
+    },
+    {
+      "type": "CriticalFindingAcknowledged",
+      "aliases": [],
+      "file": "CriticalFindingAcknowledged",
+      "producer": "kiorly-radiology",
+      "aggregateType": "RadiologyReport",
+      "status": "v2-draft"
+    },
+    {
+      "type": "DentalExamSigned",
+      "aliases": [],
+      "file": "DentalExamSigned",
+      "producer": "kiorly-radiology",
+      "aggregateType": "DentalExam",
+      "status": "v2-draft"
+    },
+    {
+      "type": "DentalTreatmentPlanAccepted",
+      "aliases": [],
+      "file": "DentalTreatmentPlanAccepted",
+      "producer": "kiorly-radiology",
+      "aggregateType": "DentalTreatmentPlan",
+      "status": "v2-draft"
+    },
+    {
+      "type": "DentalTreatmentItemCompleted",
+      "aliases": [],
+      "file": "DentalTreatmentItemCompleted",
+      "producer": "kiorly-radiology",
+      "aggregateType": "DentalTreatmentPlan",
+      "status": "v2-draft"
+    },
+    {
+      "type": "DentalWorkOrderStateChanged",
+      "aliases": [],
+      "file": "DentalWorkOrderStateChanged",
+      "producer": "kiorly-radiology",
+      "aggregateType": "DentalWorkOrder",
+      "status": "v2-draft"
+    },
+    {
+      "type": "DentalSterilizationRecallRaised",
+      "aliases": [],
+      "file": "DentalSterilizationRecallRaised",
+      "producer": "kiorly-radiology",
+      "aggregateType": "DentalSterilizationCycle",
+      "status": "v2-draft"
+    },
+    {
+      "type": "DentalImagingRequested",
+      "aliases": [],
+      "file": "DentalImagingRequested",
+      "producer": "kiorly-radiology",
+      "aggregateType": "DentalImagingRequest",
+      "status": "v2-draft"
+    },
+    {
+      "type": "DentalAppointmentStateChanged",
+      "aliases": [],
+      "file": "DentalAppointmentStateChanged",
+      "producer": "kiorly-radiology",
+      "aggregateType": "DentalAppointment",
+      "status": "v2-draft"
+    },
+    {
+      "type": "DentalConsentSigned",
+      "aliases": [],
+      "file": "DentalConsentSigned",
+      "producer": "kiorly-radiology",
+      "aggregateType": "DentalConsent",
+      "status": "v2-draft"
+    },
+    {
+      "type": "DentalInvoiceIssued",
+      "aliases": [],
+      "file": "DentalInvoiceIssued",
+      "producer": "kiorly-radiology",
+      "aggregateType": "DentalInvoice",
+      "status": "v2-draft"
+    },
+    {
+      "type": "DentalPaymentRecorded",
+      "aliases": [],
+      "file": "DentalPaymentRecorded",
+      "producer": "kiorly-radiology",
+      "aggregateType": "DentalInvoice",
+      "status": "v2-draft"
+    },
+    {
+      "type": "DentalPrescriptionIssued",
+      "aliases": [],
+      "file": "DentalPrescriptionIssued",
+      "producer": "kiorly-radiology",
+      "aggregateType": "DentalPrescription",
+      "status": "v2-draft"
+    },
+    {
       "type": "PatientRegistrationStarted",
       "aliases": [],
       "file": "PatientRegistrationStarted",

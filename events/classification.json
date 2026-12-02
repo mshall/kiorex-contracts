@@ -1,0 +1,101 @@
+{
+  "description": "Privacy class and scope per event type. privacy: NO_PATIENT_REFERENCE | PSEUDONYMOUS_PATIENT_REF (organisation-local opaque key only). scope: CROSS_PRODUCT (another product may subscribe) | LOCAL (producer outbox and audit only; a consumer needs a reviewed change). Events not listed are not yet classified.",
+  "events": {
+    "RadiologyReferralCreated": {
+      "privacy": "PSEUDONYMOUS_PATIENT_REF",
+      "scope": "LOCAL"
+    },
+    "RadiologyReferralVerified": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
+    },
+    "RadiologyAppointmentBooked": {
+      "privacy": "PSEUDONYMOUS_PATIENT_REF",
+      "scope": "CROSS_PRODUCT"
+    },
+    "RadiologyPatientCheckedIn": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "LOCAL"
+    },
+    "RadiologyExaminationStarted": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "LOCAL"
+    },
+    "RadiologyExaminationCompleted": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
+    },
+    "ImagingStudyReceived": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "LOCAL"
+    },
+    "ImagingQualityCheckCompleted": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "LOCAL"
+    },
+    "RadiologyReportSigned": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "LOCAL"
+    },
+    "RadiologyReportAmended": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
+    },
+    "RadiologyChargeCaptured": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "LOCAL"
+    },
+    "RadiologyReportShared": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "LOCAL"
+    },
+    "CriticalFindingAcknowledged": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
+    },
+    "DentalExamSigned": {
+      "privacy": "PSEUDONYMOUS_PATIENT_REF",
+      "scope": "LOCAL"
+    },
+    "DentalTreatmentPlanAccepted": {
+      "privacy": "PSEUDONYMOUS_PATIENT_REF",
+      "scope": "LOCAL"
+    },
+    "DentalTreatmentItemCompleted": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "LOCAL"
+    },
+    "DentalWorkOrderStateChanged": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "LOCAL"
+    },
+    "DentalSterilizationRecallRaised": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "LOCAL"
+    },
+    "DentalImagingRequested": {
+      "privacy": "PSEUDONYMOUS_PATIENT_REF",
+      "scope": "CROSS_PRODUCT"
+    },
+    "DentalAppointmentStateChanged": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
+    },
+    "DentalConsentSigned": {
+      "privacy": "PSEUDONYMOUS_PATIENT_REF",
+      "scope": "LOCAL"
+    },
+    "DentalInvoiceIssued": {
+      "privacy": "PSEUDONYMOUS_PATIENT_REF",
+      "scope": "LOCAL"
+    },
+    "DentalPaymentRecorded": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "LOCAL"
+    },
+    "DentalPrescriptionIssued": {
+      "privacy": "PSEUDONYMOUS_PATIENT_REF",
+      "scope": "LOCAL"
+    }
+  }
+}

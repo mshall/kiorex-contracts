@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/DentalConsentSigned.schema.json",
+  "title": "DentalConsentSigned",
+  "description": "A procedure consent was signed on an approved template version (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
+  "x-producer": "kiorly-radiology",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "DentalConsentSigned"
+    },
+    "aggregateType": {
+      "const": "DentalConsent"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "consentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patientRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "templateVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "consentId",
+        "patientRef",
+        "kind",
+        "templateVersion",
+        "at"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

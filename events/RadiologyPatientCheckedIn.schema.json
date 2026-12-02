@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/RadiologyPatientCheckedIn.schema.json",
+  "title": "RadiologyPatientCheckedIn",
+  "description": "The patient checked in for an imaging appointment (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+  "x-producer": "kiorly-radiology",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "RadiologyPatientCheckedIn"
+    },
+    "aggregateType": {
+      "const": "RadiologyBooking"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "bookingId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Producing organisation (tenant) id."
+        },
+        "branchId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "bookingId",
+        "organizationId",
+        "branchId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

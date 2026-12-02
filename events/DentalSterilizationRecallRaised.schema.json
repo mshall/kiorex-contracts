@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/DentalSterilizationRecallRaised.schema.json",
+  "title": "DentalSterilizationRecallRaised",
+  "description": "A failed sterilization cycle raised a recall over the affected cycles (counts only) (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+  "x-producer": "kiorly-radiology",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "DentalSterilizationRecallRaised"
+    },
+    "aggregateType": {
+      "const": "DentalSterilizationCycle"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "cycleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sterilizerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "affectedCycles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 500
+        },
+        "exposedVisitCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "cycleId",
+        "sterilizerId",
+        "affectedCycles",
+        "exposedVisitCount",
+        "at"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

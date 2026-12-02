@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/RadiologyChargeCaptured.schema.json",
+  "title": "RadiologyChargeCaptured",
+  "description": "One charge was captured for a completed examination (idempotent per examination; never gates care) (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+  "x-producer": "kiorly-radiology",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "RadiologyChargeCaptured"
+    },
+    "aggregateType": {
+      "const": "RadiologyExam"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "examId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Producing organisation (tenant) id."
+        },
+        "serviceCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "amountMinor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Amount in minor units of the organisation's currency."
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "examId",
+        "organizationId",
+        "serviceCode",
+        "amountMinor"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

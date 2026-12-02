@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/RadiologyAppointmentBooked.schema.json",
+  "title": "RadiologyAppointmentBooked",
+  "description": "An imaging appointment was confirmed (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
+  "x-producer": "kiorly-radiology",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "RadiologyAppointmentBooked"
+    },
+    "aggregateType": {
+      "const": "RadiologyBooking"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "bookingId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Producing organisation (tenant) id."
+        },
+        "branchId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "channel": {
+          "enum": [
+            "DIRECT",
+            "KIOREX"
+          ]
+        },
+        "patientKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "bookingId",
+        "organizationId",
+        "branchId",
+        "channel",
+        "patientKey"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

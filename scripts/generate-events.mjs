@@ -25,6 +25,8 @@ for (const ev of EVENTS) {
   index.push({ type: ev.type, aliases: ev.aliases ?? [], file, producer: ev.producer, aggregateType: ev.aggregateType, status: ev.status });
 }
 w(join(out, "index.json"), { envelope: "envelope.schema.json", events: index });
+// 1.26.0 (additive): privacy class and scope per event, kept out of the schemas so strict validators of earlier schemas are unaffected. Events without an entry are unclassified (review item).
+w(join(out, "classification.json"), { description: "Privacy class and scope per event type. privacy: NO_PATIENT_REFERENCE | PSEUDONYMOUS_PATIENT_REF (organisation-local opaque key only). scope: CROSS_PRODUCT (another product may subscribe) | LOCAL (producer outbox and audit only; a consumer needs a reviewed change). Events not listed are not yet classified.", events: Object.fromEntries(EVENTS.filter((e) => e.privacy || e.scope).map((e) => [e.type, { privacy: e.privacy, scope: e.scope }])) });
 console.log(`generated ${EVENTS.length} event schemas + examples`);
 
 // ---- src/generated/events.ts: embedded schemas, examples and TS types ----

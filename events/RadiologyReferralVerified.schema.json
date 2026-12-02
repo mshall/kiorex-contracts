@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/RadiologyReferralVerified.schema.json",
+  "title": "RadiologyReferralVerified",
+  "description": "The centre verified a referral and recorded its trust level (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+  "x-producer": "kiorly-radiology",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "RadiologyReferralVerified"
+    },
+    "aggregateType": {
+      "const": "RadiologyReferral"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "referralId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organizationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Producing organisation (tenant) id."
+        },
+        "trust": {
+          "enum": [
+            "DIGITAL_ATTESTED",
+            "MANUALLY_CONFIRMED",
+            "UNVERIFIED_EXTERNAL"
+          ]
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "referralId",
+        "organizationId",
+        "trust"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

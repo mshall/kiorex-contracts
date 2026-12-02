@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/DentalPaymentRecorded.schema.json",
+  "title": "DentalPaymentRecorded",
+  "description": "A receipt or refund was recorded against a dental invoice (idempotent per request key) (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+  "x-producer": "kiorly-radiology",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "DentalPaymentRecorded"
+    },
+    "aggregateType": {
+      "const": "DentalInvoice"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "invoiceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receiptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "PAYMENT",
+            "REFUND"
+          ]
+        },
+        "amountMinor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Amount in minor units of the organisation's currency."
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "invoiceId",
+        "receiptId",
+        "kind",
+        "amountMinor",
+        "currency",
+        "at"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "eventId": "01JF3ZEVTDENTALIN",
+  "type": "DentalInvoiceIssued",
+  "aggregateType": "DentalInvoice",
+  "aggregateId": "in_01JF7H0000",
+  "occurredAt": "2027-03-04T09:12:44.000Z",
+  "data": {
+    "invoiceId": "in_01JF7H0000",
+    "patientRef": "pt_01JF7A0002",
+    "totalMinor": 250000,
+    "currency": "EGP",
+    "at": "2027-03-04T09:00:00.000Z"
+  }
+}

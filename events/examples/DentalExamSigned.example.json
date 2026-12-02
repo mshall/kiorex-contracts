@@ -1,0 +1,15 @@
+{
+  "eventId": "01JF3ZEVTDENTALEX",
+  "type": "DentalExamSigned",
+  "aggregateType": "DentalExam",
+  "aggregateId": "dx_01JF7A0000",
+  "occurredAt": "2027-03-04T09:12:44.000Z",
+  "data": {
+    "examId": "dx_01JF7A0000",
+    "chartId": "ch_01JF7A0001",
+    "patientRef": "pt_01JF7A0002",
+    "version": 1,
+    "sealSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "signedAt": "2027-03-04T09:00:00.000Z"
+  }
+}

@@ -11323,6 +11323,1649 @@ export const EVENT_SCHEMAS = {
       "data"
     ]
   },
+  "RadiologyReferralCreated": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyReferralCreated.schema.json",
+    "title": "RadiologyReferralCreated",
+    "description": "A radiology centre recorded a referral (digital, manual or paper intake) (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyReferralCreated"
+      },
+      "aggregateType": {
+        "const": "RadiologyReferral"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "referralId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) id."
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "patientKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "referralId",
+          "organizationId",
+          "source",
+          "patientKey"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "RadiologyReferralVerified": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyReferralVerified.schema.json",
+    "title": "RadiologyReferralVerified",
+    "description": "The centre verified a referral and recorded its trust level (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyReferralVerified"
+      },
+      "aggregateType": {
+        "const": "RadiologyReferral"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "referralId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) id."
+          },
+          "trust": {
+            "enum": [
+              "DIGITAL_ATTESTED",
+              "MANUALLY_CONFIRMED",
+              "UNVERIFIED_EXTERNAL"
+            ]
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "referralId",
+          "organizationId",
+          "trust"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "RadiologyAppointmentBooked": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyAppointmentBooked.schema.json",
+    "title": "RadiologyAppointmentBooked",
+    "description": "An imaging appointment was confirmed (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyAppointmentBooked"
+      },
+      "aggregateType": {
+        "const": "RadiologyBooking"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) id."
+          },
+          "branchId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "channel": {
+            "enum": [
+              "DIRECT",
+              "KIOREX"
+            ]
+          },
+          "patientKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "bookingId",
+          "organizationId",
+          "branchId",
+          "channel",
+          "patientKey"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "RadiologyPatientCheckedIn": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyPatientCheckedIn.schema.json",
+    "title": "RadiologyPatientCheckedIn",
+    "description": "The patient checked in for an imaging appointment (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyPatientCheckedIn"
+      },
+      "aggregateType": {
+        "const": "RadiologyBooking"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) id."
+          },
+          "branchId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "bookingId",
+          "organizationId",
+          "branchId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "RadiologyExaminationStarted": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyExaminationStarted.schema.json",
+    "title": "RadiologyExaminationStarted",
+    "description": "An imaging examination started on a machine (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyExaminationStarted"
+      },
+      "aggregateType": {
+        "const": "RadiologyExam"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "examId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) id."
+          },
+          "equipmentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "modality": {
+            "enum": [
+              "XR",
+              "US",
+              "CT",
+              "MR",
+              "MG",
+              "DX",
+              "NM",
+              "PT",
+              "FL",
+              "BMD",
+              "OPG",
+              "CBCT",
+              "CEPH",
+              "OTHER"
+            ]
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "examId",
+          "organizationId",
+          "equipmentId",
+          "modality"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "RadiologyExaminationCompleted": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyExaminationCompleted.schema.json",
+    "title": "RadiologyExaminationCompleted",
+    "description": "An imaging examination was completed (images acquired) (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyExaminationCompleted"
+      },
+      "aggregateType": {
+        "const": "RadiologyExam"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "examId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) id."
+          },
+          "modality": {
+            "enum": [
+              "XR",
+              "US",
+              "CT",
+              "MR",
+              "MG",
+              "DX",
+              "NM",
+              "PT",
+              "FL",
+              "BMD",
+              "OPG",
+              "CBCT",
+              "CEPH",
+              "OTHER"
+            ]
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "examId",
+          "organizationId",
+          "modality"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "ImagingStudyReceived": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/ImagingStudyReceived.schema.json",
+    "title": "ImagingStudyReceived",
+    "description": "The PACS confirmed the study for an examination; the DICOM Study Instance UID travels only as a SHA-256 hash (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "ImagingStudyReceived"
+      },
+      "aggregateType": {
+        "const": "RadiologyExam"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "examId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) id."
+          },
+          "studyInstanceUidHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "instanceCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "examId",
+          "organizationId",
+          "studyInstanceUidHash",
+          "instanceCount"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "ImagingQualityCheckCompleted": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/ImagingQualityCheckCompleted.schema.json",
+    "title": "ImagingQualityCheckCompleted",
+    "description": "The technologist recorded the image quality check (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "ImagingQualityCheckCompleted"
+      },
+      "aggregateType": {
+        "const": "RadiologyExam"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "examId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) id."
+          },
+          "result": {
+            "enum": [
+              "PASS",
+              "FAIL"
+            ]
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "examId",
+          "organizationId",
+          "result"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "RadiologyReportSigned": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyReportSigned.schema.json",
+    "title": "RadiologyReportSigned",
+    "description": "A radiologist signed a report version (sealed content hash only); release is a separate event (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyReportSigned"
+      },
+      "aggregateType": {
+        "const": "RadiologyReport"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "versionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) id."
+          },
+          "contentHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "reportId",
+          "versionNo",
+          "organizationId",
+          "contentHash"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "RadiologyReportAmended": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyReportAmended.schema.json",
+    "title": "RadiologyReportAmended",
+    "description": "A signed report was amended or received an addendum; the new version supersedes the earlier one and readers must re-fetch (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyReportAmended"
+      },
+      "aggregateType": {
+        "const": "RadiologyReport"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "versionNo": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "supersedesVersionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) id."
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "reportId",
+          "versionNo",
+          "supersedesVersionNo",
+          "organizationId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "RadiologyChargeCaptured": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyChargeCaptured.schema.json",
+    "title": "RadiologyChargeCaptured",
+    "description": "One charge was captured for a completed examination (idempotent per examination; never gates care) (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyChargeCaptured"
+      },
+      "aggregateType": {
+        "const": "RadiologyExam"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "examId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) id."
+          },
+          "serviceCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Amount in minor units of the organisation's currency."
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "examId",
+          "organizationId",
+          "serviceCode",
+          "amountMinor"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "RadiologyReportShared": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/RadiologyReportShared.schema.json",
+    "title": "RadiologyReportShared",
+    "description": "A time-limited share of a released report was created under a recorded consent basis (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "RadiologyReportShared"
+      },
+      "aggregateType": {
+        "const": "RadiologyReport"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "versionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) id."
+          },
+          "audience": {
+            "enum": [
+              "PATIENT",
+              "REFERRER",
+              "THIRD_PARTY"
+            ]
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "reportId",
+          "versionNo",
+          "organizationId",
+          "audience"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "CriticalFindingAcknowledged": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/CriticalFindingAcknowledged.schema.json",
+    "title": "CriticalFindingAcknowledged",
+    "description": "A responsible clinician acknowledged a critical imaging finding; escalation stops (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "CriticalFindingAcknowledged"
+      },
+      "aggregateType": {
+        "const": "RadiologyReport"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reportId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) id."
+          },
+          "acknowledgedBy": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Staff user id (professional identity, not patient data)."
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "findingId",
+          "reportId",
+          "organizationId",
+          "acknowledgedBy"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "DentalExamSigned": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/DentalExamSigned.schema.json",
+    "title": "DentalExamSigned",
+    "description": "A dentist signed a dental examination (sealed hash only) (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "DentalExamSigned"
+      },
+      "aggregateType": {
+        "const": "DentalExam"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "examId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "chartId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sealSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "signedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "examId",
+          "chartId",
+          "patientRef",
+          "version",
+          "sealSha256",
+          "signedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "DentalTreatmentPlanAccepted": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/DentalTreatmentPlanAccepted.schema.json",
+    "title": "DentalTreatmentPlanAccepted",
+    "description": "The patient (or guardian) accepted a treatment plan version (digest of the accepted plan only) (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "DentalTreatmentPlanAccepted"
+      },
+      "aggregateType": {
+        "const": "DentalTreatmentPlan"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "acceptedDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "planId",
+          "patientRef",
+          "version",
+          "acceptedDigest",
+          "acceptedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "DentalTreatmentItemCompleted": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/DentalTreatmentItemCompleted.schema.json",
+    "title": "DentalTreatmentItemCompleted",
+    "description": "A treatment plan item was completed (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "DentalTreatmentItemCompleted"
+      },
+      "aggregateType": {
+        "const": "DentalTreatmentPlan"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "itemId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "procedureCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "planId",
+          "itemId",
+          "procedureCode",
+          "completedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "DentalWorkOrderStateChanged": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/DentalWorkOrderStateChanged.schema.json",
+    "title": "DentalWorkOrderStateChanged",
+    "description": "A dental laboratory (prosthetic) work order changed state; not a pathology or Kiorly Lab order (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "DentalWorkOrderStateChanged"
+      },
+      "aggregateType": {
+        "const": "DentalWorkOrder"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "workOrderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "vendorId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "workOrderId",
+          "vendorId",
+          "state",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "DentalSterilizationRecallRaised": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/DentalSterilizationRecallRaised.schema.json",
+    "title": "DentalSterilizationRecallRaised",
+    "description": "A failed sterilization cycle raised a recall over the affected cycles (counts only) (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "DentalSterilizationRecallRaised"
+      },
+      "aggregateType": {
+        "const": "DentalSterilizationCycle"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "cycleId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sterilizerId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "affectedCycles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxItems": 500
+          },
+          "exposedVisitCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "cycleId",
+          "sterilizerId",
+          "affectedCycles",
+          "exposedVisitCount",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "DentalImagingRequested": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/DentalImagingRequested.schema.json",
+    "title": "DentalImagingRequested",
+    "description": "A dentist requested imaging (in-clinic capture or a radiology referral) (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "DentalImagingRequested"
+      },
+      "aggregateType": {
+        "const": "DentalImagingRequest"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+          },
+          "modalityCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16,
+            "description": "DICOM modality code."
+          },
+          "route": {
+            "enum": [
+              "IN_CLINIC",
+              "RADIOLOGY_REFERRAL"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "requestId",
+          "patientRef",
+          "modalityCode",
+          "route",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "DentalAppointmentStateChanged": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/DentalAppointmentStateChanged.schema.json",
+    "title": "DentalAppointmentStateChanged",
+    "description": "A dental chair appointment changed state (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "DentalAppointmentStateChanged"
+      },
+      "aggregateType": {
+        "const": "DentalAppointment"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "appointmentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "chairId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "appointmentId",
+          "chairId",
+          "state",
+          "start",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "DentalConsentSigned": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/DentalConsentSigned.schema.json",
+    "title": "DentalConsentSigned",
+    "description": "A procedure consent was signed on an approved template version (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "DentalConsentSigned"
+      },
+      "aggregateType": {
+        "const": "DentalConsent"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "consentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "templateVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "consentId",
+          "patientRef",
+          "kind",
+          "templateVersion",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "DentalInvoiceIssued": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/DentalInvoiceIssued.schema.json",
+    "title": "DentalInvoiceIssued",
+    "description": "A dental invoice was issued (total only) (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "DentalInvoiceIssued"
+      },
+      "aggregateType": {
+        "const": "DentalInvoice"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "invoiceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+          },
+          "totalMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Amount in minor units of the organisation's currency."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "invoiceId",
+          "patientRef",
+          "totalMinor",
+          "currency",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "DentalPaymentRecorded": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/DentalPaymentRecorded.schema.json",
+    "title": "DentalPaymentRecorded",
+    "description": "A receipt or refund was recorded against a dental invoice (idempotent per request key) (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "DentalPaymentRecorded"
+      },
+      "aggregateType": {
+        "const": "DentalInvoice"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "invoiceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "receiptId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "PAYMENT",
+              "REFUND"
+            ]
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Amount in minor units of the organisation's currency."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "invoiceId",
+          "receiptId",
+          "kind",
+          "amountMinor",
+          "currency",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "DentalPrescriptionIssued": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/DentalPrescriptionIssued.schema.json",
+    "title": "DentalPrescriptionIssued",
+    "description": "A dental prescription RECORD was issued for print. Not an electronic prescription and not legally valid by itself; controlled medicines are never issued (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
+    "x-producer": "kiorly-radiology",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "DentalPrescriptionIssued"
+      },
+      "aggregateType": {
+        "const": "DentalPrescription"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "prescriptionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "prescriptionId",
+          "patientRef",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
   "PatientRegistrationStarted": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://contracts.kiorex.com/events/PatientRegistrationStarted.schema.json",
@@ -14801,6 +16444,326 @@ export const EVENT_EXAMPLES = {
       "escalatedAt": "2027-03-05T09:30:00.000Z"
     }
   },
+  "RadiologyReferralCreated": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyReferralCreated",
+    "aggregateType": "RadiologyReferral",
+    "aggregateId": "ref_01JF6A0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "referralId": "ref_01JF6A0000",
+      "organizationId": "org_01JF5R2000",
+      "source": "PAPER",
+      "patientKey": "pk_01JF6A0001"
+    }
+  },
+  "RadiologyReferralVerified": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyReferralVerified",
+    "aggregateType": "RadiologyReferral",
+    "aggregateId": "ref_01JF6A0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "referralId": "ref_01JF6A0000",
+      "organizationId": "org_01JF5R2000",
+      "trust": "DIGITAL_ATTESTED"
+    }
+  },
+  "RadiologyAppointmentBooked": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyAppointmentBooked",
+    "aggregateType": "RadiologyBooking",
+    "aggregateId": "bk_01JF6B0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "bookingId": "bk_01JF6B0000",
+      "organizationId": "org_01JF5R2000",
+      "branchId": "br_01JF5R2001",
+      "channel": "KIOREX",
+      "patientKey": "pk_01JF6A0001"
+    }
+  },
+  "RadiologyPatientCheckedIn": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyPatientCheckedIn",
+    "aggregateType": "RadiologyBooking",
+    "aggregateId": "bk_01JF6B0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "bookingId": "bk_01JF6B0000",
+      "organizationId": "org_01JF5R2000",
+      "branchId": "br_01JF5R2001"
+    }
+  },
+  "RadiologyExaminationStarted": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyExaminationStarted",
+    "aggregateType": "RadiologyExam",
+    "aggregateId": "ex_01JF6C0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "examId": "ex_01JF6C0000",
+      "organizationId": "org_01JF5R2000",
+      "equipmentId": "eq_01JF5R2002",
+      "modality": "CT"
+    }
+  },
+  "RadiologyExaminationCompleted": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyExaminationCompleted",
+    "aggregateType": "RadiologyExam",
+    "aggregateId": "ex_01JF6C0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "examId": "ex_01JF6C0000",
+      "organizationId": "org_01JF5R2000",
+      "modality": "CT"
+    }
+  },
+  "ImagingStudyReceived": {
+    "eventId": "01JF3ZEVTIMAGINGS",
+    "type": "ImagingStudyReceived",
+    "aggregateType": "RadiologyExam",
+    "aggregateId": "ex_01JF6C0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "examId": "ex_01JF6C0000",
+      "organizationId": "org_01JF5R2000",
+      "studyInstanceUidHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "instanceCount": 240
+    }
+  },
+  "ImagingQualityCheckCompleted": {
+    "eventId": "01JF3ZEVTIMAGINGQ",
+    "type": "ImagingQualityCheckCompleted",
+    "aggregateType": "RadiologyExam",
+    "aggregateId": "ex_01JF6C0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "examId": "ex_01JF6C0000",
+      "organizationId": "org_01JF5R2000",
+      "result": "PASS"
+    }
+  },
+  "RadiologyReportSigned": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyReportSigned",
+    "aggregateType": "RadiologyReport",
+    "aggregateId": "rp_01JF5R1000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "reportId": "rp_01JF5R1000",
+      "versionNo": 1,
+      "organizationId": "org_01JF5R2000",
+      "contentHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  },
+  "RadiologyReportAmended": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyReportAmended",
+    "aggregateType": "RadiologyReport",
+    "aggregateId": "rp_01JF5R1000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "reportId": "rp_01JF5R1000",
+      "versionNo": 2,
+      "supersedesVersionNo": 1,
+      "organizationId": "org_01JF5R2000"
+    }
+  },
+  "RadiologyChargeCaptured": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyChargeCaptured",
+    "aggregateType": "RadiologyExam",
+    "aggregateId": "ex_01JF6C0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "examId": "ex_01JF6C0000",
+      "organizationId": "org_01JF5R2000",
+      "serviceCode": "CT-HEAD",
+      "amountMinor": 150000
+    }
+  },
+  "RadiologyReportShared": {
+    "eventId": "01JF3ZEVTRADIOLOG",
+    "type": "RadiologyReportShared",
+    "aggregateType": "RadiologyReport",
+    "aggregateId": "rp_01JF5R1000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "reportId": "rp_01JF5R1000",
+      "versionNo": 1,
+      "organizationId": "org_01JF5R2000",
+      "audience": "REFERRER"
+    }
+  },
+  "CriticalFindingAcknowledged": {
+    "eventId": "01JF3ZEVTCRITICAL",
+    "type": "CriticalFindingAcknowledged",
+    "aggregateType": "RadiologyReport",
+    "aggregateId": "cf_01JF5R3000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "findingId": "cf_01JF5R3000",
+      "reportId": "rp_01JF5R1000",
+      "organizationId": "org_01JF5R2000",
+      "acknowledgedBy": "usr_01JF5R4000"
+    }
+  },
+  "DentalExamSigned": {
+    "eventId": "01JF3ZEVTDENTALEX",
+    "type": "DentalExamSigned",
+    "aggregateType": "DentalExam",
+    "aggregateId": "dx_01JF7A0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "examId": "dx_01JF7A0000",
+      "chartId": "ch_01JF7A0001",
+      "patientRef": "pt_01JF7A0002",
+      "version": 1,
+      "sealSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "signedAt": "2027-03-04T09:00:00.000Z"
+    }
+  },
+  "DentalTreatmentPlanAccepted": {
+    "eventId": "01JF3ZEVTDENTALTR",
+    "type": "DentalTreatmentPlanAccepted",
+    "aggregateType": "DentalTreatmentPlan",
+    "aggregateId": "tp_01JF7B0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "planId": "tp_01JF7B0000",
+      "patientRef": "pt_01JF7A0002",
+      "version": 2,
+      "acceptedDigest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "acceptedAt": "2027-03-04T09:00:00.000Z"
+    }
+  },
+  "DentalTreatmentItemCompleted": {
+    "eventId": "01JF3ZEVTDENTALTR",
+    "type": "DentalTreatmentItemCompleted",
+    "aggregateType": "DentalTreatmentPlan",
+    "aggregateId": "tp_01JF7B0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "planId": "tp_01JF7B0000",
+      "itemId": "it_01JF7B0001",
+      "procedureCode": "D2740",
+      "completedAt": "2027-03-04T09:00:00.000Z"
+    }
+  },
+  "DentalWorkOrderStateChanged": {
+    "eventId": "01JF3ZEVTDENTALWO",
+    "type": "DentalWorkOrderStateChanged",
+    "aggregateType": "DentalWorkOrder",
+    "aggregateId": "wo_01JF7C0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "workOrderId": "wo_01JF7C0000",
+      "vendorId": "vd_01JF7C0001",
+      "state": "SENT",
+      "at": "2027-03-04T09:00:00.000Z"
+    }
+  },
+  "DentalSterilizationRecallRaised": {
+    "eventId": "01JF3ZEVTDENTALST",
+    "type": "DentalSterilizationRecallRaised",
+    "aggregateType": "DentalSterilizationCycle",
+    "aggregateId": "cy_01JF7D0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "cycleId": "cy_01JF7D0000",
+      "sterilizerId": "st_01JF7D0001",
+      "affectedCycles": [
+        "cy_01JF7D0000"
+      ],
+      "exposedVisitCount": 3,
+      "at": "2027-03-04T09:00:00.000Z"
+    }
+  },
+  "DentalImagingRequested": {
+    "eventId": "01JF3ZEVTDENTALIM",
+    "type": "DentalImagingRequested",
+    "aggregateType": "DentalImagingRequest",
+    "aggregateId": "ir_01JF7E0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "requestId": "ir_01JF7E0000",
+      "patientRef": "pt_01JF7A0002",
+      "modalityCode": "PX",
+      "route": "RADIOLOGY_REFERRAL",
+      "at": "2027-03-04T09:00:00.000Z"
+    }
+  },
+  "DentalAppointmentStateChanged": {
+    "eventId": "01JF3ZEVTDENTALAP",
+    "type": "DentalAppointmentStateChanged",
+    "aggregateType": "DentalAppointment",
+    "aggregateId": "ap_01JF7F0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "appointmentId": "ap_01JF7F0000",
+      "chairId": "chair_01JF7F0001",
+      "state": "BOOKED",
+      "start": "2027-03-05T10:00:00.000Z",
+      "at": "2027-03-04T09:00:00.000Z"
+    }
+  },
+  "DentalConsentSigned": {
+    "eventId": "01JF3ZEVTDENTALCO",
+    "type": "DentalConsentSigned",
+    "aggregateType": "DentalConsent",
+    "aggregateId": "cs_01JF7G0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "consentId": "cs_01JF7G0000",
+      "patientRef": "pt_01JF7A0002",
+      "kind": "EXTRACTION",
+      "templateVersion": 1,
+      "at": "2027-03-04T09:00:00.000Z"
+    }
+  },
+  "DentalInvoiceIssued": {
+    "eventId": "01JF3ZEVTDENTALIN",
+    "type": "DentalInvoiceIssued",
+    "aggregateType": "DentalInvoice",
+    "aggregateId": "in_01JF7H0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "invoiceId": "in_01JF7H0000",
+      "patientRef": "pt_01JF7A0002",
+      "totalMinor": 250000,
+      "currency": "EGP",
+      "at": "2027-03-04T09:00:00.000Z"
+    }
+  },
+  "DentalPaymentRecorded": {
+    "eventId": "01JF3ZEVTDENTALPA",
+    "type": "DentalPaymentRecorded",
+    "aggregateType": "DentalInvoice",
+    "aggregateId": "in_01JF7H0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "invoiceId": "in_01JF7H0000",
+      "receiptId": "rc_01JF7H0001",
+      "kind": "PAYMENT",
+      "amountMinor": 100000,
+      "currency": "EGP",
+      "at": "2027-03-04T09:00:00.000Z"
+    }
+  },
+  "DentalPrescriptionIssued": {
+    "eventId": "01JF3ZEVTDENTALPR",
+    "type": "DentalPrescriptionIssued",
+    "aggregateType": "DentalPrescription",
+    "aggregateId": "rx_01JF7J0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "prescriptionId": "rx_01JF7J0000",
+      "patientRef": "pt_01JF7A0002",
+      "at": "2027-03-04T09:00:00.000Z"
+    }
+  },
   "PatientRegistrationStarted": {
     "eventId": "01JF3ZEVTPATIENTR",
     "type": "PatientRegistrationStarted",
@@ -15825,6 +17788,150 @@ export const EVENT_META = {
     "status": "v2-draft",
     "schemaFile": "RadiologyCriticalFindingEscalated.schema.json"
   },
+  "RadiologyReferralCreated": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyReferral",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyReferralCreated.schema.json"
+  },
+  "RadiologyReferralVerified": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyReferral",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyReferralVerified.schema.json"
+  },
+  "RadiologyAppointmentBooked": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyBooking",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyAppointmentBooked.schema.json"
+  },
+  "RadiologyPatientCheckedIn": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyBooking",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyPatientCheckedIn.schema.json"
+  },
+  "RadiologyExaminationStarted": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyExam",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyExaminationStarted.schema.json"
+  },
+  "RadiologyExaminationCompleted": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyExam",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyExaminationCompleted.schema.json"
+  },
+  "ImagingStudyReceived": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyExam",
+    "status": "v2-draft",
+    "schemaFile": "ImagingStudyReceived.schema.json"
+  },
+  "ImagingQualityCheckCompleted": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyExam",
+    "status": "v2-draft",
+    "schemaFile": "ImagingQualityCheckCompleted.schema.json"
+  },
+  "RadiologyReportSigned": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyReport",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyReportSigned.schema.json"
+  },
+  "RadiologyReportAmended": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyReport",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyReportAmended.schema.json"
+  },
+  "RadiologyChargeCaptured": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyExam",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyChargeCaptured.schema.json"
+  },
+  "RadiologyReportShared": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyReport",
+    "status": "v2-draft",
+    "schemaFile": "RadiologyReportShared.schema.json"
+  },
+  "CriticalFindingAcknowledged": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "RadiologyReport",
+    "status": "v2-draft",
+    "schemaFile": "CriticalFindingAcknowledged.schema.json"
+  },
+  "DentalExamSigned": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "DentalExam",
+    "status": "v2-draft",
+    "schemaFile": "DentalExamSigned.schema.json"
+  },
+  "DentalTreatmentPlanAccepted": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "DentalTreatmentPlan",
+    "status": "v2-draft",
+    "schemaFile": "DentalTreatmentPlanAccepted.schema.json"
+  },
+  "DentalTreatmentItemCompleted": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "DentalTreatmentPlan",
+    "status": "v2-draft",
+    "schemaFile": "DentalTreatmentItemCompleted.schema.json"
+  },
+  "DentalWorkOrderStateChanged": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "DentalWorkOrder",
+    "status": "v2-draft",
+    "schemaFile": "DentalWorkOrderStateChanged.schema.json"
+  },
+  "DentalSterilizationRecallRaised": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "DentalSterilizationCycle",
+    "status": "v2-draft",
+    "schemaFile": "DentalSterilizationRecallRaised.schema.json"
+  },
+  "DentalImagingRequested": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "DentalImagingRequest",
+    "status": "v2-draft",
+    "schemaFile": "DentalImagingRequested.schema.json"
+  },
+  "DentalAppointmentStateChanged": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "DentalAppointment",
+    "status": "v2-draft",
+    "schemaFile": "DentalAppointmentStateChanged.schema.json"
+  },
+  "DentalConsentSigned": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "DentalConsent",
+    "status": "v2-draft",
+    "schemaFile": "DentalConsentSigned.schema.json"
+  },
+  "DentalInvoiceIssued": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "DentalInvoice",
+    "status": "v2-draft",
+    "schemaFile": "DentalInvoiceIssued.schema.json"
+  },
+  "DentalPaymentRecorded": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "DentalInvoice",
+    "status": "v2-draft",
+    "schemaFile": "DentalPaymentRecorded.schema.json"
+  },
+  "DentalPrescriptionIssued": {
+    "producer": "kiorly-radiology",
+    "aggregateType": "DentalPrescription",
+    "status": "v2-draft",
+    "schemaFile": "DentalPrescriptionIssued.schema.json"
+  },
   "PatientRegistrationStarted": {
     "producer": "kiorly-clinic",
     "aggregateType": "PatientRegistration",
@@ -15917,7 +18024,7 @@ export const EVENT_META = {
   }
 } as const;
 
-export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed";
+export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed";
 
 export interface EventEnvelope<T extends string = string, D = Record<string, unknown>> {
   eventId: string;
@@ -16175,6 +18282,54 @@ export type RadiologyReportReleasedData = { "reportId": string; "versionNo": num
 export type RadiologyReportReleasedEvent = EventEnvelope<"RadiologyReportReleased", RadiologyReportReleasedData>;
 export type RadiologyCriticalFindingEscalatedData = { "findingId": string; "reportId": string; "organizationId": string; "toLevel": number; "escalatedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type RadiologyCriticalFindingEscalatedEvent = EventEnvelope<"RadiologyCriticalFindingEscalated", RadiologyCriticalFindingEscalatedData>;
+export type RadiologyReferralCreatedData = { "referralId": string; "organizationId": string; "source": string; "patientKey": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyReferralCreatedEvent = EventEnvelope<"RadiologyReferralCreated", RadiologyReferralCreatedData>;
+export type RadiologyReferralVerifiedData = { "referralId": string; "organizationId": string; "trust": "DIGITAL_ATTESTED" | "MANUALLY_CONFIRMED" | "UNVERIFIED_EXTERNAL"; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyReferralVerifiedEvent = EventEnvelope<"RadiologyReferralVerified", RadiologyReferralVerifiedData>;
+export type RadiologyAppointmentBookedData = { "bookingId": string; "organizationId": string; "branchId": string; "channel": "DIRECT" | "KIOREX"; "patientKey": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyAppointmentBookedEvent = EventEnvelope<"RadiologyAppointmentBooked", RadiologyAppointmentBookedData>;
+export type RadiologyPatientCheckedInData = { "bookingId": string; "organizationId": string; "branchId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyPatientCheckedInEvent = EventEnvelope<"RadiologyPatientCheckedIn", RadiologyPatientCheckedInData>;
+export type RadiologyExaminationStartedData = { "examId": string; "organizationId": string; "equipmentId": string; "modality": "XR" | "US" | "CT" | "MR" | "MG" | "DX" | "NM" | "PT" | "FL" | "BMD" | "OPG" | "CBCT" | "CEPH" | "OTHER"; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyExaminationStartedEvent = EventEnvelope<"RadiologyExaminationStarted", RadiologyExaminationStartedData>;
+export type RadiologyExaminationCompletedData = { "examId": string; "organizationId": string; "modality": "XR" | "US" | "CT" | "MR" | "MG" | "DX" | "NM" | "PT" | "FL" | "BMD" | "OPG" | "CBCT" | "CEPH" | "OTHER"; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyExaminationCompletedEvent = EventEnvelope<"RadiologyExaminationCompleted", RadiologyExaminationCompletedData>;
+export type ImagingStudyReceivedData = { "examId": string; "organizationId": string; "studyInstanceUidHash": string; "instanceCount": number; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type ImagingStudyReceivedEvent = EventEnvelope<"ImagingStudyReceived", ImagingStudyReceivedData>;
+export type ImagingQualityCheckCompletedData = { "examId": string; "organizationId": string; "result": "PASS" | "FAIL"; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type ImagingQualityCheckCompletedEvent = EventEnvelope<"ImagingQualityCheckCompleted", ImagingQualityCheckCompletedData>;
+export type RadiologyReportSignedData = { "reportId": string; "versionNo": number; "organizationId": string; "contentHash": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyReportSignedEvent = EventEnvelope<"RadiologyReportSigned", RadiologyReportSignedData>;
+export type RadiologyReportAmendedData = { "reportId": string; "versionNo": number; "supersedesVersionNo": number; "organizationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyReportAmendedEvent = EventEnvelope<"RadiologyReportAmended", RadiologyReportAmendedData>;
+export type RadiologyChargeCapturedData = { "examId": string; "organizationId": string; "serviceCode": string; "amountMinor": number; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyChargeCapturedEvent = EventEnvelope<"RadiologyChargeCaptured", RadiologyChargeCapturedData>;
+export type RadiologyReportSharedData = { "reportId": string; "versionNo": number; "organizationId": string; "audience": "PATIENT" | "REFERRER" | "THIRD_PARTY"; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type RadiologyReportSharedEvent = EventEnvelope<"RadiologyReportShared", RadiologyReportSharedData>;
+export type CriticalFindingAcknowledgedData = { "findingId": string; "reportId": string; "organizationId": string; "acknowledgedBy": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type CriticalFindingAcknowledgedEvent = EventEnvelope<"CriticalFindingAcknowledged", CriticalFindingAcknowledgedData>;
+export type DentalExamSignedData = { "examId": string; "chartId": string; "patientRef": string; "version": number; "sealSha256": string; "signedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type DentalExamSignedEvent = EventEnvelope<"DentalExamSigned", DentalExamSignedData>;
+export type DentalTreatmentPlanAcceptedData = { "planId": string; "patientRef": string; "version": number; "acceptedDigest": string; "acceptedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type DentalTreatmentPlanAcceptedEvent = EventEnvelope<"DentalTreatmentPlanAccepted", DentalTreatmentPlanAcceptedData>;
+export type DentalTreatmentItemCompletedData = { "planId": string; "itemId": string; "procedureCode": string; "completedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type DentalTreatmentItemCompletedEvent = EventEnvelope<"DentalTreatmentItemCompleted", DentalTreatmentItemCompletedData>;
+export type DentalWorkOrderStateChangedData = { "workOrderId": string; "vendorId": string; "state": string; "at": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type DentalWorkOrderStateChangedEvent = EventEnvelope<"DentalWorkOrderStateChanged", DentalWorkOrderStateChangedData>;
+export type DentalSterilizationRecallRaisedData = { "cycleId": string; "sterilizerId": string; "affectedCycles": Array<string>; "exposedVisitCount": number; "at": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type DentalSterilizationRecallRaisedEvent = EventEnvelope<"DentalSterilizationRecallRaised", DentalSterilizationRecallRaisedData>;
+export type DentalImagingRequestedData = { "requestId": string; "patientRef": string; "modalityCode": string; "route": "IN_CLINIC" | "RADIOLOGY_REFERRAL"; "at": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type DentalImagingRequestedEvent = EventEnvelope<"DentalImagingRequested", DentalImagingRequestedData>;
+export type DentalAppointmentStateChangedData = { "appointmentId": string; "chairId": string; "state": string; "start": string; "at": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type DentalAppointmentStateChangedEvent = EventEnvelope<"DentalAppointmentStateChanged", DentalAppointmentStateChangedData>;
+export type DentalConsentSignedData = { "consentId": string; "patientRef": string; "kind": string; "templateVersion": number; "at": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type DentalConsentSignedEvent = EventEnvelope<"DentalConsentSigned", DentalConsentSignedData>;
+export type DentalInvoiceIssuedData = { "invoiceId": string; "patientRef": string; "totalMinor": number; "currency": string; "at": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type DentalInvoiceIssuedEvent = EventEnvelope<"DentalInvoiceIssued", DentalInvoiceIssuedData>;
+export type DentalPaymentRecordedData = { "invoiceId": string; "receiptId": string; "kind": "PAYMENT" | "REFUND"; "amountMinor": number; "currency": string; "at": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type DentalPaymentRecordedEvent = EventEnvelope<"DentalPaymentRecorded", DentalPaymentRecordedData>;
+export type DentalPrescriptionIssuedData = { "prescriptionId": string; "patientRef": string; "at": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type DentalPrescriptionIssuedEvent = EventEnvelope<"DentalPrescriptionIssued", DentalPrescriptionIssuedData>;
 export type PatientRegistrationStartedData = { "registrationId": string; "branchId": string; "channel": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type PatientRegistrationStartedEvent = EventEnvelope<"PatientRegistrationStarted", PatientRegistrationStartedData>;
 export type PatientRegistrationCompletedData = { "registrationId": string; "patientId": string; "level": string; "channel": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
@@ -16330,6 +18485,30 @@ export interface EventMap {
   "RadiologyReferralSuperseded": RadiologyReferralSupersededEvent;
   "RadiologyReportReleased": RadiologyReportReleasedEvent;
   "RadiologyCriticalFindingEscalated": RadiologyCriticalFindingEscalatedEvent;
+  "RadiologyReferralCreated": RadiologyReferralCreatedEvent;
+  "RadiologyReferralVerified": RadiologyReferralVerifiedEvent;
+  "RadiologyAppointmentBooked": RadiologyAppointmentBookedEvent;
+  "RadiologyPatientCheckedIn": RadiologyPatientCheckedInEvent;
+  "RadiologyExaminationStarted": RadiologyExaminationStartedEvent;
+  "RadiologyExaminationCompleted": RadiologyExaminationCompletedEvent;
+  "ImagingStudyReceived": ImagingStudyReceivedEvent;
+  "ImagingQualityCheckCompleted": ImagingQualityCheckCompletedEvent;
+  "RadiologyReportSigned": RadiologyReportSignedEvent;
+  "RadiologyReportAmended": RadiologyReportAmendedEvent;
+  "RadiologyChargeCaptured": RadiologyChargeCapturedEvent;
+  "RadiologyReportShared": RadiologyReportSharedEvent;
+  "CriticalFindingAcknowledged": CriticalFindingAcknowledgedEvent;
+  "DentalExamSigned": DentalExamSignedEvent;
+  "DentalTreatmentPlanAccepted": DentalTreatmentPlanAcceptedEvent;
+  "DentalTreatmentItemCompleted": DentalTreatmentItemCompletedEvent;
+  "DentalWorkOrderStateChanged": DentalWorkOrderStateChangedEvent;
+  "DentalSterilizationRecallRaised": DentalSterilizationRecallRaisedEvent;
+  "DentalImagingRequested": DentalImagingRequestedEvent;
+  "DentalAppointmentStateChanged": DentalAppointmentStateChangedEvent;
+  "DentalConsentSigned": DentalConsentSignedEvent;
+  "DentalInvoiceIssued": DentalInvoiceIssuedEvent;
+  "DentalPaymentRecorded": DentalPaymentRecordedEvent;
+  "DentalPrescriptionIssued": DentalPrescriptionIssuedEvent;
   "PatientRegistrationStarted": PatientRegistrationStartedEvent;
   "PatientRegistrationCompleted": PatientRegistrationCompletedEvent;
   "PatientRegistrationFailed": PatientRegistrationFailedEvent;

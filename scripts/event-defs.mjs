@@ -174,6 +174,96 @@ const PATIENT_IDENTITY_EVENTS = [
     { subjectRef: "sub_01JF3Z0001", jti: "jti_01JF6P8000", purpose: "TREATMENT", providerTenantId: "tenant_01JF6P9000" }),
 ];
 
+
+// ---- 1.26.0 Radiology and Dental domain events (G-P1-03). Fields mirror kiorly-radiology packages/radiology-domain/src/events.ts and packages/dental-domain/src/events.ts. ----
+const RD_ORG = { type: "string", minLength: 1, maxLength: 128, description: "Producing organisation (tenant) id." };
+const RD_PKEY = { type: "string", minLength: 1, maxLength: 128, description: "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation." };
+const RD_HASH = { type: "string", pattern: "^[a-f0-9]{64}$" };
+const RD_MOD = { enum: ["XR", "US", "CT", "MR", "MG", "DX", "NM", "PT", "FL", "BMD", "OPG", "CBCT", "CEPH", "OTHER"] };
+const RD_MINOR = { type: "integer", minimum: 0, description: "Amount in minor units of the organisation's currency." };
+const RD_CUR = { type: "string", pattern: "^[A-Z]{3}$" };
+const rd = (type, aggregateType, scope, privacy, description, properties, required, example) => ({
+  type, producer: "kiorly-radiology", aggregateType, status: "v2-draft", group: "radiology-dental", scope, privacy,
+  description: `${description} (1.26.0, additive). ${privacy === "NO_PATIENT_REFERENCE" ? "No patient reference." : "Patient appears only as an organisation-local opaque key."} Never names, contacts, findings, notes or free text.`,
+  data: { properties: { ...properties, ...AGG }, required, additionalProperties: false },
+  example: { aggregateId: example[Object.keys(example)[0]], data: example },
+});
+const T1 = "2027-03-04T09:00:00.000Z";
+const RAD_DENTAL_EVENTS = [
+  rd("RadiologyReferralCreated", "RadiologyReferral", "LOCAL", "PSEUDONYMOUS_PATIENT_REF", "A radiology centre recorded a referral (digital, manual or paper intake)",
+    { referralId: ID, organizationId: RD_ORG, source: { type: "string", minLength: 1, maxLength: 40 }, patientKey: RD_PKEY }, ["referralId", "organizationId", "source", "patientKey"],
+    { referralId: "ref_01JF6A0000", organizationId: "org_01JF5R2000", source: "PAPER", patientKey: "pk_01JF6A0001" }),
+  rd("RadiologyReferralVerified", "RadiologyReferral", "CROSS_PRODUCT", "NO_PATIENT_REFERENCE", "The centre verified a referral and recorded its trust level",
+    { referralId: ID, organizationId: RD_ORG, trust: { enum: ["DIGITAL_ATTESTED", "MANUALLY_CONFIRMED", "UNVERIFIED_EXTERNAL"] } }, ["referralId", "organizationId", "trust"],
+    { referralId: "ref_01JF6A0000", organizationId: "org_01JF5R2000", trust: "DIGITAL_ATTESTED" }),
+  rd("RadiologyAppointmentBooked", "RadiologyBooking", "CROSS_PRODUCT", "PSEUDONYMOUS_PATIENT_REF", "An imaging appointment was confirmed",
+    { bookingId: ID, organizationId: RD_ORG, branchId: ID, channel: { enum: ["DIRECT", "KIOREX"] }, patientKey: RD_PKEY }, ["bookingId", "organizationId", "branchId", "channel", "patientKey"],
+    { bookingId: "bk_01JF6B0000", organizationId: "org_01JF5R2000", branchId: "br_01JF5R2001", channel: "KIOREX", patientKey: "pk_01JF6A0001" }),
+  rd("RadiologyPatientCheckedIn", "RadiologyBooking", "LOCAL", "NO_PATIENT_REFERENCE", "The patient checked in for an imaging appointment",
+    { bookingId: ID, organizationId: RD_ORG, branchId: ID }, ["bookingId", "organizationId", "branchId"],
+    { bookingId: "bk_01JF6B0000", organizationId: "org_01JF5R2000", branchId: "br_01JF5R2001" }),
+  rd("RadiologyExaminationStarted", "RadiologyExam", "LOCAL", "NO_PATIENT_REFERENCE", "An imaging examination started on a machine",
+    { examId: ID, organizationId: RD_ORG, equipmentId: ID, modality: RD_MOD }, ["examId", "organizationId", "equipmentId", "modality"],
+    { examId: "ex_01JF6C0000", organizationId: "org_01JF5R2000", equipmentId: "eq_01JF5R2002", modality: "CT" }),
+  rd("RadiologyExaminationCompleted", "RadiologyExam", "CROSS_PRODUCT", "NO_PATIENT_REFERENCE", "An imaging examination was completed (images acquired)",
+    { examId: ID, organizationId: RD_ORG, modality: RD_MOD }, ["examId", "organizationId", "modality"],
+    { examId: "ex_01JF6C0000", organizationId: "org_01JF5R2000", modality: "CT" }),
+  rd("ImagingStudyReceived", "RadiologyExam", "LOCAL", "NO_PATIENT_REFERENCE", "The PACS confirmed the study for an examination; the DICOM Study Instance UID travels only as a SHA-256 hash",
+    { examId: ID, organizationId: RD_ORG, studyInstanceUidHash: RD_HASH, instanceCount: { type: "integer", minimum: 0 } }, ["examId", "organizationId", "studyInstanceUidHash", "instanceCount"],
+    { examId: "ex_01JF6C0000", organizationId: "org_01JF5R2000", studyInstanceUidHash: "d".repeat(64), instanceCount: 240 }),
+  rd("ImagingQualityCheckCompleted", "RadiologyExam", "LOCAL", "NO_PATIENT_REFERENCE", "The technologist recorded the image quality check",
+    { examId: ID, organizationId: RD_ORG, result: { enum: ["PASS", "FAIL"] } }, ["examId", "organizationId", "result"],
+    { examId: "ex_01JF6C0000", organizationId: "org_01JF5R2000", result: "PASS" }),
+  rd("RadiologyReportSigned", "RadiologyReport", "LOCAL", "NO_PATIENT_REFERENCE", "A radiologist signed a report version (sealed content hash only); release is a separate event",
+    { reportId: ID, versionNo: { type: "integer", minimum: 1 }, organizationId: RD_ORG, contentHash: RD_HASH }, ["reportId", "versionNo", "organizationId", "contentHash"],
+    { reportId: "rp_01JF5R1000", versionNo: 1, organizationId: "org_01JF5R2000", contentHash: "c".repeat(64) }),
+  rd("RadiologyReportAmended", "RadiologyReport", "CROSS_PRODUCT", "NO_PATIENT_REFERENCE", "A signed report was amended or received an addendum; the new version supersedes the earlier one and readers must re-fetch",
+    { reportId: ID, versionNo: { type: "integer", minimum: 2 }, supersedesVersionNo: { type: "integer", minimum: 1 }, organizationId: RD_ORG }, ["reportId", "versionNo", "supersedesVersionNo", "organizationId"],
+    { reportId: "rp_01JF5R1000", versionNo: 2, supersedesVersionNo: 1, organizationId: "org_01JF5R2000" }),
+  rd("RadiologyChargeCaptured", "RadiologyExam", "LOCAL", "NO_PATIENT_REFERENCE", "One charge was captured for a completed examination (idempotent per examination; never gates care)",
+    { examId: ID, organizationId: RD_ORG, serviceCode: { type: "string", minLength: 1, maxLength: 64 }, amountMinor: RD_MINOR }, ["examId", "organizationId", "serviceCode", "amountMinor"],
+    { examId: "ex_01JF6C0000", organizationId: "org_01JF5R2000", serviceCode: "CT-HEAD", amountMinor: 150000 }),
+  rd("RadiologyReportShared", "RadiologyReport", "LOCAL", "NO_PATIENT_REFERENCE", "A time-limited share of a released report was created under a recorded consent basis",
+    { reportId: ID, versionNo: { type: "integer", minimum: 1 }, organizationId: RD_ORG, audience: { enum: ["PATIENT", "REFERRER", "THIRD_PARTY"] } }, ["reportId", "versionNo", "organizationId", "audience"],
+    { reportId: "rp_01JF5R1000", versionNo: 1, organizationId: "org_01JF5R2000", audience: "REFERRER" }),
+  rd("CriticalFindingAcknowledged", "RadiologyReport", "CROSS_PRODUCT", "NO_PATIENT_REFERENCE", "A responsible clinician acknowledged a critical imaging finding; escalation stops",
+    { findingId: ID, reportId: ID, organizationId: RD_ORG, acknowledgedBy: { type: "string", minLength: 1, maxLength: 128, description: "Staff user id (professional identity, not patient data)." } }, ["findingId", "reportId", "organizationId", "acknowledgedBy"],
+    { findingId: "cf_01JF5R3000", reportId: "rp_01JF5R1000", organizationId: "org_01JF5R2000", acknowledgedBy: "usr_01JF5R4000" }),
+  rd("DentalExamSigned", "DentalExam", "LOCAL", "PSEUDONYMOUS_PATIENT_REF", "A dentist signed a dental examination (sealed hash only)",
+    { examId: ID, chartId: ID, patientRef: RD_PKEY, version: { type: "integer", minimum: 1 }, sealSha256: RD_HASH, signedAt: TS }, ["examId", "chartId", "patientRef", "version", "sealSha256", "signedAt"],
+    { examId: "dx_01JF7A0000", chartId: "ch_01JF7A0001", patientRef: "pt_01JF7A0002", version: 1, sealSha256: "e".repeat(64), signedAt: T1 }),
+  rd("DentalTreatmentPlanAccepted", "DentalTreatmentPlan", "LOCAL", "PSEUDONYMOUS_PATIENT_REF", "The patient (or guardian) accepted a treatment plan version (digest of the accepted plan only)",
+    { planId: ID, patientRef: RD_PKEY, version: { type: "integer", minimum: 1 }, acceptedDigest: RD_HASH, acceptedAt: TS }, ["planId", "patientRef", "version", "acceptedDigest", "acceptedAt"],
+    { planId: "tp_01JF7B0000", patientRef: "pt_01JF7A0002", version: 2, acceptedDigest: "f".repeat(64), acceptedAt: T1 }),
+  rd("DentalTreatmentItemCompleted", "DentalTreatmentPlan", "LOCAL", "NO_PATIENT_REFERENCE", "A treatment plan item was completed",
+    { planId: ID, itemId: ID, procedureCode: { type: "string", minLength: 1, maxLength: 32 }, completedAt: TS }, ["planId", "itemId", "procedureCode", "completedAt"],
+    { planId: "tp_01JF7B0000", itemId: "it_01JF7B0001", procedureCode: "D2740", completedAt: T1 }),
+  rd("DentalWorkOrderStateChanged", "DentalWorkOrder", "LOCAL", "NO_PATIENT_REFERENCE", "A dental laboratory (prosthetic) work order changed state; not a pathology or Kiorly Lab order",
+    { workOrderId: ID, vendorId: ID, state: { type: "string", minLength: 1, maxLength: 32 }, at: TS }, ["workOrderId", "vendorId", "state", "at"],
+    { workOrderId: "wo_01JF7C0000", vendorId: "vd_01JF7C0001", state: "SENT", at: T1 }),
+  rd("DentalSterilizationRecallRaised", "DentalSterilizationCycle", "LOCAL", "NO_PATIENT_REFERENCE", "A failed sterilization cycle raised a recall over the affected cycles (counts only)",
+    { cycleId: ID, sterilizerId: ID, affectedCycles: { type: "array", items: ID, maxItems: 500 }, exposedVisitCount: { type: "integer", minimum: 0 }, at: TS }, ["cycleId", "sterilizerId", "affectedCycles", "exposedVisitCount", "at"],
+    { cycleId: "cy_01JF7D0000", sterilizerId: "st_01JF7D0001", affectedCycles: ["cy_01JF7D0000"], exposedVisitCount: 3, at: T1 }),
+  rd("DentalImagingRequested", "DentalImagingRequest", "CROSS_PRODUCT", "PSEUDONYMOUS_PATIENT_REF", "A dentist requested imaging (in-clinic capture or a radiology referral)",
+    { requestId: ID, patientRef: RD_PKEY, modalityCode: { type: "string", minLength: 1, maxLength: 16, description: "DICOM modality code." }, route: { enum: ["IN_CLINIC", "RADIOLOGY_REFERRAL"] }, at: TS }, ["requestId", "patientRef", "modalityCode", "route", "at"],
+    { requestId: "ir_01JF7E0000", patientRef: "pt_01JF7A0002", modalityCode: "PX", route: "RADIOLOGY_REFERRAL", at: T1 }),
+  rd("DentalAppointmentStateChanged", "DentalAppointment", "CROSS_PRODUCT", "NO_PATIENT_REFERENCE", "A dental chair appointment changed state",
+    { appointmentId: ID, chairId: ID, state: { type: "string", minLength: 1, maxLength: 32 }, start: TS, at: TS }, ["appointmentId", "chairId", "state", "start", "at"],
+    { appointmentId: "ap_01JF7F0000", chairId: "chair_01JF7F0001", state: "BOOKED", start: "2027-03-05T10:00:00.000Z", at: T1 }),
+  rd("DentalConsentSigned", "DentalConsent", "LOCAL", "PSEUDONYMOUS_PATIENT_REF", "A procedure consent was signed on an approved template version",
+    { consentId: ID, patientRef: RD_PKEY, kind: { type: "string", minLength: 1, maxLength: 40 }, templateVersion: { type: "integer", minimum: 1 }, at: TS }, ["consentId", "patientRef", "kind", "templateVersion", "at"],
+    { consentId: "cs_01JF7G0000", patientRef: "pt_01JF7A0002", kind: "EXTRACTION", templateVersion: 1, at: T1 }),
+  rd("DentalInvoiceIssued", "DentalInvoice", "LOCAL", "PSEUDONYMOUS_PATIENT_REF", "A dental invoice was issued (total only)",
+    { invoiceId: ID, patientRef: RD_PKEY, totalMinor: RD_MINOR, currency: RD_CUR, at: TS }, ["invoiceId", "patientRef", "totalMinor", "currency", "at"],
+    { invoiceId: "in_01JF7H0000", patientRef: "pt_01JF7A0002", totalMinor: 250000, currency: "EGP", at: T1 }),
+  rd("DentalPaymentRecorded", "DentalInvoice", "LOCAL", "NO_PATIENT_REFERENCE", "A receipt or refund was recorded against a dental invoice (idempotent per request key)",
+    { invoiceId: ID, receiptId: ID, kind: { enum: ["PAYMENT", "REFUND"] }, amountMinor: RD_MINOR, currency: RD_CUR, at: TS }, ["invoiceId", "receiptId", "kind", "amountMinor", "currency", "at"],
+    { invoiceId: "in_01JF7H0000", receiptId: "rc_01JF7H0001", kind: "PAYMENT", amountMinor: 100000, currency: "EGP", at: T1 }),
+  rd("DentalPrescriptionIssued", "DentalPrescription", "LOCAL", "PSEUDONYMOUS_PATIENT_REF", "A dental prescription RECORD was issued for print. Not an electronic prescription and not legally valid by itself; controlled medicines are never issued",
+    { prescriptionId: ID, patientRef: RD_PKEY, at: TS }, ["prescriptionId", "patientRef", "at"],
+    { prescriptionId: "rx_01JF7J0000", patientRef: "pt_01JF7A0002", at: T1 }),
+];
+
 export const EVENTS = [
   {
     type: "APPOINTMENT_CONFIRMED", producer: "kiorly-clinic", aggregateType: "Appointment", status: "emitted",
@@ -1214,6 +1304,10 @@ export const EVENTS = [
     },
     example: { aggregateId: "rp_01JF5R1000", data: { findingId: "cf_01JF5R3000", reportId: "rp_01JF5R1000", organizationId: "org_01JF5R2000", toLevel: 2, escalatedAt: "2027-03-05T09:30:00.000Z" } },
   },
+  // ---- 1.26.0 Radiology and Dental domain events (additive, G-P1-03). Wire names are the producers' existing local names, unchanged. events/classification.json carries
+  // privacy (NO_PATIENT_REFERENCE | PSEUDONYMOUS_PATIENT_REF: an organisation-local opaque key, never a name, contact, national id, finding or note) and
+  // scope (CROSS_PRODUCT: a consumer in another product may subscribe; LOCAL: the producer's own outbox and audit trail, a consumer needs a reviewed change).
+  ...RAD_DENTAL_EVENTS,
   // ---- 1.21.0 Patient identity programme (additive). Opaque ids, closed codes, counts and timestamps only: never names, phones, national ids, dates of birth, addresses, e-mail or free text. Mirrors @kiorex/patient-identity src/events.ts. ----
   ...PATIENT_IDENTITY_EVENTS,
 ];

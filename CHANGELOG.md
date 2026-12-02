@@ -2,6 +2,14 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.26.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Radiology and Dental domain events (gap G-P1-03). 24 new event types, registered under the wire names `kiorly-radiology` already emits (no renaming): Radiology `RadiologyReferralCreated`, `RadiologyReferralVerified`, `RadiologyAppointmentBooked`, `RadiologyPatientCheckedIn`, `RadiologyExaminationStarted`, `RadiologyExaminationCompleted`, `ImagingStudyReceived`, `ImagingQualityCheckCompleted`, `RadiologyReportSigned`, `RadiologyReportAmended`, `RadiologyChargeCaptured`, `RadiologyReportShared`, `CriticalFindingAcknowledged`; Dental `DentalExamSigned`, `DentalTreatmentPlanAccepted`, `DentalTreatmentItemCompleted`, `DentalWorkOrderStateChanged`, `DentalSterilizationRecallRaised`, `DentalImagingRequested`, `DentalAppointmentStateChanged`, `DentalConsentSigned`, `DentalInvoiceIssued`, `DentalPaymentRecorded`, `DentalPrescriptionIssued`. Every payload is closed (`additionalProperties: false`) and carries ids, codes, counts, hashes, amounts and timestamps only.
+
+- New file `events/classification.json`: privacy class (`NO_PATIENT_REFERENCE` or `PSEUDONYMOUS_PATIENT_REF`, an organisation-local opaque key) and scope (`CROSS_PRODUCT` or `LOCAL`) per classified event. Kept outside the schemas so strict validators of earlier schemas see no new keyword. Seven events are `CROSS_PRODUCT` (referral verified, appointment booked, examination completed, report amended, critical finding acknowledged, dental imaging requested, dental appointment state); the other 17 are `LOCAL` until a consumer is reviewed.
+- `DentalPrescriptionIssued` describes a printed prescription RECORD: not an electronic prescription, not legally valid by itself, never issued for a controlled medicine.
+- No existing event, field, flag or OpenAPI path changed. 1.25.0 payloads validate unchanged. Test `test/radiology-dental-1.26.test.ts`.
+
 ## 1.25.0 (minor, additive; tagged locally `v1.25.0`, registry publish deferred, consumers use the vendored tarball)
 
 Kiorly Dental completion. Three new flags (`dental.messaging`, `dental.erx_handoff`, `dental.patient_app`), each for something that depends on a vendor, a regulator or counsel. `dental.lab_work_orders` and `dental.staff_app` become ordinary Module flags (not launch-locked): they are internal capabilities, switched by the entitlement and `dental.enabled`. No event, schema or other flag changed.
