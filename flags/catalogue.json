@@ -2012,6 +2012,119 @@
       "gate": null,
       "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)",
       "keyPattern": false
+    },
+    {
+      "key": "kiorex.comms_ingress",
+      "product": "kiorex",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "The communications ingress refuses product requests with 403 COMMS_DISABLED; products keep requests in their outbox and use their existing senders",
+      "dependsOn": [],
+      "launchLocked": true,
+      "gate": "ADR-101 cut-over: shadow-mode parity report for the product, provider go-live of the routed channels in the hub, founder approval (NEEDS_HUMAN)",
+      "gateIds": [],
+      "note": "Single communication layer (ADR-101, 1.28.0). Passport OTP and platform notifications keep using the hub in-process regardless.",
+      "keyPattern": false
+    },
+    {
+      "key": "clinic.comms_via_hub",
+      "product": "kiorly-clinic",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Clinic sends through its existing messaging module (unchanged); nothing is sent to the hub",
+      "dependsOn": [
+        "kiorex.comms_ingress"
+      ],
+      "launchLocked": true,
+      "gate": "ADR-101 cut-over: shadow-mode parity report for the product, provider go-live of the routed channels in the hub, founder approval (NEEDS_HUMAN)",
+      "gateIds": [],
+      "note": "ADR-101. Per organisation mode shadow (dryRun, legacy still sends) or primary (hub sends, legacy off) is a Clinic setting under this flag. Safety alerts always keep the local in-app path.",
+      "keyPattern": false
+    },
+    {
+      "key": "pharmacy.comms_via_hub",
+      "product": "kiorly-pharmacy",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Pharmacy sends through its existing providers (unchanged)",
+      "dependsOn": [
+        "kiorex.comms_ingress"
+      ],
+      "launchLocked": true,
+      "gate": "ADR-101 cut-over: shadow-mode parity report for the product, provider go-live of the routed channels in the hub, founder approval (NEEDS_HUMAN)",
+      "gateIds": [],
+      "note": "ADR-101. shadow or primary per organisation.",
+      "keyPattern": false
+    },
+    {
+      "key": "lab.comms_via_hub",
+      "product": "kiorly-lab",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Lab sends through its existing messaging adapter (unchanged); critical-value escalation is local either way",
+      "dependsOn": [
+        "kiorex.comms_ingress"
+      ],
+      "launchLocked": true,
+      "gate": "ADR-101 cut-over: shadow-mode parity report for the product, provider go-live of the routed channels in the hub, founder approval (NEEDS_HUMAN)",
+      "gateIds": [],
+      "note": "ADR-101. shadow or primary per organisation. The critical-alert dashboard and escalation ladder never depend on the hub.",
+      "keyPattern": false
+    },
+    {
+      "key": "radiology.comms_via_hub",
+      "product": "kiorly-radiology",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Radiology keeps its notification port and ProviderHost push (unchanged)",
+      "dependsOn": [
+        "kiorex.comms_ingress"
+      ],
+      "launchLocked": true,
+      "gate": "ADR-101 cut-over: shadow-mode parity report for the product, provider go-live of the routed channels in the hub, founder approval (NEEDS_HUMAN)",
+      "gateIds": [],
+      "note": "ADR-101. shadow or primary per organisation. Critical findings stay on the local worklist and escalation.",
+      "keyPattern": false
+    },
+    {
+      "key": "dental.comms_via_hub",
+      "product": "kiorly-dental",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Dental reminders use the existing Notifier port (simulated unless dental.messaging is on)",
+      "dependsOn": [
+        "kiorex.comms_ingress",
+        "dental.enabled"
+      ],
+      "launchLocked": true,
+      "gate": "ADR-101 cut-over: shadow-mode parity report for the product, provider go-live of the routed channels in the hub, founder approval (NEEDS_HUMAN)",
+      "gateIds": [],
+      "note": "ADR-101. When on, the hub replaces the vendor behind dental.messaging; consent rules unchanged.",
+      "keyPattern": false
     }
   ]
 }

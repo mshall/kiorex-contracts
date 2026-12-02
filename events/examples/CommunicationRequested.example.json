@@ -1,0 +1,28 @@
+{
+  "eventId": "01JF3ZEVTCOMMUNIC",
+  "type": "CommunicationRequested",
+  "aggregateType": "CommunicationRequest",
+  "aggregateId": "lab_ord_01JF9C:result_ready",
+  "occurredAt": "2027-03-04T09:12:44.000Z",
+  "data": {
+    "idempotencyKey": "lab_ord_01JF9C:result_ready",
+    "orgId": "org_01JF9B0000",
+    "purpose": "RESULT_READY",
+    "templateKey": "lab.result_ready",
+    "locale": "ar",
+    "recipientRef": "pat_01JF9B0001",
+    "recipientKind": "PATIENT",
+    "contactRef": "pat_01JF9B0001",
+    "variables": {
+      "readyAt": "2027-03-04T09:00:00.000Z",
+      "linkToken": "lt_8f2c"
+    },
+    "consentBasis": "TRANSACTIONAL",
+    "deepLinkKind": "RESULT",
+    "deepLinkRef": "rep_01JF9B0002",
+    "eventVersion": 1,
+    "correlationId": "corr_01JF9C0000",
+    "aggregateType": "CommunicationRequest",
+    "aggregateId": "lab_ord_01JF9C:result_ready"
+  }
+}

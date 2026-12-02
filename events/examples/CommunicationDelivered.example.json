@@ -1,0 +1,22 @@
+{
+  "eventId": "01JF3ZEVTCOMMUNIC",
+  "type": "CommunicationDelivered",
+  "aggregateType": "Communication",
+  "aggregateId": "cm_01JF9C1000",
+  "occurredAt": "2027-03-04T09:12:44.000Z",
+  "data": {
+    "communicationId": "cm_01JF9C1000",
+    "idempotencyKey": "appt_01JF9B:reminder:24h",
+    "orgId": "org_01JF9B0000",
+    "recipientRef": "pat_01JF9B0001",
+    "purpose": "APPOINTMENT_REMINDER",
+    "channel": "WHATSAPP",
+    "attemptNo": 1,
+    "fallbackUsed": false,
+    "deliveredAt": "2027-03-04T09:12:40.000Z",
+    "eventVersion": 1,
+    "correlationId": "corr_01JF9C0000",
+    "aggregateType": "Communication",
+    "aggregateId": "cm_01JF9C1000"
+  }
+}

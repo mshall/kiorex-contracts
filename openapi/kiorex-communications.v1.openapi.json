@@ -1,0 +1,2014 @@
+{
+  "openapi": "3.1.0",
+  "x-status": "draft",
+  "info": {
+    "title": "Kiorex Communications API (single communication layer)",
+    "version": "1.0.0",
+    "description": "ADR-101 (contracts 1.28.0). The Kiorex MessagingHub is the ONLY sender of SMS, WhatsApp, e-mail and push for every product. Products call it with a signed request (or emit CommunicationRequested through their outbox), keep a durable outbox so they work while Kiorex is unreachable, and keep a LOCAL in-app/staff-dashboard fallback for SAFETY_ALERT. Signing is the existing product-key scheme (signControlPlaneRequest in @kiorex/contracts; @kiorex/engines commsClient): base64url(HMAC-SHA256(secret, TIMESTAMP\\nNONCE\\nMETHOD\\nPATH\\nsha256hex(BODY))), PATH without the query string, the secret never sent; 5 minute window; nonces are single-use. Status callbacks to the product use the webhook scheme (signWebhook). Products send a template key and typed variables, never rendered text or clinical content; events carry opaque ids only. Provider accounts and secrets exist in exactly one place: the hub's per-environment channel document and secret store."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4000/api/v1",
+      "description": "Local Kiorex API"
+    }
+  ],
+  "tags": [
+    {
+      "name": "communications"
+    },
+    {
+      "name": "product-receiver",
+      "description": "Implemented by each product, called by the hub (see webhooks)."
+    }
+  ],
+  "security": [
+    {
+      "productKeyHmac": []
+    }
+  ],
+  "paths": {
+    "/comms/v1/requests": {
+      "post": {
+        "tags": [
+          "communications"
+        ],
+        "operationId": "commsCreateRequest",
+        "summary": "Request one communication (idempotent)",
+        "description": "202 for ACCEPTED, SCHEDULED (quiet hours or notBefore) and SUPPRESSED (opted out, deduped: not an error, nothing will be sent); 200 for DUPLICATE (same key and body, the original id is returned). With dryRun=true nothing is sent (shadow mode).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProductKey"
+          },
+          {
+            "$ref": "#/components/parameters/Timestamp"
+          },
+          {
+            "$ref": "#/components/parameters/Nonce"
+          },
+          {
+            "$ref": "#/components/parameters/Signature"
+          },
+          {
+            "$ref": "#/components/parameters/ContractVersion"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$",
+              "description": "Product-chosen key, unique per (product key, orgId). Derive it from the source fact, e.g. `appt_123:reminder:24h`. Same key and same body = same communication (DUPLICATE); same key and another body = 409."
+            },
+            "description": "Must equal body.idempotencyKey."
+          },
+          {
+            "name": "X-Correlation-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommunicationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "DUPLICATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "ACCEPTED, SCHEDULED or SUPPRESSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED, IDEMPOTENCY_KEY_MISMATCH",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, HMAC_MISSING_HEADERS, HMAC_STALE_TIMESTAMP, HMAC_BAD_SIGNATURE, NONCE_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "SOURCE_NOT_ALLOWED, ORG_NOT_ALLOWED, PURPOSE_NOT_ALLOWED, CHANNEL_NOT_ALLOWED, COMMS_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "TEMPLATE_UNKNOWN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "TEMPLATE_VARIABLE_MISSING, TEMPLATE_VARIABLE_NOT_ALLOWED, PHI_NOT_ALLOWED, CONSENT_REQUIRED, RECIPIENT_UNREACHABLE, EXPIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "HUB_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comms/v1/requests/{communicationId}": {
+      "get": {
+        "tags": [
+          "communications"
+        ],
+        "operationId": "commsGetRequest",
+        "summary": "Status of one communication (own product only)",
+        "parameters": [
+          {
+            "name": "communicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ProductKey"
+          },
+          {
+            "$ref": "#/components/parameters/Timestamp"
+          },
+          {
+            "$ref": "#/components/parameters/Nonce"
+          },
+          {
+            "$ref": "#/components/parameters/Signature"
+          },
+          {
+            "$ref": "#/components/parameters/ContractVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunicationStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, HMAC_MISSING_HEADERS, HMAC_STALE_TIMESTAMP, HMAC_BAD_SIGNATURE, NONCE_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "SOURCE_NOT_ALLOWED, ORG_NOT_ALLOWED, COMMS_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "COMMUNICATION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "HUB_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comms/v1/requests/by-key/{idempotencyKey}": {
+      "get": {
+        "tags": [
+          "communications"
+        ],
+        "operationId": "commsGetRequestByKey",
+        "summary": "Status by idempotency key (outbox reconciliation after a timeout)",
+        "parameters": [
+          {
+            "name": "idempotencyKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]+$",
+              "description": "Product-chosen key, unique per (product key, orgId). Derive it from the source fact, e.g. `appt_123:reminder:24h`. Same key and same body = same communication (DUPLICATE); same key and another body = 409."
+            }
+          },
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ProductKey"
+          },
+          {
+            "$ref": "#/components/parameters/Timestamp"
+          },
+          {
+            "$ref": "#/components/parameters/Nonce"
+          },
+          {
+            "$ref": "#/components/parameters/Signature"
+          },
+          {
+            "$ref": "#/components/parameters/ContractVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunicationStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, HMAC_MISSING_HEADERS, HMAC_STALE_TIMESTAMP, HMAC_BAD_SIGNATURE, NONCE_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "SOURCE_NOT_ALLOWED, ORG_NOT_ALLOWED, COMMS_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "COMMUNICATION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "HUB_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comms/v1/requests/{communicationId}/cancel": {
+      "post": {
+        "tags": [
+          "communications"
+        ],
+        "operationId": "commsCancelRequest",
+        "summary": "Cancel before hand-off (appointment cancelled, result revoked)",
+        "parameters": [
+          {
+            "name": "communicationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ProductKey"
+          },
+          {
+            "$ref": "#/components/parameters/Timestamp"
+          },
+          {
+            "$ref": "#/components/parameters/Nonce"
+          },
+          {
+            "$ref": "#/components/parameters/Signature"
+          },
+          {
+            "$ref": "#/components/parameters/ContractVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CANCELLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunicationStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, HMAC_MISSING_HEADERS, HMAC_STALE_TIMESTAMP, HMAC_BAD_SIGNATURE, NONCE_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "SOURCE_NOT_ALLOWED, ORG_NOT_ALLOWED, COMMS_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "COMMUNICATION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_CANCELLABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "HUB_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comms/v1/opt-outs": {
+      "post": {
+        "tags": [
+          "communications"
+        ],
+        "operationId": "commsRecordOptOut",
+        "summary": "Record (or lift) an opt-out the product captured",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProductKey"
+          },
+          {
+            "$ref": "#/components/parameters/Timestamp"
+          },
+          {
+            "$ref": "#/components/parameters/Nonce"
+          },
+          {
+            "$ref": "#/components/parameters/Signature"
+          },
+          {
+            "$ref": "#/components/parameters/ContractVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptOutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Recorded (idempotent)"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, HMAC_MISSING_HEADERS, HMAC_STALE_TIMESTAMP, HMAC_BAD_SIGNATURE, NONCE_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "SOURCE_NOT_ALLOWED, ORG_NOT_ALLOWED, COMMS_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "HUB_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comms/v1/purposes": {
+      "get": {
+        "tags": [
+          "communications"
+        ],
+        "operationId": "commsListPurposes",
+        "summary": "Purpose catalogue with the effective chains for a market",
+        "parameters": [
+          {
+            "name": "market",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ProductKey"
+          },
+          {
+            "$ref": "#/components/parameters/Timestamp"
+          },
+          {
+            "$ref": "#/components/parameters/Nonce"
+          },
+          {
+            "$ref": "#/components/parameters/Signature"
+          },
+          {
+            "$ref": "#/components/parameters/ContractVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catalogue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurposeCatalogue"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, HMAC_MISSING_HEADERS, HMAC_STALE_TIMESTAMP, HMAC_BAD_SIGNATURE, NONCE_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "SOURCE_NOT_ALLOWED, ORG_NOT_ALLOWED, COMMS_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "HUB_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comms/v1/usage": {
+      "get": {
+        "tags": [
+          "communications"
+        ],
+        "operationId": "commsGetUsage",
+        "summary": "Per-organisation usage and provider cost (cost attribution, billing)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ProductKey"
+          },
+          {
+            "$ref": "#/components/parameters/Timestamp"
+          },
+          {
+            "$ref": "#/components/parameters/Nonce"
+          },
+          {
+            "$ref": "#/components/parameters/Signature"
+          },
+          {
+            "$ref": "#/components/parameters/ContractVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, HMAC_MISSING_HEADERS, HMAC_STALE_TIMESTAMP, HMAC_BAD_SIGNATURE, NONCE_REUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "SOURCE_NOT_ALLOWED, ORG_NOT_ALLOWED, COMMS_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "HUB_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "communicationStatus": {
+      "post": {
+        "tags": [
+          "product-receiver"
+        ],
+        "operationId": "productReceiveCommunicationStatus",
+        "summary": "Hub -> product: CommunicationDelivered / CommunicationRead / CommunicationFailed / CommunicationOptOutRecorded envelope",
+        "description": "Body is a standard event envelope (events/Communication*.schema.json). Default product path: `/api/v1/webhooks/kiorex/communications` (configurable per product key). Return 2xx after storing; 4xx other than 409 is not retried; 5xx and timeouts are retried by the hub outbox with jitter.",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Unix SECONDS."
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^sha256=[0-9a-f]{64}$"
+            },
+            "description": "sha256=hex(HMAC-SHA256(commsWebhookSecret, `${timestamp}.${rawBody}`)) (signWebhook in @kiorex/contracts). Verify on the RAW body; accept the current and the previous secret during rotation."
+          },
+          {
+            "name": "X-Kiorly-Event",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Event-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "De-duplicate on it (at-least-once)."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusEventEnvelope"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored (or duplicate)"
+          },
+          "401": {
+            "description": "Signature rejected"
+          }
+        }
+      }
+    },
+    "communicationReply": {
+      "post": {
+        "tags": [
+          "product-receiver"
+        ],
+        "operationId": "productReceiveCommunicationReply",
+        "summary": "Hub -> product: an inbound reply to a message this product sent (signed REST, contains contact data and text)",
+        "description": "Default path `/api/v1/webhooks/kiorex/communications/replies`. STOP words are handled by the hub first (opt-out + CommunicationOptOutRecorded) and still forwarded with the text.",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Unix SECONDS."
+          },
+          {
+            "name": "X-Kiorly-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^sha256=[0-9a-f]{64}$"
+            },
+            "description": "sha256=hex(HMAC-SHA256(commsWebhookSecret, `${timestamp}.${rawBody}`)) (signWebhook in @kiorex/contracts). Verify on the RAW body; accept the current and the previous secret during rotation."
+          },
+          {
+            "name": "X-Kiorly-Event",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Kiorly-Event-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "De-duplicate on it (at-least-once)."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboundReply"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Handled"
+          },
+          "401": {
+            "description": "Signature rejected"
+          }
+        }
+      }
+    },
+    "recipientLookup": {
+      "get": {
+        "tags": [
+          "product-receiver"
+        ],
+        "operationId": "productLookupRecipient",
+        "summary": "Hub -> product: contact points for a contactRef (async CommunicationRequested path)",
+        "description": "Signed by the HUB with the product-key scheme (X-Kiorex-Product-Key = the hub's key at the product). Default path `/api/v1/comms/recipients/{contactRef}`. 404 = gone or consent withdrawn: the hub fails the communication with NO_ROUTE.",
+        "parameters": [
+          {
+            "name": "contactRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/ProductKey"
+          },
+          {
+            "$ref": "#/components/parameters/Timestamp"
+          },
+          {
+            "$ref": "#/components/parameters/Nonce"
+          },
+          {
+            "$ref": "#/components/parameters/Signature"
+          },
+          {
+            "$ref": "#/components/parameters/ContractVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contact points",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipientLookup"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown, gone or no consent"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "productKeyHmac": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Kiorly-Signature",
+        "description": "Product-key HMAC (see info.description). X-Kiorex-Product-Key identifies the product; the secret is resolved server-side and never sent."
+      }
+    },
+    "parameters": {
+      "ProductKey": {
+        "name": "X-Kiorex-Product-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Timestamp": {
+        "name": "X-Kiorly-Timestamp",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Unix epoch MILLISECONDS."
+      },
+      "Nonce": {
+        "name": "X-Kiorly-Nonce",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64
+        }
+      },
+      "Signature": {
+        "name": "X-Kiorly-Signature",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "ContractVersion": {
+        "name": "X-Kiorex-Contract-Version",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The @kiorex/contracts version the caller was built against (diagnostics)."
+      }
+    },
+    "schemas": {
+      "CommunicationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "One logical message to one recipient. The hub chooses channel and provider, renders the template, enforces consent, opt-out, quiet hours, dedupe and rate limits, and reports status by signed callback.",
+        "required": [
+          "idempotencyKey",
+          "orgId",
+          "purpose",
+          "templateKey",
+          "recipient",
+          "consent"
+        ],
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "description": "Product-chosen key, unique per (product key, orgId). Derive it from the source fact, e.g. `appt_123:reminder:24h`. Same key and same body = same communication (DUPLICATE); same key and another body = 409."
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "The sending product's organisation id (tenant). The product key must be bound to it."
+          },
+          "branchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Branch or site, for sender identity and cost attribution."
+          },
+          "market": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$",
+            "description": "ISO 3166-1 alpha-2; default is the organisation's market."
+          },
+          "purpose": {
+            "enum": [
+              "OTP",
+              "ACCOUNT_SECURITY",
+              "APPOINTMENT_CONFIRMATION",
+              "APPOINTMENT_REMINDER",
+              "APPOINTMENT_CHANGE",
+              "WAITLIST_OFFER",
+              "RESULT_READY",
+              "ORDER_UPDATE",
+              "PRESCRIPTION_UPDATE",
+              "SAFETY_ALERT",
+              "STAFF_ALERT",
+              "RECEIPT",
+              "PAYMENT_REMINDER",
+              "REPORT_DELIVERY",
+              "RECALL_REMINDER",
+              "FAMILY_UPDATE",
+              "CONVERSATIONAL_REPLY",
+              "REVIEW_INVITATION",
+              "MARKETING"
+            ]
+          },
+          "templateKey": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+){1,4}$",
+            "maxLength": 120,
+            "description": "Hub template registry key, e.g. `clinic.appointment_reminder`. Templates are EN/AR, per channel, versioned, and declare every variable they accept."
+          },
+          "templateVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Pin a version; default is the active version."
+          },
+          "locale": {
+            "enum": [
+              "ar",
+              "en"
+            ],
+            "description": "Default: the recipient preference held by the hub, else the market default (ar for EG)."
+          },
+          "recipient": {
+            "$ref": "#/components/schemas/Recipient"
+          },
+          "variables": {
+            "type": "object",
+            "maxProperties": 20,
+            "propertyNames": {
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,39}$"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "description": "Typed template values (dates, times, organisation and professional names, amounts, opaque link tokens, the OTP code). Never clinical content: no results, findings, diagnoses or drug names."
+          },
+          "consent": {
+            "$ref": "#/components/schemas/ConsentAssertion"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "WHATSAPP",
+                "SMS",
+                "EMAIL",
+                "PUSH"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true,
+            "description": "Restrict and order the chain (must be a subset of the purpose chain). MARKETING uses only channels[0]."
+          },
+          "notBefore": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Do not send before this instant (scheduled reminders)."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Never send after this instant (OTP expiry, appointment start). Default: now + purpose ttlSeconds."
+          },
+          "dedupe": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "windowSeconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 604800,
+                "default": 86400
+              }
+            },
+            "description": "Same (org, recipient, purpose, key) inside the window is SUPPRESSED even with another idempotency key."
+          },
+          "deepLink": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "NONE",
+                  "APPOINTMENT",
+                  "RESULT",
+                  "REPORT",
+                  "ORDER",
+                  "PRESCRIPTION",
+                  "INVOICE",
+                  "ALERT",
+                  "CONVERSATION",
+                  "ACCOUNT"
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "maxLength": 128,
+                "description": "Opaque id; the app resolves it after sign-in."
+              }
+            }
+          },
+          "correlationId": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "causationId": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false,
+            "description": "Shadow mode: validate, route and render, record the decision, send nothing. The response carries the decision."
+          }
+        }
+      },
+      "Recipient": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ref",
+          "kind"
+        ],
+        "description": "Contact data travels only in this signed request (TLS), is stored encrypted, is purged after the retention window, and never appears in events or logs (masked only).",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Opaque product-side id of the person (patient, staff user). Echoed in status events."
+          },
+          "kind": {
+            "enum": [
+              "PATIENT",
+              "GUARDIAN",
+              "FAMILY_MEMBER",
+              "STAFF",
+              "EXTERNAL_CLINICIAN",
+              "PROSPECT"
+            ]
+          },
+          "subjectRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Kiorex Passport subject when linked; lets the hub use Passport-held contact points and preferences."
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+[1-9][0-9]{6,14}$",
+            "description": "E.164."
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "push": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "deviceRef",
+                "token",
+                "platform"
+              ],
+              "properties": {
+                "deviceRef": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "token": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 4096
+                },
+                "platform": {
+                  "enum": [
+                    "ios",
+                    "android",
+                    "expo",
+                    "web"
+                  ]
+                },
+                "app": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "description": "Bundle id, e.g. com.kiorly.app."
+                }
+              }
+            }
+          },
+          "contactRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Instead of addresses: the hub fetches contact points from the product's signed recipient lookup (async path)."
+          },
+          "firstName": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Optional greeting name, rendered as {recipient.firstName}; not stored after rendering."
+          },
+          "preferredChannels": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "WHATSAPP",
+                "SMS",
+                "EMAIL",
+                "PUSH"
+              ]
+            },
+            "uniqueItems": true,
+            "description": "The recipient's own ordered preference as the product holds it."
+          },
+          "quietHours": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "start": {
+                "type": "string",
+                "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+              },
+              "end": {
+                "type": "string",
+                "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+              },
+              "timezone": {
+                "type": "string",
+                "maxLength": 64
+              }
+            }
+          }
+        }
+      },
+      "ConsentAssertion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "basis"
+        ],
+        "description": "What the product (consent owner, E19) asserts. The hub also applies its own suppression list (STOP, unsubscribe, bounces) and wins on a conflict.",
+        "properties": {
+          "basis": {
+            "enum": [
+              "TRANSACTIONAL",
+              "OPTED_IN",
+              "SECURITY",
+              "SAFETY",
+              "LEGAL_OBLIGATION"
+            ]
+          },
+          "consentRef": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "capturedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AcceptedResponse": {
+        "type": "object",
+        "required": [
+          "communicationId",
+          "idempotencyKey",
+          "status"
+        ],
+        "properties": {
+          "communicationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "description": "Product-chosen key, unique per (product key, orgId). Derive it from the source fact, e.g. `appt_123:reminder:24h`. Same key and same body = same communication (DUPLICATE); same key and another body = 409."
+          },
+          "status": {
+            "enum": [
+              "ACCEPTED",
+              "SCHEDULED",
+              "SUPPRESSED",
+              "DUPLICATE"
+            ]
+          },
+          "plannedChannels": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "WHATSAPP",
+                "SMS",
+                "EMAIL",
+                "PUSH"
+              ]
+            }
+          },
+          "scheduledFor": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "suppressedReason": {
+            "enum": [
+              "RECIPIENT_OPTED_OUT",
+              "NO_CONSENT",
+              "NO_ROUTE",
+              "ADDRESS_INVALID",
+              "ADDRESS_SUPPRESSED",
+              "TEMPLATE_NOT_APPROVED",
+              "WHATSAPP_WINDOW_CLOSED",
+              "ALL_CHANNELS_FAILED",
+              "PROVIDER_REJECTED",
+              "EXPIRED",
+              "CANCELLED",
+              "REAL_MODE_NOT_APPROVED",
+              "TEST_MODE_RECIPIENT_BLOCKED",
+              "RATE_LIMITED_EXHAUSTED",
+              "SAMPLE_RECIPIENT",
+              "DEDUPED"
+            ]
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "contractVersion": {
+            "type": "string"
+          }
+        }
+      },
+      "CommunicationStatus": {
+        "type": "object",
+        "required": [
+          "communicationId",
+          "idempotencyKey",
+          "orgId",
+          "purpose",
+          "state",
+          "updatedAt"
+        ],
+        "properties": {
+          "communicationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "description": "Product-chosen key, unique per (product key, orgId). Derive it from the source fact, e.g. `appt_123:reminder:24h`. Same key and same body = same communication (DUPLICATE); same key and another body = 409."
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "purpose": {
+            "enum": [
+              "OTP",
+              "ACCOUNT_SECURITY",
+              "APPOINTMENT_CONFIRMATION",
+              "APPOINTMENT_REMINDER",
+              "APPOINTMENT_CHANGE",
+              "WAITLIST_OFFER",
+              "RESULT_READY",
+              "ORDER_UPDATE",
+              "PRESCRIPTION_UPDATE",
+              "SAFETY_ALERT",
+              "STAFF_ALERT",
+              "RECEIPT",
+              "PAYMENT_REMINDER",
+              "REPORT_DELIVERY",
+              "RECALL_REMINDER",
+              "FAMILY_UPDATE",
+              "CONVERSATIONAL_REPLY",
+              "REVIEW_INVITATION",
+              "MARKETING"
+            ]
+          },
+          "state": {
+            "enum": [
+              "ACCEPTED",
+              "SCHEDULED",
+              "IN_PROGRESS",
+              "SENT",
+              "DELIVERED",
+              "READ",
+              "FAILED",
+              "SUPPRESSED",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "failureCode": {
+            "enum": [
+              "RECIPIENT_OPTED_OUT",
+              "NO_CONSENT",
+              "NO_ROUTE",
+              "ADDRESS_INVALID",
+              "ADDRESS_SUPPRESSED",
+              "TEMPLATE_NOT_APPROVED",
+              "WHATSAPP_WINDOW_CLOSED",
+              "ALL_CHANNELS_FAILED",
+              "PROVIDER_REJECTED",
+              "EXPIRED",
+              "CANCELLED",
+              "REAL_MODE_NOT_APPROVED",
+              "TEST_MODE_RECIPIENT_BLOCKED",
+              "RATE_LIMITED_EXHAUSTED",
+              "SAMPLE_RECIPIENT"
+            ]
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "channel",
+                "status",
+                "at"
+              ],
+              "properties": {
+                "channel": {
+                  "enum": [
+                    "WHATSAPP",
+                    "SMS",
+                    "EMAIL",
+                    "PUSH"
+                  ]
+                },
+                "provider": {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                "status": {
+                  "enum": [
+                    "QUEUED",
+                    "SENT",
+                    "DELIVERED",
+                    "READ",
+                    "FAILED",
+                    "SKIPPED"
+                  ]
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "failureCode": {
+                  "enum": [
+                    "RECIPIENT_OPTED_OUT",
+                    "NO_CONSENT",
+                    "NO_ROUTE",
+                    "ADDRESS_INVALID",
+                    "ADDRESS_SUPPRESSED",
+                    "TEMPLATE_NOT_APPROVED",
+                    "WHATSAPP_WINDOW_CLOSED",
+                    "ALL_CHANNELS_FAILED",
+                    "PROVIDER_REJECTED",
+                    "EXPIRED",
+                    "CANCELLED",
+                    "REAL_MODE_NOT_APPROVED",
+                    "TEST_MODE_RECIPIENT_BLOCKED",
+                    "RATE_LIMITED_EXHAUSTED",
+                    "SAMPLE_RECIPIENT"
+                  ]
+                }
+              }
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "OptOutRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "orgId",
+          "recipient",
+          "channel",
+          "scope",
+          "source"
+        ],
+        "description": "The product recorded an opt-out (E19 owner) and tells the hub so it suppresses too. The hub emits CommunicationOptOutRecorded for opt-outs it captures itself (STOP, unsubscribe link, bounce).",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "market": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "recipient": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ref"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "phone": {
+                "type": "string",
+                "pattern": "^\\+[1-9][0-9]{6,14}$"
+              },
+              "email": {
+                "type": "string",
+                "format": "email"
+              }
+            }
+          },
+          "channel": {
+            "enum": [
+              "WHATSAPP",
+              "SMS",
+              "EMAIL",
+              "PUSH",
+              "ALL"
+            ]
+          },
+          "scope": {
+            "enum": [
+              "MARKETING",
+              "ALL_NON_ESSENTIAL"
+            ]
+          },
+          "source": {
+            "enum": [
+              "STOP_KEYWORD",
+              "UNSUBSCRIBE_LINK",
+              "BOUNCE",
+              "COMPLAINT",
+              "PRODUCT",
+              "OPS"
+            ]
+          },
+          "lifted": {
+            "type": "boolean",
+            "default": false,
+            "description": "true re-subscribes (only with a fresh opt-in captured by the product)."
+          }
+        }
+      },
+      "UsageReport": {
+        "type": "object",
+        "required": [
+          "orgId",
+          "from",
+          "to",
+          "lines"
+        ],
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "channel",
+                "purpose",
+                "messages",
+                "units"
+              ],
+              "properties": {
+                "channel": {
+                  "enum": [
+                    "WHATSAPP",
+                    "SMS",
+                    "EMAIL",
+                    "PUSH"
+                  ]
+                },
+                "purpose": {
+                  "type": "string"
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "messages": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "units": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Billable units: SMS segments, WhatsApp conversations, e-mails, pushes."
+                },
+                "costMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Provider cost in minor units when the provider reports it; absent = unknown (never invented)."
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "RecipientLookup": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ref"
+        ],
+        "description": "What a product returns to the hub's signed recipient lookup (async path). Contact points only; 404 when the person is gone or the consent was withdrawn.",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "push": {
+            "$ref": "#/components/schemas/Recipient/properties/push"
+          },
+          "firstName": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "locale": {
+            "enum": [
+              "ar",
+              "en"
+            ]
+          },
+          "preferredChannels": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "WHATSAPP",
+                "SMS",
+                "EMAIL",
+                "PUSH"
+              ]
+            }
+          }
+        }
+      },
+      "InboundReply": {
+        "type": "object",
+        "required": [
+          "communicationId",
+          "orgId",
+          "channel",
+          "receivedAt"
+        ],
+        "description": "A reply to a hub-sent message, forwarded ONLY to the product that sent it, by signed REST (contains contact data and free text; never an event).",
+        "properties": {
+          "communicationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "recipientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "channel": {
+            "enum": [
+              "WHATSAPP",
+              "SMS",
+              "EMAIL",
+              "PUSH"
+            ]
+          },
+          "buttonPayload": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "from": {
+            "type": "string",
+            "description": "E.164 of the sender."
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "StatusEventEnvelope": {
+        "type": "object",
+        "required": [
+          "eventId",
+          "type",
+          "aggregateType",
+          "aggregateId",
+          "occurredAt",
+          "data"
+        ],
+        "description": "Standard event envelope (events/envelope.schema.json); `data` validates against events/<type>.schema.json (validateEvent in @kiorex/contracts).",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "CommunicationDelivered",
+              "CommunicationRead",
+              "CommunicationFailed",
+              "CommunicationOptOutRecorded"
+            ]
+          },
+          "aggregateType": {
+            "type": "string"
+          },
+          "aggregateId": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      },
+      "PurposeCatalogue": {
+        "type": "object",
+        "required": [
+          "version",
+          "purposes"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "purposes": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "VALIDATION_FAILED",
+              "IDEMPOTENCY_KEY_MISMATCH",
+              "PRODUCT_KEY_REQUIRED",
+              "UNKNOWN_PRODUCT_KEY",
+              "HMAC_MISSING_HEADERS",
+              "HMAC_STALE_TIMESTAMP",
+              "HMAC_BAD_SIGNATURE",
+              "NONCE_REUSED",
+              "SOURCE_NOT_ALLOWED",
+              "ORG_NOT_ALLOWED",
+              "PURPOSE_NOT_ALLOWED",
+              "CHANNEL_NOT_ALLOWED",
+              "COMMS_DISABLED",
+              "COMMUNICATION_NOT_FOUND",
+              "TEMPLATE_UNKNOWN",
+              "IDEMPOTENCY_KEY_REUSED",
+              "NOT_CANCELLABLE",
+              "PAYLOAD_TOO_LARGE",
+              "TEMPLATE_VARIABLE_MISSING",
+              "TEMPLATE_VARIABLE_NOT_ALLOWED",
+              "PHI_NOT_ALLOWED",
+              "CONSENT_REQUIRED",
+              "RECIPIENT_UNREACHABLE",
+              "EXPIRED",
+              "RATE_LIMITED",
+              "HUB_UNAVAILABLE"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

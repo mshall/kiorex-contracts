@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/CommunicationFailed.schema.json",
+  "title": "CommunicationFailed",
+  "description": "The communication ended without delivery: every channel in the chain failed or was skipped, it expired, was cancelled, or was refused by consent or suppression. Final. For SAFETY_ALERT the product's own escalation continues regardless (1.28.0, additive, ADR-101). Opaque ids, closed codes and times only; never a phone number, e-mail address, device token, name, rendered text or clinical content. Idempotent on eventId.",
+  "x-producer": "kiorex",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "CommunicationFailed"
+    },
+    "aggregateType": {
+      "const": "Communication"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "communicationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]+$"
+        },
+        "orgId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "recipientRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "purpose": {
+          "enum": [
+            "OTP",
+            "ACCOUNT_SECURITY",
+            "APPOINTMENT_CONFIRMATION",
+            "APPOINTMENT_REMINDER",
+            "APPOINTMENT_CHANGE",
+            "WAITLIST_OFFER",
+            "RESULT_READY",
+            "ORDER_UPDATE",
+            "PRESCRIPTION_UPDATE",
+            "SAFETY_ALERT",
+            "STAFF_ALERT",
+            "RECEIPT",
+            "PAYMENT_REMINDER",
+            "REPORT_DELIVERY",
+            "RECALL_REMINDER",
+            "FAMILY_UPDATE",
+            "CONVERSATIONAL_REPLY",
+            "REVIEW_INVITATION",
+            "MARKETING"
+          ]
+        },
+        "failureCode": {
+          "enum": [
+            "RECIPIENT_OPTED_OUT",
+            "NO_CONSENT",
+            "NO_ROUTE",
+            "ADDRESS_INVALID",
+            "ADDRESS_SUPPRESSED",
+            "TEMPLATE_NOT_APPROVED",
+            "WHATSAPP_WINDOW_CLOSED",
+            "ALL_CHANNELS_FAILED",
+            "PROVIDER_REJECTED",
+            "EXPIRED",
+            "CANCELLED",
+            "REAL_MODE_NOT_APPROVED",
+            "TEST_MODE_RECIPIENT_BLOCKED",
+            "RATE_LIMITED_EXHAUSTED",
+            "SAMPLE_RECIPIENT"
+          ]
+        },
+        "channelsTried": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "WHATSAPP",
+              "SMS",
+              "EMAIL",
+              "PUSH"
+            ]
+          },
+          "maxItems": 4
+        },
+        "lastChannel": {
+          "enum": [
+            "WHATSAPP",
+            "SMS",
+            "EMAIL",
+            "PUSH"
+          ]
+        },
+        "resubmittable": {
+          "type": "boolean",
+          "description": "True when the product may try again with a NEW idempotency key (transient exhaustion), false for consent, suppression, template or address problems."
+        },
+        "deadDeviceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 10,
+          "description": "Product deviceRefs whose push token the provider declared dead; the product revokes them."
+        },
+        "failedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "eventVersion": {
+          "const": 1
+        },
+        "correlationId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Mirrors the envelope field."
+        }
+      },
+      "required": [
+        "communicationId",
+        "idempotencyKey",
+        "orgId",
+        "purpose",
+        "failureCode",
+        "failedAt",
+        "eventVersion"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

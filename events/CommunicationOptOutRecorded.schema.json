@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/CommunicationOptOutRecorded.schema.json",
+  "title": "CommunicationOptOutRecorded",
+  "description": "The hub recorded an opt-out it captured itself (STOP keyword, one-click unsubscribe, hard bounce, complaint) or lifted one. Sent to every product that has messaged this recipient for the organisation so the consent owner (E19) records it too. The address is never in the event: products match by recipientRef (1.28.0, additive, ADR-101). Opaque ids, closed codes and times only; never a phone number, e-mail address, device token, name, rendered text or clinical content. Idempotent on eventId.",
+  "x-producer": "kiorex",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "CommunicationOptOutRecorded"
+    },
+    "aggregateType": {
+      "const": "CommunicationPreference"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "orgId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "market": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "recipientRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "communicationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "channel": {
+          "enum": [
+            "WHATSAPP",
+            "SMS",
+            "EMAIL",
+            "PUSH",
+            "ALL"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "MARKETING",
+            "ALL_NON_ESSENTIAL"
+          ]
+        },
+        "source": {
+          "enum": [
+            "STOP_KEYWORD",
+            "UNSUBSCRIBE_LINK",
+            "BOUNCE",
+            "COMPLAINT",
+            "PRODUCT",
+            "OPS"
+          ]
+        },
+        "lifted": {
+          "type": "boolean"
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "eventVersion": {
+          "const": 1
+        },
+        "correlationId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Mirrors the envelope field."
+        }
+      },
+      "required": [
+        "channel",
+        "scope",
+        "source",
+        "recordedAt",
+        "eventVersion"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

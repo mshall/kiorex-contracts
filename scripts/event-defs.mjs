@@ -264,6 +264,63 @@ const RAD_DENTAL_EVENTS = [
     { prescriptionId: "rx_01JF7J0000", patientRef: "pt_01JF7A0002", at: T1 }),
 ];
 
+// ---- 1.28.0 single communication layer (ADR-101, additive). Opaque ids, closed codes and times only: no address, no name, no text, no rendered body. ----
+import { COMMS_CHANNELS, COMMS_PURPOSES, COMMS_FAILURE_CODES, COMMS_RECIPIENT_KINDS, COMMS_CONSENT_BASES, COMMS_DEEP_LINK_KINDS, COMMS_OPT_OUT_SOURCES, COMMS_OPT_OUT_SCOPES } from "./comms-defs.mjs";
+const CM_ID = { type: "string", minLength: 1, maxLength: 128 };
+const CM_IDEM = { type: "string", minLength: 8, maxLength: 128, pattern: "^[A-Za-z0-9._:-]+$" };
+const CM_PURPOSE = { enum: COMMS_PURPOSES.map((p) => p.code) };
+const CM_CHANNEL = { enum: COMMS_CHANNELS };
+const CM_ENV = { eventVersion: { const: 1 }, correlationId: { type: "string", maxLength: 128 } };
+const CM_AGG = {
+  aggregateType: { type: "string", description: "Mirrors the envelope field." },
+  aggregateId: { type: "string", description: "Mirrors the envelope field." },
+};
+/** Variables allowed on the ASYNC path: typed values that identify no person (time, organisation, link token). Person-identifying greetings are resolved by the hub from the contact lookup. */
+const CM_VARS = {
+  type: "object", maxProperties: 20,
+  propertyNames: { pattern: "^[a-zA-Z][a-zA-Z0-9_]{0,39}$", not: { pattern: "([Nn]ame|[Pp]hone|[Ee]mail|[Aa]ddress|[Dd]iagnos|[Rr]esult|[Ff]inding|[Mm]edication|[Dd]rug|[Nn]otes?|[Tt]ext|[Bb]ody)" } },
+  additionalProperties: { anyOf: [{ type: "string", maxLength: 120 }, { type: "number" }] },
+  description: "Typed template values that identify no person: dates, times, the organisation's public name key, amounts, opaque link tokens. Keys that look personal or clinical are refused by the schema.",
+};
+const cmEvent = (type, producer, aggregateType, description, properties, required, example) => ({
+  type, producer, aggregateType, status: "v2-draft", group: "communications",
+  description: `${description} (1.28.0, additive, ADR-101). Opaque ids, closed codes and times only; never a phone number, e-mail address, device token, name, rendered text or clinical content. Idempotent on eventId.`,
+  data: { properties: { ...properties, ...CM_ENV, ...CM_AGG }, required: [...required, "eventVersion"], additionalProperties: false },
+  example: { aggregateId: example.communicationId ?? example.idempotencyKey ?? "cpref_01JF9C0001", data: { ...example, eventVersion: 1, correlationId: "corr_01JF9C0000", aggregateType, aggregateId: example.communicationId ?? example.idempotencyKey ?? "cpref_01JF9C0001" } },
+});
+const COMMS_EVENTS = [
+  cmEvent("CommunicationRequested", "kiorly-products", "CommunicationRequest",
+    "A product asks the Kiorex hub to send one communication, through its transactional outbox (asynchronous alternative to POST /comms/v1/requests; any Kiorly product may produce it). The hub fetches contact points by contactRef through the product's signed recipient lookup, so the event itself carries none. SAFETY_ALERT must not use this path alone: the product keeps its local in-app/staff-dashboard alert",
+    { idempotencyKey: CM_IDEM, orgId: CM_ID, branchId: CM_ID, market: { type: "string", pattern: "^[A-Z]{2}$" }, purpose: CM_PURPOSE, templateKey: { type: "string", pattern: "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+){1,4}$", maxLength: 120 }, templateVersion: { type: "integer", minimum: 1 }, locale: { enum: ["ar", "en"] },
+      recipientRef: CM_ID, recipientKind: { enum: COMMS_RECIPIENT_KINDS }, subjectRef: CM_ID, contactRef: CM_ID, variables: CM_VARS, consentBasis: { enum: COMMS_CONSENT_BASES }, consentRef: { type: "string", maxLength: 128 },
+      channels: { type: "array", items: CM_CHANNEL, minItems: 1, maxItems: 4, uniqueItems: true }, notBefore: { type: "string", format: "date-time" }, expiresAt: { type: "string", format: "date-time" },
+      dedupeKey: { type: "string", maxLength: 128 }, dedupeWindowSeconds: { type: "integer", minimum: 60, maximum: 604800 }, deepLinkKind: { enum: COMMS_DEEP_LINK_KINDS }, deepLinkRef: { type: "string", maxLength: 128 }, dryRun: { type: "boolean" } },
+    ["idempotencyKey", "orgId", "purpose", "templateKey", "recipientRef", "recipientKind", "consentBasis"],
+    { idempotencyKey: "lab_ord_01JF9C:result_ready", orgId: "org_01JF9B0000", purpose: "RESULT_READY", templateKey: "lab.result_ready", locale: "ar", recipientRef: "pat_01JF9B0001", recipientKind: "PATIENT", contactRef: "pat_01JF9B0001", variables: { readyAt: "2027-03-04T09:00:00.000Z", linkToken: "lt_8f2c" }, consentBasis: "TRANSACTIONAL", deepLinkKind: "RESULT", deepLinkRef: "rep_01JF9B0002" }),
+  cmEvent("CommunicationDelivered", "kiorex", "Communication",
+    "The hub has a delivery receipt for a communication on some channel (the first DELIVERED wins; later receipts are ignored). Sent to the requesting product only",
+    { communicationId: CM_ID, idempotencyKey: CM_IDEM, orgId: CM_ID, recipientRef: CM_ID, purpose: CM_PURPOSE, channel: CM_CHANNEL, attemptNo: { type: "integer", minimum: 1 }, fallbackUsed: { type: "boolean", description: "True when an earlier channel in the chain failed or was skipped." }, deliveredAt: { type: "string", format: "date-time" } },
+    ["communicationId", "idempotencyKey", "orgId", "purpose", "channel", "deliveredAt"],
+    { communicationId: "cm_01JF9C1000", idempotencyKey: "appt_01JF9B:reminder:24h", orgId: "org_01JF9B0000", recipientRef: "pat_01JF9B0001", purpose: "APPOINTMENT_REMINDER", channel: "WHATSAPP", attemptNo: 1, fallbackUsed: false, deliveredAt: "2027-03-04T09:12:40.000Z" }),
+  cmEvent("CommunicationRead", "kiorex", "Communication",
+    "The channel reported the communication as read (WhatsApp read receipt, push opened, e-mail open where tracked). Optional signal, never relied on for safety",
+    { communicationId: CM_ID, idempotencyKey: CM_IDEM, orgId: CM_ID, recipientRef: CM_ID, purpose: CM_PURPOSE, channel: CM_CHANNEL, readAt: { type: "string", format: "date-time" } },
+    ["communicationId", "idempotencyKey", "orgId", "purpose", "channel", "readAt"],
+    { communicationId: "cm_01JF9C1000", idempotencyKey: "appt_01JF9B:reminder:24h", orgId: "org_01JF9B0000", recipientRef: "pat_01JF9B0001", purpose: "APPOINTMENT_REMINDER", channel: "WHATSAPP", readAt: "2027-03-04T09:20:00.000Z" }),
+  cmEvent("CommunicationFailed", "kiorex", "Communication",
+    "The communication ended without delivery: every channel in the chain failed or was skipped, it expired, was cancelled, or was refused by consent or suppression. Final. For SAFETY_ALERT the product's own escalation continues regardless",
+    { communicationId: CM_ID, idempotencyKey: CM_IDEM, orgId: CM_ID, recipientRef: CM_ID, purpose: CM_PURPOSE, failureCode: { enum: COMMS_FAILURE_CODES }, channelsTried: { type: "array", items: CM_CHANNEL, maxItems: 4 }, lastChannel: CM_CHANNEL,
+      resubmittable: { type: "boolean", description: "True when the product may try again with a NEW idempotency key (transient exhaustion), false for consent, suppression, template or address problems." },
+      deadDeviceRefs: { type: "array", items: CM_ID, maxItems: 10, description: "Product deviceRefs whose push token the provider declared dead; the product revokes them." }, failedAt: { type: "string", format: "date-time" } },
+    ["communicationId", "idempotencyKey", "orgId", "purpose", "failureCode", "failedAt"],
+    { communicationId: "cm_01JF9C2000", idempotencyKey: "crit_01JF9B:alert:1", orgId: "org_01JF9B0000", recipientRef: "usr_01JF9B0009", purpose: "SAFETY_ALERT", failureCode: "ALL_CHANNELS_FAILED", channelsTried: ["PUSH", "SMS", "WHATSAPP"], lastChannel: "WHATSAPP", resubmittable: true, deadDeviceRefs: ["dev_01JF9B0003"], failedAt: "2027-03-04T09:15:00.000Z" }),
+  cmEvent("CommunicationOptOutRecorded", "kiorex", "CommunicationPreference",
+    "The hub recorded an opt-out it captured itself (STOP keyword, one-click unsubscribe, hard bounce, complaint) or lifted one. Sent to every product that has messaged this recipient for the organisation so the consent owner (E19) records it too. The address is never in the event: products match by recipientRef",
+    { orgId: CM_ID, market: { type: "string", pattern: "^[A-Z]{2}$" }, recipientRef: CM_ID, communicationId: CM_ID, channel: { enum: [...COMMS_CHANNELS, "ALL"] }, scope: { enum: COMMS_OPT_OUT_SCOPES }, source: { enum: COMMS_OPT_OUT_SOURCES }, lifted: { type: "boolean" }, recordedAt: { type: "string", format: "date-time" } },
+    ["channel", "scope", "source", "recordedAt"],
+    { orgId: "org_01JF9B0000", market: "EG", recipientRef: "pat_01JF9B0001", communicationId: "cm_01JF9C1000", channel: "WHATSAPP", scope: "ALL_NON_ESSENTIAL", source: "STOP_KEYWORD", lifted: false, recordedAt: "2027-03-04T10:00:00.000Z" }),
+];
+
 export const EVENTS = [
   {
     type: "APPOINTMENT_CONFIRMED", producer: "kiorly-clinic", aggregateType: "Appointment", status: "emitted",
@@ -1310,6 +1367,7 @@ export const EVENTS = [
   ...RAD_DENTAL_EVENTS,
   // ---- 1.21.0 Patient identity programme (additive). Opaque ids, closed codes, counts and timestamps only: never names, phones, national ids, dates of birth, addresses, e-mail or free text. Mirrors @kiorex/patient-identity src/events.ts. ----
   ...PATIENT_IDENTITY_EVENTS,
+  ...COMMS_EVENTS,
 ];
 
 export const ENVELOPE = {

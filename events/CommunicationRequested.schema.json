@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/CommunicationRequested.schema.json",
+  "title": "CommunicationRequested",
+  "description": "A product asks the Kiorex hub to send one communication, through its transactional outbox (asynchronous alternative to POST /comms/v1/requests; any Kiorly product may produce it). The hub fetches contact points by contactRef through the product's signed recipient lookup, so the event itself carries none. SAFETY_ALERT must not use this path alone: the product keeps its local in-app/staff-dashboard alert (1.28.0, additive, ADR-101). Opaque ids, closed codes and times only; never a phone number, e-mail address, device token, name, rendered text or clinical content. Idempotent on eventId.",
+  "x-producer": "kiorly-products",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "CommunicationRequested"
+    },
+    "aggregateType": {
+      "const": "CommunicationRequest"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]+$"
+        },
+        "orgId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "branchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "market": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "purpose": {
+          "enum": [
+            "OTP",
+            "ACCOUNT_SECURITY",
+            "APPOINTMENT_CONFIRMATION",
+            "APPOINTMENT_REMINDER",
+            "APPOINTMENT_CHANGE",
+            "WAITLIST_OFFER",
+            "RESULT_READY",
+            "ORDER_UPDATE",
+            "PRESCRIPTION_UPDATE",
+            "SAFETY_ALERT",
+            "STAFF_ALERT",
+            "RECEIPT",
+            "PAYMENT_REMINDER",
+            "REPORT_DELIVERY",
+            "RECALL_REMINDER",
+            "FAMILY_UPDATE",
+            "CONVERSATIONAL_REPLY",
+            "REVIEW_INVITATION",
+            "MARKETING"
+          ]
+        },
+        "templateKey": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+){1,4}$",
+          "maxLength": 120
+        },
+        "templateVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "locale": {
+          "enum": [
+            "ar",
+            "en"
+          ]
+        },
+        "recipientRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "recipientKind": {
+          "enum": [
+            "PATIENT",
+            "GUARDIAN",
+            "FAMILY_MEMBER",
+            "STAFF",
+            "EXTERNAL_CLINICIAN",
+            "PROSPECT"
+          ]
+        },
+        "subjectRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "contactRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "variables": {
+          "type": "object",
+          "maxProperties": 20,
+          "propertyNames": {
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,39}$",
+            "not": {
+              "pattern": "([Nn]ame|[Pp]hone|[Ee]mail|[Aa]ddress|[Dd]iagnos|[Rr]esult|[Ff]inding|[Mm]edication|[Dd]rug|[Nn]otes?|[Tt]ext|[Bb]ody)"
+            }
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "description": "Typed template values that identify no person: dates, times, the organisation's public name key, amounts, opaque link tokens. Keys that look personal or clinical are refused by the schema."
+        },
+        "consentBasis": {
+          "enum": [
+            "TRANSACTIONAL",
+            "OPTED_IN",
+            "SECURITY",
+            "SAFETY",
+            "LEGAL_OBLIGATION"
+          ]
+        },
+        "consentRef": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "WHATSAPP",
+              "SMS",
+              "EMAIL",
+              "PUSH"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "notBefore": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "dedupeKey": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "dedupeWindowSeconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 604800
+        },
+        "deepLinkKind": {
+          "enum": [
+            "NONE",
+            "APPOINTMENT",
+            "RESULT",
+            "REPORT",
+            "ORDER",
+            "PRESCRIPTION",
+            "INVOICE",
+            "ALERT",
+            "CONVERSATION",
+            "ACCOUNT"
+          ]
+        },
+        "deepLinkRef": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "dryRun": {
+          "type": "boolean"
+        },
+        "eventVersion": {
+          "const": 1
+        },
+        "correlationId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Mirrors the envelope field."
+        }
+      },
+      "required": [
+        "idempotencyKey",
+        "orgId",
+        "purpose",
+        "templateKey",
+        "recipientRef",
+        "recipientKind",
+        "consentBasis",
+        "eventVersion"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

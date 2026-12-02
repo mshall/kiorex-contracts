@@ -14160,6 +14160,732 @@ export const EVENT_SCHEMAS = {
       "aggregateType",
       "data"
     ]
+  },
+  "CommunicationRequested": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/CommunicationRequested.schema.json",
+    "title": "CommunicationRequested",
+    "description": "A product asks the Kiorex hub to send one communication, through its transactional outbox (asynchronous alternative to POST /comms/v1/requests; any Kiorly product may produce it). The hub fetches contact points by contactRef through the product's signed recipient lookup, so the event itself carries none. SAFETY_ALERT must not use this path alone: the product keeps its local in-app/staff-dashboard alert (1.28.0, additive, ADR-101). Opaque ids, closed codes and times only; never a phone number, e-mail address, device token, name, rendered text or clinical content. Idempotent on eventId.",
+    "x-producer": "kiorly-products",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "CommunicationRequested"
+      },
+      "aggregateType": {
+        "const": "CommunicationRequest"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "branchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "market": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "purpose": {
+            "enum": [
+              "OTP",
+              "ACCOUNT_SECURITY",
+              "APPOINTMENT_CONFIRMATION",
+              "APPOINTMENT_REMINDER",
+              "APPOINTMENT_CHANGE",
+              "WAITLIST_OFFER",
+              "RESULT_READY",
+              "ORDER_UPDATE",
+              "PRESCRIPTION_UPDATE",
+              "SAFETY_ALERT",
+              "STAFF_ALERT",
+              "RECEIPT",
+              "PAYMENT_REMINDER",
+              "REPORT_DELIVERY",
+              "RECALL_REMINDER",
+              "FAMILY_UPDATE",
+              "CONVERSATIONAL_REPLY",
+              "REVIEW_INVITATION",
+              "MARKETING"
+            ]
+          },
+          "templateKey": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+){1,4}$",
+            "maxLength": 120
+          },
+          "templateVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "locale": {
+            "enum": [
+              "ar",
+              "en"
+            ]
+          },
+          "recipientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "recipientKind": {
+            "enum": [
+              "PATIENT",
+              "GUARDIAN",
+              "FAMILY_MEMBER",
+              "STAFF",
+              "EXTERNAL_CLINICIAN",
+              "PROSPECT"
+            ]
+          },
+          "subjectRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "contactRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "variables": {
+            "type": "object",
+            "maxProperties": 20,
+            "propertyNames": {
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,39}$",
+              "not": {
+                "pattern": "([Nn]ame|[Pp]hone|[Ee]mail|[Aa]ddress|[Dd]iagnos|[Rr]esult|[Ff]inding|[Mm]edication|[Dd]rug|[Nn]otes?|[Tt]ext|[Bb]ody)"
+              }
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "description": "Typed template values that identify no person: dates, times, the organisation's public name key, amounts, opaque link tokens. Keys that look personal or clinical are refused by the schema."
+          },
+          "consentBasis": {
+            "enum": [
+              "TRANSACTIONAL",
+              "OPTED_IN",
+              "SECURITY",
+              "SAFETY",
+              "LEGAL_OBLIGATION"
+            ]
+          },
+          "consentRef": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "WHATSAPP",
+                "SMS",
+                "EMAIL",
+                "PUSH"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "notBefore": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dedupeKey": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "dedupeWindowSeconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 604800
+          },
+          "deepLinkKind": {
+            "enum": [
+              "NONE",
+              "APPOINTMENT",
+              "RESULT",
+              "REPORT",
+              "ORDER",
+              "PRESCRIPTION",
+              "INVOICE",
+              "ALERT",
+              "CONVERSATION",
+              "ACCOUNT"
+            ]
+          },
+          "deepLinkRef": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "eventVersion": {
+            "const": 1
+          },
+          "correlationId": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Mirrors the envelope field."
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "orgId",
+          "purpose",
+          "templateKey",
+          "recipientRef",
+          "recipientKind",
+          "consentBasis",
+          "eventVersion"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "CommunicationDelivered": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/CommunicationDelivered.schema.json",
+    "title": "CommunicationDelivered",
+    "description": "The hub has a delivery receipt for a communication on some channel (the first DELIVERED wins; later receipts are ignored). Sent to the requesting product only (1.28.0, additive, ADR-101). Opaque ids, closed codes and times only; never a phone number, e-mail address, device token, name, rendered text or clinical content. Idempotent on eventId.",
+    "x-producer": "kiorex",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "CommunicationDelivered"
+      },
+      "aggregateType": {
+        "const": "Communication"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "communicationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "recipientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "purpose": {
+            "enum": [
+              "OTP",
+              "ACCOUNT_SECURITY",
+              "APPOINTMENT_CONFIRMATION",
+              "APPOINTMENT_REMINDER",
+              "APPOINTMENT_CHANGE",
+              "WAITLIST_OFFER",
+              "RESULT_READY",
+              "ORDER_UPDATE",
+              "PRESCRIPTION_UPDATE",
+              "SAFETY_ALERT",
+              "STAFF_ALERT",
+              "RECEIPT",
+              "PAYMENT_REMINDER",
+              "REPORT_DELIVERY",
+              "RECALL_REMINDER",
+              "FAMILY_UPDATE",
+              "CONVERSATIONAL_REPLY",
+              "REVIEW_INVITATION",
+              "MARKETING"
+            ]
+          },
+          "channel": {
+            "enum": [
+              "WHATSAPP",
+              "SMS",
+              "EMAIL",
+              "PUSH"
+            ]
+          },
+          "attemptNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "fallbackUsed": {
+            "type": "boolean",
+            "description": "True when an earlier channel in the chain failed or was skipped."
+          },
+          "deliveredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventVersion": {
+            "const": 1
+          },
+          "correlationId": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Mirrors the envelope field."
+          }
+        },
+        "required": [
+          "communicationId",
+          "idempotencyKey",
+          "orgId",
+          "purpose",
+          "channel",
+          "deliveredAt",
+          "eventVersion"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "CommunicationRead": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/CommunicationRead.schema.json",
+    "title": "CommunicationRead",
+    "description": "The channel reported the communication as read (WhatsApp read receipt, push opened, e-mail open where tracked). Optional signal, never relied on for safety (1.28.0, additive, ADR-101). Opaque ids, closed codes and times only; never a phone number, e-mail address, device token, name, rendered text or clinical content. Idempotent on eventId.",
+    "x-producer": "kiorex",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "CommunicationRead"
+      },
+      "aggregateType": {
+        "const": "Communication"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "communicationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "recipientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "purpose": {
+            "enum": [
+              "OTP",
+              "ACCOUNT_SECURITY",
+              "APPOINTMENT_CONFIRMATION",
+              "APPOINTMENT_REMINDER",
+              "APPOINTMENT_CHANGE",
+              "WAITLIST_OFFER",
+              "RESULT_READY",
+              "ORDER_UPDATE",
+              "PRESCRIPTION_UPDATE",
+              "SAFETY_ALERT",
+              "STAFF_ALERT",
+              "RECEIPT",
+              "PAYMENT_REMINDER",
+              "REPORT_DELIVERY",
+              "RECALL_REMINDER",
+              "FAMILY_UPDATE",
+              "CONVERSATIONAL_REPLY",
+              "REVIEW_INVITATION",
+              "MARKETING"
+            ]
+          },
+          "channel": {
+            "enum": [
+              "WHATSAPP",
+              "SMS",
+              "EMAIL",
+              "PUSH"
+            ]
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventVersion": {
+            "const": 1
+          },
+          "correlationId": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Mirrors the envelope field."
+          }
+        },
+        "required": [
+          "communicationId",
+          "idempotencyKey",
+          "orgId",
+          "purpose",
+          "channel",
+          "readAt",
+          "eventVersion"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "CommunicationFailed": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/CommunicationFailed.schema.json",
+    "title": "CommunicationFailed",
+    "description": "The communication ended without delivery: every channel in the chain failed or was skipped, it expired, was cancelled, or was refused by consent or suppression. Final. For SAFETY_ALERT the product's own escalation continues regardless (1.28.0, additive, ADR-101). Opaque ids, closed codes and times only; never a phone number, e-mail address, device token, name, rendered text or clinical content. Idempotent on eventId.",
+    "x-producer": "kiorex",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "CommunicationFailed"
+      },
+      "aggregateType": {
+        "const": "Communication"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "communicationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "recipientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "purpose": {
+            "enum": [
+              "OTP",
+              "ACCOUNT_SECURITY",
+              "APPOINTMENT_CONFIRMATION",
+              "APPOINTMENT_REMINDER",
+              "APPOINTMENT_CHANGE",
+              "WAITLIST_OFFER",
+              "RESULT_READY",
+              "ORDER_UPDATE",
+              "PRESCRIPTION_UPDATE",
+              "SAFETY_ALERT",
+              "STAFF_ALERT",
+              "RECEIPT",
+              "PAYMENT_REMINDER",
+              "REPORT_DELIVERY",
+              "RECALL_REMINDER",
+              "FAMILY_UPDATE",
+              "CONVERSATIONAL_REPLY",
+              "REVIEW_INVITATION",
+              "MARKETING"
+            ]
+          },
+          "failureCode": {
+            "enum": [
+              "RECIPIENT_OPTED_OUT",
+              "NO_CONSENT",
+              "NO_ROUTE",
+              "ADDRESS_INVALID",
+              "ADDRESS_SUPPRESSED",
+              "TEMPLATE_NOT_APPROVED",
+              "WHATSAPP_WINDOW_CLOSED",
+              "ALL_CHANNELS_FAILED",
+              "PROVIDER_REJECTED",
+              "EXPIRED",
+              "CANCELLED",
+              "REAL_MODE_NOT_APPROVED",
+              "TEST_MODE_RECIPIENT_BLOCKED",
+              "RATE_LIMITED_EXHAUSTED",
+              "SAMPLE_RECIPIENT"
+            ]
+          },
+          "channelsTried": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "WHATSAPP",
+                "SMS",
+                "EMAIL",
+                "PUSH"
+              ]
+            },
+            "maxItems": 4
+          },
+          "lastChannel": {
+            "enum": [
+              "WHATSAPP",
+              "SMS",
+              "EMAIL",
+              "PUSH"
+            ]
+          },
+          "resubmittable": {
+            "type": "boolean",
+            "description": "True when the product may try again with a NEW idempotency key (transient exhaustion), false for consent, suppression, template or address problems."
+          },
+          "deadDeviceRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "maxItems": 10,
+            "description": "Product deviceRefs whose push token the provider declared dead; the product revokes them."
+          },
+          "failedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventVersion": {
+            "const": 1
+          },
+          "correlationId": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Mirrors the envelope field."
+          }
+        },
+        "required": [
+          "communicationId",
+          "idempotencyKey",
+          "orgId",
+          "purpose",
+          "failureCode",
+          "failedAt",
+          "eventVersion"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "CommunicationOptOutRecorded": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/CommunicationOptOutRecorded.schema.json",
+    "title": "CommunicationOptOutRecorded",
+    "description": "The hub recorded an opt-out it captured itself (STOP keyword, one-click unsubscribe, hard bounce, complaint) or lifted one. Sent to every product that has messaged this recipient for the organisation so the consent owner (E19) records it too. The address is never in the event: products match by recipientRef (1.28.0, additive, ADR-101). Opaque ids, closed codes and times only; never a phone number, e-mail address, device token, name, rendered text or clinical content. Idempotent on eventId.",
+    "x-producer": "kiorex",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "CommunicationOptOutRecorded"
+      },
+      "aggregateType": {
+        "const": "CommunicationPreference"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "market": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "recipientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "communicationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "channel": {
+            "enum": [
+              "WHATSAPP",
+              "SMS",
+              "EMAIL",
+              "PUSH",
+              "ALL"
+            ]
+          },
+          "scope": {
+            "enum": [
+              "MARKETING",
+              "ALL_NON_ESSENTIAL"
+            ]
+          },
+          "source": {
+            "enum": [
+              "STOP_KEYWORD",
+              "UNSUBSCRIBE_LINK",
+              "BOUNCE",
+              "COMPLAINT",
+              "PRODUCT",
+              "OPS"
+            ]
+          },
+          "lifted": {
+            "type": "boolean"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventVersion": {
+            "const": 1
+          },
+          "correlationId": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Mirrors the envelope field."
+          }
+        },
+        "required": [
+          "channel",
+          "scope",
+          "source",
+          "recordedAt",
+          "eventVersion"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
   }
 } as const;
 
@@ -17041,6 +17767,128 @@ export const EVENT_EXAMPLES = {
       "aggregateType": "HealthPassport",
       "aggregateId": "jti_01JF6P8000"
     }
+  },
+  "CommunicationRequested": {
+    "eventId": "01JF3ZEVTCOMMUNIC",
+    "type": "CommunicationRequested",
+    "aggregateType": "CommunicationRequest",
+    "aggregateId": "lab_ord_01JF9C:result_ready",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "idempotencyKey": "lab_ord_01JF9C:result_ready",
+      "orgId": "org_01JF9B0000",
+      "purpose": "RESULT_READY",
+      "templateKey": "lab.result_ready",
+      "locale": "ar",
+      "recipientRef": "pat_01JF9B0001",
+      "recipientKind": "PATIENT",
+      "contactRef": "pat_01JF9B0001",
+      "variables": {
+        "readyAt": "2027-03-04T09:00:00.000Z",
+        "linkToken": "lt_8f2c"
+      },
+      "consentBasis": "TRANSACTIONAL",
+      "deepLinkKind": "RESULT",
+      "deepLinkRef": "rep_01JF9B0002",
+      "eventVersion": 1,
+      "correlationId": "corr_01JF9C0000",
+      "aggregateType": "CommunicationRequest",
+      "aggregateId": "lab_ord_01JF9C:result_ready"
+    }
+  },
+  "CommunicationDelivered": {
+    "eventId": "01JF3ZEVTCOMMUNIC",
+    "type": "CommunicationDelivered",
+    "aggregateType": "Communication",
+    "aggregateId": "cm_01JF9C1000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "communicationId": "cm_01JF9C1000",
+      "idempotencyKey": "appt_01JF9B:reminder:24h",
+      "orgId": "org_01JF9B0000",
+      "recipientRef": "pat_01JF9B0001",
+      "purpose": "APPOINTMENT_REMINDER",
+      "channel": "WHATSAPP",
+      "attemptNo": 1,
+      "fallbackUsed": false,
+      "deliveredAt": "2027-03-04T09:12:40.000Z",
+      "eventVersion": 1,
+      "correlationId": "corr_01JF9C0000",
+      "aggregateType": "Communication",
+      "aggregateId": "cm_01JF9C1000"
+    }
+  },
+  "CommunicationRead": {
+    "eventId": "01JF3ZEVTCOMMUNIC",
+    "type": "CommunicationRead",
+    "aggregateType": "Communication",
+    "aggregateId": "cm_01JF9C1000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "communicationId": "cm_01JF9C1000",
+      "idempotencyKey": "appt_01JF9B:reminder:24h",
+      "orgId": "org_01JF9B0000",
+      "recipientRef": "pat_01JF9B0001",
+      "purpose": "APPOINTMENT_REMINDER",
+      "channel": "WHATSAPP",
+      "readAt": "2027-03-04T09:20:00.000Z",
+      "eventVersion": 1,
+      "correlationId": "corr_01JF9C0000",
+      "aggregateType": "Communication",
+      "aggregateId": "cm_01JF9C1000"
+    }
+  },
+  "CommunicationFailed": {
+    "eventId": "01JF3ZEVTCOMMUNIC",
+    "type": "CommunicationFailed",
+    "aggregateType": "Communication",
+    "aggregateId": "cm_01JF9C2000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "communicationId": "cm_01JF9C2000",
+      "idempotencyKey": "crit_01JF9B:alert:1",
+      "orgId": "org_01JF9B0000",
+      "recipientRef": "usr_01JF9B0009",
+      "purpose": "SAFETY_ALERT",
+      "failureCode": "ALL_CHANNELS_FAILED",
+      "channelsTried": [
+        "PUSH",
+        "SMS",
+        "WHATSAPP"
+      ],
+      "lastChannel": "WHATSAPP",
+      "resubmittable": true,
+      "deadDeviceRefs": [
+        "dev_01JF9B0003"
+      ],
+      "failedAt": "2027-03-04T09:15:00.000Z",
+      "eventVersion": 1,
+      "correlationId": "corr_01JF9C0000",
+      "aggregateType": "Communication",
+      "aggregateId": "cm_01JF9C2000"
+    }
+  },
+  "CommunicationOptOutRecorded": {
+    "eventId": "01JF3ZEVTCOMMUNIC",
+    "type": "CommunicationOptOutRecorded",
+    "aggregateType": "CommunicationPreference",
+    "aggregateId": "cm_01JF9C1000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "orgId": "org_01JF9B0000",
+      "market": "EG",
+      "recipientRef": "pat_01JF9B0001",
+      "communicationId": "cm_01JF9C1000",
+      "channel": "WHATSAPP",
+      "scope": "ALL_NON_ESSENTIAL",
+      "source": "STOP_KEYWORD",
+      "lifted": false,
+      "recordedAt": "2027-03-04T10:00:00.000Z",
+      "eventVersion": 1,
+      "correlationId": "corr_01JF9C0000",
+      "aggregateType": "CommunicationPreference",
+      "aggregateId": "cm_01JF9C1000"
+    }
   }
 } as const;
 
@@ -18031,10 +18879,40 @@ export const EVENT_META = {
     "aggregateType": "HealthPassport",
     "status": "v2-draft",
     "schemaFile": "HealthPassportRedeemed.schema.json"
+  },
+  "CommunicationRequested": {
+    "producer": "kiorly-products",
+    "aggregateType": "CommunicationRequest",
+    "status": "v2-draft",
+    "schemaFile": "CommunicationRequested.schema.json"
+  },
+  "CommunicationDelivered": {
+    "producer": "kiorex",
+    "aggregateType": "Communication",
+    "status": "v2-draft",
+    "schemaFile": "CommunicationDelivered.schema.json"
+  },
+  "CommunicationRead": {
+    "producer": "kiorex",
+    "aggregateType": "Communication",
+    "status": "v2-draft",
+    "schemaFile": "CommunicationRead.schema.json"
+  },
+  "CommunicationFailed": {
+    "producer": "kiorex",
+    "aggregateType": "Communication",
+    "status": "v2-draft",
+    "schemaFile": "CommunicationFailed.schema.json"
+  },
+  "CommunicationOptOutRecorded": {
+    "producer": "kiorex",
+    "aggregateType": "CommunicationPreference",
+    "status": "v2-draft",
+    "schemaFile": "CommunicationOptOutRecorded.schema.json"
   }
 } as const;
 
-export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed";
+export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed" | "CommunicationRequested" | "CommunicationDelivered" | "CommunicationRead" | "CommunicationFailed" | "CommunicationOptOutRecorded";
 
 export interface EventEnvelope<T extends string = string, D = Record<string, unknown>> {
   eventId: string;
@@ -18370,6 +19248,16 @@ export type PatientMigrationCompletedData = { "migrationId": string; "created": 
 export type PatientMigrationCompletedEvent = EventEnvelope<"PatientMigrationCompleted", PatientMigrationCompletedData>;
 export type HealthPassportRedeemedData = { "subjectRef": string; "jti": string; "purpose": string; "providerTenantId": string; "eventVersion": 1; "tenantId": string; "correlationId": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type HealthPassportRedeemedEvent = EventEnvelope<"HealthPassportRedeemed", HealthPassportRedeemedData>;
+export type CommunicationRequestedData = { "idempotencyKey": string; "orgId": string; "branchId"?: string; "market"?: string; "purpose": "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "REVIEW_INVITATION" | "MARKETING"; "templateKey": string; "templateVersion"?: number; "locale"?: "ar" | "en"; "recipientRef": string; "recipientKind": "PATIENT" | "GUARDIAN" | "FAMILY_MEMBER" | "STAFF" | "EXTERNAL_CLINICIAN" | "PROSPECT"; "subjectRef"?: string; "contactRef"?: string; "variables"?: Record<string, unknown>; "consentBasis": "TRANSACTIONAL" | "OPTED_IN" | "SECURITY" | "SAFETY" | "LEGAL_OBLIGATION"; "consentRef"?: string; "channels"?: Array<"WHATSAPP" | "SMS" | "EMAIL" | "PUSH">; "notBefore"?: string; "expiresAt"?: string; "dedupeKey"?: string; "dedupeWindowSeconds"?: number; "deepLinkKind"?: "NONE" | "APPOINTMENT" | "RESULT" | "REPORT" | "ORDER" | "PRESCRIPTION" | "INVOICE" | "ALERT" | "CONVERSATION" | "ACCOUNT"; "deepLinkRef"?: string; "dryRun"?: boolean; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type CommunicationRequestedEvent = EventEnvelope<"CommunicationRequested", CommunicationRequestedData>;
+export type CommunicationDeliveredData = { "communicationId": string; "idempotencyKey": string; "orgId": string; "recipientRef"?: string; "purpose": "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "REVIEW_INVITATION" | "MARKETING"; "channel": "WHATSAPP" | "SMS" | "EMAIL" | "PUSH"; "attemptNo"?: number; "fallbackUsed"?: boolean; "deliveredAt": string; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type CommunicationDeliveredEvent = EventEnvelope<"CommunicationDelivered", CommunicationDeliveredData>;
+export type CommunicationReadData = { "communicationId": string; "idempotencyKey": string; "orgId": string; "recipientRef"?: string; "purpose": "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "REVIEW_INVITATION" | "MARKETING"; "channel": "WHATSAPP" | "SMS" | "EMAIL" | "PUSH"; "readAt": string; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type CommunicationReadEvent = EventEnvelope<"CommunicationRead", CommunicationReadData>;
+export type CommunicationFailedData = { "communicationId": string; "idempotencyKey": string; "orgId": string; "recipientRef"?: string; "purpose": "OTP" | "ACCOUNT_SECURITY" | "APPOINTMENT_CONFIRMATION" | "APPOINTMENT_REMINDER" | "APPOINTMENT_CHANGE" | "WAITLIST_OFFER" | "RESULT_READY" | "ORDER_UPDATE" | "PRESCRIPTION_UPDATE" | "SAFETY_ALERT" | "STAFF_ALERT" | "RECEIPT" | "PAYMENT_REMINDER" | "REPORT_DELIVERY" | "RECALL_REMINDER" | "FAMILY_UPDATE" | "CONVERSATIONAL_REPLY" | "REVIEW_INVITATION" | "MARKETING"; "failureCode": "RECIPIENT_OPTED_OUT" | "NO_CONSENT" | "NO_ROUTE" | "ADDRESS_INVALID" | "ADDRESS_SUPPRESSED" | "TEMPLATE_NOT_APPROVED" | "WHATSAPP_WINDOW_CLOSED" | "ALL_CHANNELS_FAILED" | "PROVIDER_REJECTED" | "EXPIRED" | "CANCELLED" | "REAL_MODE_NOT_APPROVED" | "TEST_MODE_RECIPIENT_BLOCKED" | "RATE_LIMITED_EXHAUSTED" | "SAMPLE_RECIPIENT"; "channelsTried"?: Array<"WHATSAPP" | "SMS" | "EMAIL" | "PUSH">; "lastChannel"?: "WHATSAPP" | "SMS" | "EMAIL" | "PUSH"; "resubmittable"?: boolean; "deadDeviceRefs"?: Array<string>; "failedAt": string; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type CommunicationFailedEvent = EventEnvelope<"CommunicationFailed", CommunicationFailedData>;
+export type CommunicationOptOutRecordedData = { "orgId"?: string; "market"?: string; "recipientRef"?: string; "communicationId"?: string; "channel": "WHATSAPP" | "SMS" | "EMAIL" | "PUSH" | "ALL"; "scope": "MARKETING" | "ALL_NON_ESSENTIAL"; "source": "STOP_KEYWORD" | "UNSUBSCRIBE_LINK" | "BOUNCE" | "COMPLAINT" | "PRODUCT" | "OPS"; "lifted"?: boolean; "recordedAt": string; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type CommunicationOptOutRecordedEvent = EventEnvelope<"CommunicationOptOutRecorded", CommunicationOptOutRecordedData>;
 
 export interface EventMap {
   "APPOINTMENT_CONFIRMED": AppointmentConfirmedEvent;
@@ -18534,4 +19422,9 @@ export interface EventMap {
   "PatientRelationshipCreated": PatientRelationshipCreatedEvent;
   "PatientMigrationCompleted": PatientMigrationCompletedEvent;
   "HealthPassportRedeemed": HealthPassportRedeemedEvent;
+  "CommunicationRequested": CommunicationRequestedEvent;
+  "CommunicationDelivered": CommunicationDeliveredEvent;
+  "CommunicationRead": CommunicationReadEvent;
+  "CommunicationFailed": CommunicationFailedEvent;
+  "CommunicationOptOutRecorded": CommunicationOptOutRecordedEvent;
 }

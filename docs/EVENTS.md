@@ -57,5 +57,10 @@ Generated from `events/index.json` and `flags/catalogue.json` (documentation sna
 | `AttributionAssigned` | kiorex | BookingIntent | v2-draft |  | [AttributionAssigned.schema.json](../events/AttributionAssigned.schema.json) |
 | `PatientAcquisitionRecorded` | kiorex | PatientProfile | v2-draft |  | [PatientAcquisitionRecorded.schema.json](../events/PatientAcquisitionRecorded.schema.json) |
 | `ReferralLinkCreated` | kiorly-clinic | ProviderReferralLink | v2-draft |  | [ReferralLinkCreated.schema.json](../events/ReferralLinkCreated.schema.json) |
+| `CommunicationRequested` | kiorly-products | CommunicationRequest | v2-draft |  | [CommunicationRequested.schema.json](../events/CommunicationRequested.schema.json) |
+| `CommunicationDelivered` | kiorex | Communication | v2-draft |  | [CommunicationDelivered.schema.json](../events/CommunicationDelivered.schema.json) |
+| `CommunicationRead` | kiorex | Communication | v2-draft |  | [CommunicationRead.schema.json](../events/CommunicationRead.schema.json) |
+| `CommunicationFailed` | kiorex | Communication | v2-draft |  | [CommunicationFailed.schema.json](../events/CommunicationFailed.schema.json) |
+| `CommunicationOptOutRecorded` | kiorex | CommunicationPreference | v2-draft |  | [CommunicationOptOutRecorded.schema.json](../events/CommunicationOptOutRecorded.schema.json) |
 
 Back to the [README](../README.md) · [Docs index](INDEX.md)

@@ -1308,6 +1308,46 @@
       "producer": "kiorex",
       "aggregateType": "HealthPassport",
       "status": "v2-draft"
+    },
+    {
+      "type": "CommunicationRequested",
+      "aliases": [],
+      "file": "CommunicationRequested",
+      "producer": "kiorly-products",
+      "aggregateType": "CommunicationRequest",
+      "status": "v2-draft"
+    },
+    {
+      "type": "CommunicationDelivered",
+      "aliases": [],
+      "file": "CommunicationDelivered",
+      "producer": "kiorex",
+      "aggregateType": "Communication",
+      "status": "v2-draft"
+    },
+    {
+      "type": "CommunicationRead",
+      "aliases": [],
+      "file": "CommunicationRead",
+      "producer": "kiorex",
+      "aggregateType": "Communication",
+      "status": "v2-draft"
+    },
+    {
+      "type": "CommunicationFailed",
+      "aliases": [],
+      "file": "CommunicationFailed",
+      "producer": "kiorex",
+      "aggregateType": "Communication",
+      "status": "v2-draft"
+    },
+    {
+      "type": "CommunicationOptOutRecorded",
+      "aliases": [],
+      "file": "CommunicationOptOutRecorded",
+      "producer": "kiorex",
+      "aggregateType": "CommunicationPreference",
+      "status": "v2-draft"
     }
   ]
 }
