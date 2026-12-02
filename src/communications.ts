@@ -9,7 +9,8 @@ import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import type { ErrorObject } from "ajv";
 import {
-  COMMS_CHANNELS, COMMS_ERROR_CODES, COMMS_PURPOSES, COMMUNICATION_REQUEST_SCHEMA, OPT_OUT_REQUEST_SCHEMA,
+  COMMS_CHANNELS, COMMS_ERROR_CODES, COMMS_OPS_REGISTERED_PURPOSES, COMMS_PURPOSES, COMMS_TEMPLATE_CATALOGUE, COMMS_TEMPLATE_PREFIX, COMMS_VARIABLE_TYPES,
+  COMMUNICATION_REQUEST_SCHEMA, OPT_OUT_REQUEST_SCHEMA,
 } from "./generated/communications.js";
 
 export * from "./generated/communications.js";
@@ -78,3 +79,32 @@ export const commsIdempotencyKey = (...parts: Array<string | number>): string =>
 
 /** True when the product MUST also raise its local in-app/staff-dashboard alert and must not wait on the hub (ADR-101 safety rule). */
 export const requiresLocalFallback = (purpose: string): boolean => purposeOf(purpose)?.localFallbackRequired === true;
+
+// ───────────── template catalogue (1.33.0) ─────────────
+export type CommsProduct = keyof typeof COMMS_TEMPLATE_PREFIX;
+/** The ONE template key a product uses for a purpose: `<prefix>.<template>` (e.g. clinic.appointment_reminder). Never add a channel suffix. Undefined for ops-registered purposes or a product the purpose does not allow. */
+export function templateKeyFor(product: string, purpose: string): string | undefined {
+  const prefix = (COMMS_TEMPLATE_PREFIX as Record<string, string>)[product];
+  const p = purposeOf(purpose); const t = COMMS_TEMPLATE_CATALOGUE.find((x) => x.purpose === purpose);
+  if (!prefix || !p || !t || !(p.products as readonly string[]).includes(product)) return undefined;
+  return `${prefix}.${t.template}`;
+}
+/** Catalogue entry for a key (any product prefix). */
+export function templateOfKey(key: string) {
+  const [prefix, ...rest] = key.split("."); const name = rest.join(".");
+  if (!Object.values(COMMS_TEMPLATE_PREFIX).includes(prefix as never)) return undefined;
+  return COMMS_TEMPLATE_CATALOGUE.find((x) => x.template === name);
+}
+/** Same rules as the hub: unknown template, undeclared variable, missing required variable, value not matching its type. Returns the error code or null. */
+export function checkTemplateVariables(key: string, purpose: string, vars: Record<string, string | number> = {}): { code: CommsErrorCode; paths: string[] } | null {
+  if ((COMMS_OPS_REGISTERED_PURPOSES as readonly string[]).includes(purpose)) return null; // registered by ops; the hub checks
+  const t = templateOfKey(key);
+  if (!t || t.purpose !== purpose) return { code: "TEMPLATE_UNKNOWN", paths: ["/templateKey"] };
+  const declared = t.variables as Record<string, keyof typeof COMMS_VARIABLE_TYPES>;
+  const extra = Object.keys(vars).filter((k) => !(k in declared));
+  if (extra.length) return { code: "TEMPLATE_VARIABLE_NOT_ALLOWED", paths: extra.map((k) => `/variables/${k}`) };
+  const missing = (t.required as readonly string[]).filter((k) => vars[k] === undefined || vars[k] === "");
+  if (missing.length) return { code: "TEMPLATE_VARIABLE_MISSING", paths: missing.map((k) => `/variables/${k}`) };
+  const bad = Object.entries(vars).filter(([k, v]) => !new RegExp(COMMS_VARIABLE_TYPES[declared[k]!].pattern).test(String(v)));
+  return bad.length ? { code: "TEMPLATE_VARIABLE_NOT_ALLOWED", paths: bad.map(([k]) => `/variables/${k}`) } : null;
+}

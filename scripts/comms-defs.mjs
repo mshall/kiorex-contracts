@@ -96,6 +96,48 @@ export const COMMS_HEADERS = {
   contractVersion: "X-Kiorex-Contract-Version",
   correlationId: "X-Correlation-Id",
 };
+/**
+ * Template catalogue (1.33.0, additive). ONE template per purpose per product; the hub picks the channel rendition (WhatsApp template, SMS, e-mail, push), so a key never
+ * carries a channel suffix. Key = `<prefix>.<template>` (templateKeyFor). Mirrors the hub's built-in registry (kiorex-platform comms-templates.ts) exactly; the hub's
+ * maker-checker table may add versions and wording, never other variable names. Internal ids (appointment, order, report) go in `deepLink.ref`, never in variables.
+ * MARKETING and CONVERSATIONAL_REPLY templates are registered per campaign or flow by ops (COMMS_OPS_REGISTERED_PURPOSES), so they are not listed here.
+ */
+export const COMMS_TEMPLATE_PREFIX = { kiorex: "kiorex", "kiorly-clinic": "clinic", "kiorly-pharmacy": "pharmacy", "kiorly-lab": "lab", "kiorly-radiology": "radiology", "kiorly-dental": "dental" };
+export const COMMS_VARIABLE_TYPES = {
+  date: { pattern: "^.{1,40}$", note: "Display date as the product formats it for the recipient's locale (e.g. 4 March 2027)." },
+  time: { pattern: "^.{1,20}$", note: "Display time (e.g. 10:30)." },
+  datetime: { pattern: "^.{1,60}$", note: "Display date and time." },
+  money: { pattern: "^.{1,40}$", note: "Formatted amount with currency (e.g. EGP 250.00)." },
+  orgName: { pattern: "^.{1,120}$", note: "Public name of the organisation or branch." },
+  professionalName: { pattern: "^.{1,120}$", note: "Display name of the clinician (professional identity, never the patient)." },
+  code: { pattern: "^[0-9A-Za-z]{4,10}$", note: "One-time code; purged at provider acceptance, never logged." },
+  count: { pattern: "^[0-9]{1,6}$", note: "Whole number." },
+  linkToken: { pattern: "^[A-Za-z0-9_-]{8,128}$", note: "Opaque signed link token." },
+  reference: { pattern: "^[A-Za-z0-9-]{1,40}$", note: "Business document reference such as a purchase order number (supplier messages only)." },
+};
+export const COMMS_OPS_REGISTERED_PURPOSES = ["MARKETING", "CONVERSATIONAL_REPLY"];
+const ORG = { org: "orgName" }; const APPT = { org: "orgName", clinician: "professionalName", date: "date", time: "time" };
+export const COMMS_TEMPLATE_CATALOGUE = [
+  { purpose: "OTP", template: "otp", variables: { code: "code" }, required: ["code"] },
+  { purpose: "ACCOUNT_SECURITY", template: "account_security", variables: { at: "datetime" }, required: [] },
+  { purpose: "APPOINTMENT_CONFIRMATION", template: "appointment_confirmation", variables: APPT, required: ["org", "date", "time"] },
+  { purpose: "APPOINTMENT_REMINDER", template: "appointment_reminder", variables: APPT, required: ["org", "date", "time"] },
+  { purpose: "APPOINTMENT_CHANGE", template: "appointment_change", variables: { org: "orgName", date: "date", time: "time" }, required: ["org"] },
+  { purpose: "WAITLIST_OFFER", template: "waitlist_offer", variables: { org: "orgName", date: "date", time: "time" }, required: ["org", "date", "time"] },
+  { purpose: "RESULT_READY", template: "result_ready", variables: ORG, required: ["org"] },
+  { purpose: "ORDER_UPDATE", template: "order_update", variables: ORG, required: ["org"] },
+  { purpose: "PRESCRIPTION_UPDATE", template: "prescription_update", variables: ORG, required: ["org"] },
+  { purpose: "SAFETY_ALERT", template: "safety_alert", variables: { org: "orgName", count: "count" }, required: ["org"] },
+  { purpose: "STAFF_ALERT", template: "staff_alert", variables: { org: "orgName", count: "count" }, required: ["org"] },
+  { purpose: "RECEIPT", template: "receipt", variables: { org: "orgName", money: "money", date: "date" }, required: ["org", "money"] },
+  { purpose: "PAYMENT_REMINDER", template: "payment_reminder", variables: { org: "orgName", money: "money", date: "date" }, required: ["org"] },
+  { purpose: "REPORT_DELIVERY", template: "report_delivery", variables: { org: "orgName", date: "date" }, required: ["org"] },
+  { purpose: "RECALL_REMINDER", template: "recall_reminder", variables: ORG, required: ["org"] },
+  { purpose: "FAMILY_UPDATE", template: "family_update", variables: { org: "orgName", date: "date", time: "time" }, required: ["org"] },
+  { purpose: "REVIEW_INVITATION", template: "review_invitation", variables: ORG, required: ["org"] },
+  { purpose: "SUPPLIER_ORDER", template: "supplier_order", variables: { org: "orgName", reference: "reference" }, required: ["org", "reference"] },
+];
+
 export const COMMS_LIMITS = { maxBodyBytes: 32768, maxVariables: 20, maxVariableLength: 200, maxPushDevices: 10, replayWindowMs: 300000, idempotencyRetentionDays: 30, minDedupeWindowSeconds: 60, maxDedupeWindowSeconds: 604800 };
 
 // ------------------------------------------------------------------------------------------------ schemas

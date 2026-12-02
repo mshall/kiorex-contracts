@@ -2,6 +2,14 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.33.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Single communication layer (ADR-101): template catalogue. Cross-product runs showed products building their own keys (`clinic.appointment_reminder_whatsapp`, `lab.push_<id>`) and sending internal ids as variables, which the hub answers with TEMPLATE_UNKNOWN. Decision: ONE template per purpose per product, key `<prefix>.<template>`, the hub chooses the channel rendition; internal ids go in `deepLink.ref`. Nothing removed or renamed; 1.32.0 payloads validate unchanged.
+
+### Added
+- `COMMS_TEMPLATE_CATALOGUE` (18 templates: the hub's 15 built-ins, plus `family_update`, `review_invitation` and `supplier_order`, which the hub adds), `COMMS_TEMPLATE_PREFIX`, `COMMS_VARIABLE_TYPES` (with patterns; new type `reference`), `COMMS_OPS_REGISTERED_PURPOSES` (MARKETING, CONVERSATIONAL_REPLY: templates registered by ops).
+- `templateKeyFor(product, purpose)`, `templateOfKey(key)`, `checkTemplateVariables(key, purpose, vars)` (same rules and codes as the hub).
+
 ## 1.32.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Single communication layer (ADR-101) follow-up: supplier messages move to the hub too, so Pharmacy keeps no provider account of its own. One purpose and one recipient kind added; nothing removed or renamed; 1.31.0 payloads validate unchanged.

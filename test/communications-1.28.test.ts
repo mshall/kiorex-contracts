@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   COMMS_CHANNELS, COMMS_ERROR_CODES, COMMS_FAILURE_CODES, COMMS_PURPOSES, CONTRACTS_VERSION, FLAG_CATALOGUE, commsIdempotencyKey, plannedChain, purposeOf,
-  requiresLocalFallback, signControlPlaneRequest, validateCommunicationRequest, validateEvent, validateOptOutRequest, verifyControlPlaneRequest,
+  requiresLocalFallback, signControlPlaneRequest, COMMS_TEMPLATE_CATALOGUE, COMMS_VARIABLE_TYPES, templateKeyFor, checkTemplateVariables, validateCommunicationRequest, validateEvent, validateOptOutRequest, verifyControlPlaneRequest,
 } from "../src/index.js";
 const json = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
 const NOW = Date.parse("2027-03-04T09:00:00.000Z");
@@ -13,7 +13,7 @@ const base = () => ({
 });
 
 describe("single communication layer 1.28.0 (ADR-101, additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(28|29|30|31|32)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(28|29|30|31|32)\./); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(28|29|30|31|32|33)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(28|29|30|31|32|33)\./); });
 
   it("purpose catalogue: unique codes, chains inside the channel list, SAFETY needs a local fallback, MARKETING never fails over", () => {
     const codes = COMMS_PURPOSES.map((p) => p.code);
@@ -118,5 +118,32 @@ describe("1.32.0 supplier purpose (additive)", () => {
     const r = { idempotencyKey: "po_01JF9B:send:1", orgId: "org_1", purpose: "SUPPLIER_ORDER", templateKey: "pharmacy.purchase_order", recipient: { ref: "sup_1", kind: "SUPPLIER", email: "orders@example.com" }, variables: { poNumber: "PO-1042" }, consent: { basis: "TRANSACTIONAL" } };
     expect(validateCommunicationRequest(r, { product: "kiorly-pharmacy", now: NOW })).toEqual({ valid: true, errors: [] });
     expect(validateCommunicationRequest(r, { product: "kiorly-clinic", now: NOW }).code).toBe("PURPOSE_NOT_ALLOWED");
+  });
+});
+
+describe("1.33.0 template catalogue (additive): one key per purpose per product, no channel suffix", () => {
+  it("every non-ops purpose has exactly one template; variable types exist; required are declared", () => {
+    const ops = ["MARKETING", "CONVERSATIONAL_REPLY"];
+    for (const p of COMMS_PURPOSES) {
+      const n = COMMS_TEMPLATE_CATALOGUE.filter((t) => t.purpose === p.code).length;
+      expect(n, p.code).toBe(ops.includes(p.code) ? 0 : 1);
+    }
+    for (const t of COMMS_TEMPLATE_CATALOGUE) {
+      for (const ty of Object.values(t.variables)) expect(Object.keys(COMMS_VARIABLE_TYPES)).toContain(ty);
+      for (const r of t.required) expect(Object.keys(t.variables)).toContain(r);
+      for (const k of Object.keys(t.variables)) expect(k).not.toMatch(/name/i);
+    }
+  });
+  it("templateKeyFor and checkTemplateVariables agree with the hub's rules", () => {
+    expect(templateKeyFor("kiorly-clinic", "APPOINTMENT_REMINDER")).toBe("clinic.appointment_reminder");
+    expect(templateKeyFor("kiorly-pharmacy", "SUPPLIER_ORDER")).toBe("pharmacy.supplier_order");
+    expect(templateKeyFor("kiorly-clinic", "SUPPLIER_ORDER")).toBeUndefined();
+    expect(templateKeyFor("kiorly-clinic", "MARKETING")).toBeUndefined();
+    expect(checkTemplateVariables("clinic.appointment_reminder", "APPOINTMENT_REMINDER", { org: "Al Nour", date: "4 March 2027", time: "10:30" })).toBeNull();
+    expect(checkTemplateVariables("clinic.appointment_reminder_whatsapp", "APPOINTMENT_REMINDER", { time: "10:30" })!.code).toBe("TEMPLATE_UNKNOWN");
+    expect(checkTemplateVariables("clinic.appointment_reminder", "APPOINTMENT_REMINDER", { time: "10:30" })!.code).toBe("TEMPLATE_VARIABLE_MISSING");
+    expect(checkTemplateVariables("clinic.appointment_reminder", "APPOINTMENT_REMINDER", { org: "A", date: "d", time: "t", appointmentId: "appt_1" })!.code).toBe("TEMPLATE_VARIABLE_NOT_ALLOWED");
+    expect(checkTemplateVariables("pharmacy.otp", "OTP", { code: "12-34" })!.code).toBe("TEMPLATE_VARIABLE_NOT_ALLOWED");
+    expect(checkTemplateVariables("pharmacy.supplier_order", "SUPPLIER_ORDER", { org: "Delta Pharmacy", reference: "PO-1042" })).toBeNull();
   });
 });
