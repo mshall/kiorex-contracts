@@ -16,6 +16,15 @@ describe("1.29.0 Clinic telehealth session events (G-P1-03)", () => {
   const compiled = new Map<string, ReturnType<typeof ajv.compile>>();
   const validator = (t: string) => { if (!compiled.has(t)) compiled.set(t, ajv.compile(load(`${t}.schema.json`))); return compiled.get(t)!; };
 
+  it("1.31.0: each carries a PascalCase alias for the vertical-framework manifest; the dotted wire name stays the type", () => {
+    const want: Record<string, string> = { "telehealth.session.created": "TelehealthSessionCreated", "telehealth.session.started": "TelehealthSessionStarted", "telehealth.session.ended": "TelehealthSessionEnded", "telehealth.session.missed": "TelehealthSessionMissed" };
+    for (const t of TYPES) {
+      const e = idx.events.find((x) => x.type === t) as { aliases?: string[] };
+      expect(e.aliases).toEqual([want[t]]);
+      expect(load(`${t}.schema.json`).properties.type).toEqual({ enum: [t, want[t]] });
+    }
+  });
+
   it("are registered under the Clinic's wire names, producer kiorly-clinic, draft", () => {
     for (const t of TYPES) {
       const e = idx.events.find((x) => x.type === t);

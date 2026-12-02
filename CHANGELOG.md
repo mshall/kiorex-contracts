@@ -2,6 +2,11 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+
+## 1.31.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+PascalCase aliases for the four Clinic telehealth events registered in 1.29.0: `TelehealthSessionCreated`, `TelehealthSessionStarted`, `TelehealthSessionEnded`, `TelehealthSessionMissed`. The dotted wire names (`telehealth.session.*`) stay the event types and what the Clinic sends; the alias lets the Kiorly vertical-framework manifest, which only accepts PascalCase names, declare the events. A receiver must accept either spelling (the schemas' `type` is now an enum of both). No payload, field, flag or path changed. Test `test/telehealth-1.29.test.ts` extended.
+
 ## 1.30.0 (minor; registry publish deferred, consumers use the vendored tarball)
 
 Producer metadata only: the 11 Dental events of 1.26.0 name their product `kiorly-dental` (as the flags catalogue already does) instead of the hosting repository `kiorly-radiology`. Wire names, schemas, payloads and flags are unchanged; 1.29.0 payloads validate unchanged. Lets the workspace event-drift check map each event to the manifest that declares it.

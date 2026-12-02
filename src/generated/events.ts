@@ -14902,7 +14902,10 @@ export const EVENT_SCHEMAS = {
     "type": "object",
     "properties": {
       "type": {
-        "const": "telehealth.session.created"
+        "enum": [
+          "telehealth.session.created",
+          "TelehealthSessionCreated"
+        ]
       },
       "aggregateType": {
         "const": "TelehealthSession"
@@ -15005,7 +15008,10 @@ export const EVENT_SCHEMAS = {
     "type": "object",
     "properties": {
       "type": {
-        "const": "telehealth.session.started"
+        "enum": [
+          "telehealth.session.started",
+          "TelehealthSessionStarted"
+        ]
       },
       "aggregateType": {
         "const": "TelehealthSession"
@@ -15087,7 +15093,10 @@ export const EVENT_SCHEMAS = {
     "type": "object",
     "properties": {
       "type": {
-        "const": "telehealth.session.ended"
+        "enum": [
+          "telehealth.session.ended",
+          "TelehealthSessionEnded"
+        ]
       },
       "aggregateType": {
         "const": "TelehealthSession"
@@ -15181,7 +15190,10 @@ export const EVENT_SCHEMAS = {
     "type": "object",
     "properties": {
       "type": {
-        "const": "telehealth.session.missed"
+        "enum": [
+          "telehealth.session.missed",
+          "TelehealthSessionMissed"
+        ]
       },
       "aggregateType": {
         "const": "TelehealthSession"
@@ -18359,7 +18371,11 @@ export const EVENT_EXAMPLES = {
 
 /** Alternate type strings accepted by validateEvent (canonical = what Kiorly emits). */
 export const EVENT_TYPE_ALIASES = {
-  "APPOINTMENT_RESCHEDULED": "RESCHEDULED"
+  "APPOINTMENT_RESCHEDULED": "RESCHEDULED",
+  "TelehealthSessionCreated": "telehealth.session.created",
+  "TelehealthSessionStarted": "telehealth.session.started",
+  "TelehealthSessionEnded": "telehealth.session.ended",
+  "TelehealthSessionMissed": "telehealth.session.missed"
 } as const;
 
 export const EVENT_META = {

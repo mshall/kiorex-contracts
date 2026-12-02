@@ -1351,7 +1351,9 @@
     },
     {
       "type": "telehealth.session.created",
-      "aliases": [],
+      "aliases": [
+        "TelehealthSessionCreated"
+      ],
       "file": "telehealth.session.created",
       "producer": "kiorly-clinic",
       "aggregateType": "TelehealthSession",
@@ -1359,7 +1361,9 @@
     },
     {
       "type": "telehealth.session.started",
-      "aliases": [],
+      "aliases": [
+        "TelehealthSessionStarted"
+      ],
       "file": "telehealth.session.started",
       "producer": "kiorly-clinic",
       "aggregateType": "TelehealthSession",
@@ -1367,7 +1371,9 @@
     },
     {
       "type": "telehealth.session.ended",
-      "aliases": [],
+      "aliases": [
+        "TelehealthSessionEnded"
+      ],
       "file": "telehealth.session.ended",
       "producer": "kiorly-clinic",
       "aggregateType": "TelehealthSession",
@@ -1375,7 +1381,9 @@
     },
     {
       "type": "telehealth.session.missed",
-      "aliases": [],
+      "aliases": [
+        "TelehealthSessionMissed"
+      ],
       "file": "telehealth.session.missed",
       "producer": "kiorly-clinic",
       "aggregateType": "TelehealthSession",
