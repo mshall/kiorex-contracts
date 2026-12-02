@@ -17424,12 +17424,22 @@ export const EVENT_META = {
   },
   "ReferralLinkCreated": {
     "producer": "kiorly-clinic",
+    "producers": [
+      "kiorly-clinic",
+      "kiorly-pharmacy",
+      "kiorly-lab"
+    ],
     "aggregateType": "ProviderReferralLink",
     "status": "v2-draft",
     "schemaFile": "ReferralLinkCreated.schema.json"
   },
   "ReferralLinkRevoked": {
     "producer": "kiorly-clinic",
+    "producers": [
+      "kiorly-clinic",
+      "kiorly-pharmacy",
+      "kiorly-lab"
+    ],
     "aggregateType": "ProviderReferralLink",
     "status": "v2-draft",
     "schemaFile": "ReferralLinkRevoked.schema.json"

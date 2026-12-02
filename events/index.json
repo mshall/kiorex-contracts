@@ -504,6 +504,11 @@
       "aliases": [],
       "file": "ReferralLinkCreated",
       "producer": "kiorly-clinic",
+      "producers": [
+        "kiorly-clinic",
+        "kiorly-pharmacy",
+        "kiorly-lab"
+      ],
       "aggregateType": "ProviderReferralLink",
       "status": "v2-draft"
     },
@@ -512,6 +517,11 @@
       "aliases": [],
       "file": "ReferralLinkRevoked",
       "producer": "kiorly-clinic",
+      "producers": [
+        "kiorly-clinic",
+        "kiorly-pharmacy",
+        "kiorly-lab"
+      ],
       "aggregateType": "ProviderReferralLink",
       "status": "v2-draft"
     },

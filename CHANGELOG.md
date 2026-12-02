@@ -2,6 +2,12 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.27.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Producer metadata (gap G-P1-03). `ReferralLinkCreated` and `ReferralLinkRevoked` are emitted by Kiorly Clinic (and its Nurse edition), Kiorly Pharmacy and Kiorly Lab, each with `data.product` set. The index entry and `EVENT_META` gain an optional `producers` array listing every emitting product; `producer` is unchanged (the primary owner), so readers of 1.26.0 see the same values. No schema, payload, flag or path changed. Test `test/producers-1.27.test.ts`.
+
+Not an event, recorded here so it is not registered by mistake: Kiorly Lab's `LabFacilityRecordUpdated` is the signed control-plane call `POST /api/v1/lab/facility-records` (1.18.0 OpenAPI), not a webhook event.
+
 ## 1.26.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Radiology and Dental domain events (gap G-P1-03). 24 new event types, registered under the wire names `kiorly-radiology` already emits (no renaming): Radiology `RadiologyReferralCreated`, `RadiologyReferralVerified`, `RadiologyAppointmentBooked`, `RadiologyPatientCheckedIn`, `RadiologyExaminationStarted`, `RadiologyExaminationCompleted`, `ImagingStudyReceived`, `ImagingQualityCheckCompleted`, `RadiologyReportSigned`, `RadiologyReportAmended`, `RadiologyChargeCaptured`, `RadiologyReportShared`, `CriticalFindingAcknowledged`; Dental `DentalExamSigned`, `DentalTreatmentPlanAccepted`, `DentalTreatmentItemCompleted`, `DentalWorkOrderStateChanged`, `DentalSterilizationRecallRaised`, `DentalImagingRequested`, `DentalAppointmentStateChanged`, `DentalConsentSigned`, `DentalInvoiceIssued`, `DentalPaymentRecorded`, `DentalPrescriptionIssued`. Every payload is closed (`additionalProperties: false`) and carries ids, codes, counts, hashes, amounts and timestamps only.

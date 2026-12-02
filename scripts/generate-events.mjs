@@ -22,7 +22,8 @@ for (const ev of EVENTS) {
     mkdirSync(join(root, "fixtures/events-v2.4"), { recursive: true });
     w(join(root, "fixtures/events-v2.4", `${file}.json`), buildExample(ev));
   }
-  index.push({ type: ev.type, aliases: ev.aliases ?? [], file, producer: ev.producer, aggregateType: ev.aggregateType, status: ev.status });
+  // 1.27.0 (G-P1-03): `producers` lists every product that emits the event, only where more than one does; `producer` stays the primary owner.
+  index.push({ type: ev.type, aliases: ev.aliases ?? [], file, producer: ev.producer, ...(ev.producers ? { producers: ev.producers } : {}), aggregateType: ev.aggregateType, status: ev.status });
 }
 w(join(out, "index.json"), { envelope: "envelope.schema.json", events: index });
 // 1.26.0 (additive): privacy class and scope per event, kept out of the schemas so strict validators of earlier schemas are unaffected. Events without an entry are unclassified (review item).
@@ -70,7 +71,7 @@ for (const ev of EVENTS) {
 lines.push(`export const EVENT_SCHEMAS = ${JSON.stringify(schemas, null, 2)} as const;`, "");
 lines.push(`export const EVENT_EXAMPLES = ${JSON.stringify(examples, null, 2)} as const;`, "");
 lines.push(`/** Alternate type strings accepted by validateEvent (canonical = what Kiorly emits). */`, `export const EVENT_TYPE_ALIASES = ${JSON.stringify(aliases, null, 2)} as const;`, "");
-lines.push(`export const EVENT_META = ${JSON.stringify(Object.fromEntries(EVENTS.map((e) => [e.type, { producer: e.producer, aggregateType: e.aggregateType, status: e.status, schemaFile: `${e.file ?? e.type}.schema.json` }])), null, 2)} as const;`, "");
+lines.push(`export const EVENT_META = ${JSON.stringify(Object.fromEntries(EVENTS.map((e) => [e.type, { producer: e.producer, ...(e.producers ? { producers: e.producers } : {}), aggregateType: e.aggregateType, status: e.status, schemaFile: `${e.file ?? e.type}.schema.json` }])), null, 2)} as const;`, "");
 lines.push(`export type EventType = ${EVENTS.map((e) => JSON.stringify(e.type)).join(" | ")};`, "");
 lines.push("export interface EventEnvelope<T extends string = string, D = Record<string, unknown>> {", "  eventId: string;", "  type: T;", "  aggregateType: string;", "  aggregateId: string;", "  target?: string;", "  occurredAt: string;", "  data: D;", "}", "");
 for (const ev of EVENTS) {
