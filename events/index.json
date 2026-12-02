@@ -1105,7 +1105,7 @@
       "type": "DentalExamSigned",
       "aliases": [],
       "file": "DentalExamSigned",
-      "producer": "kiorly-radiology",
+      "producer": "kiorly-dental",
       "aggregateType": "DentalExam",
       "status": "v2-draft"
     },
@@ -1113,7 +1113,7 @@
       "type": "DentalTreatmentPlanAccepted",
       "aliases": [],
       "file": "DentalTreatmentPlanAccepted",
-      "producer": "kiorly-radiology",
+      "producer": "kiorly-dental",
       "aggregateType": "DentalTreatmentPlan",
       "status": "v2-draft"
     },
@@ -1121,7 +1121,7 @@
       "type": "DentalTreatmentItemCompleted",
       "aliases": [],
       "file": "DentalTreatmentItemCompleted",
-      "producer": "kiorly-radiology",
+      "producer": "kiorly-dental",
       "aggregateType": "DentalTreatmentPlan",
       "status": "v2-draft"
     },
@@ -1129,7 +1129,7 @@
       "type": "DentalWorkOrderStateChanged",
       "aliases": [],
       "file": "DentalWorkOrderStateChanged",
-      "producer": "kiorly-radiology",
+      "producer": "kiorly-dental",
       "aggregateType": "DentalWorkOrder",
       "status": "v2-draft"
     },
@@ -1137,7 +1137,7 @@
       "type": "DentalSterilizationRecallRaised",
       "aliases": [],
       "file": "DentalSterilizationRecallRaised",
-      "producer": "kiorly-radiology",
+      "producer": "kiorly-dental",
       "aggregateType": "DentalSterilizationCycle",
       "status": "v2-draft"
     },
@@ -1145,7 +1145,7 @@
       "type": "DentalImagingRequested",
       "aliases": [],
       "file": "DentalImagingRequested",
-      "producer": "kiorly-radiology",
+      "producer": "kiorly-dental",
       "aggregateType": "DentalImagingRequest",
       "status": "v2-draft"
     },
@@ -1153,7 +1153,7 @@
       "type": "DentalAppointmentStateChanged",
       "aliases": [],
       "file": "DentalAppointmentStateChanged",
-      "producer": "kiorly-radiology",
+      "producer": "kiorly-dental",
       "aggregateType": "DentalAppointment",
       "status": "v2-draft"
     },
@@ -1161,7 +1161,7 @@
       "type": "DentalConsentSigned",
       "aliases": [],
       "file": "DentalConsentSigned",
-      "producer": "kiorly-radiology",
+      "producer": "kiorly-dental",
       "aggregateType": "DentalConsent",
       "status": "v2-draft"
     },
@@ -1169,7 +1169,7 @@
       "type": "DentalInvoiceIssued",
       "aliases": [],
       "file": "DentalInvoiceIssued",
-      "producer": "kiorly-radiology",
+      "producer": "kiorly-dental",
       "aggregateType": "DentalInvoice",
       "status": "v2-draft"
     },
@@ -1177,7 +1177,7 @@
       "type": "DentalPaymentRecorded",
       "aliases": [],
       "file": "DentalPaymentRecorded",
-      "producer": "kiorly-radiology",
+      "producer": "kiorly-dental",
       "aggregateType": "DentalInvoice",
       "status": "v2-draft"
     },
@@ -1185,7 +1185,7 @@
       "type": "DentalPrescriptionIssued",
       "aliases": [],
       "file": "DentalPrescriptionIssued",
-      "producer": "kiorly-radiology",
+      "producer": "kiorly-dental",
       "aggregateType": "DentalPrescription",
       "status": "v2-draft"
     },

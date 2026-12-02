@@ -12205,7 +12205,7 @@ export const EVENT_SCHEMAS = {
     "$id": "https://contracts.kiorex.com/events/DentalExamSigned.schema.json",
     "title": "DentalExamSigned",
     "description": "A dentist signed a dental examination (sealed hash only) (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
-    "x-producer": "kiorly-radiology",
+    "x-producer": "kiorly-dental",
     "x-status": "v2-draft",
     "allOf": [
       {
@@ -12280,7 +12280,7 @@ export const EVENT_SCHEMAS = {
     "$id": "https://contracts.kiorex.com/events/DentalTreatmentPlanAccepted.schema.json",
     "title": "DentalTreatmentPlanAccepted",
     "description": "The patient (or guardian) accepted a treatment plan version (digest of the accepted plan only) (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
-    "x-producer": "kiorly-radiology",
+    "x-producer": "kiorly-dental",
     "x-status": "v2-draft",
     "allOf": [
       {
@@ -12350,7 +12350,7 @@ export const EVENT_SCHEMAS = {
     "$id": "https://contracts.kiorex.com/events/DentalTreatmentItemCompleted.schema.json",
     "title": "DentalTreatmentItemCompleted",
     "description": "A treatment plan item was completed (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
-    "x-producer": "kiorly-radiology",
+    "x-producer": "kiorly-dental",
     "x-status": "v2-draft",
     "allOf": [
       {
@@ -12414,7 +12414,7 @@ export const EVENT_SCHEMAS = {
     "$id": "https://contracts.kiorex.com/events/DentalWorkOrderStateChanged.schema.json",
     "title": "DentalWorkOrderStateChanged",
     "description": "A dental laboratory (prosthetic) work order changed state; not a pathology or Kiorly Lab order (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
-    "x-producer": "kiorly-radiology",
+    "x-producer": "kiorly-dental",
     "x-status": "v2-draft",
     "allOf": [
       {
@@ -12478,7 +12478,7 @@ export const EVENT_SCHEMAS = {
     "$id": "https://contracts.kiorex.com/events/DentalSterilizationRecallRaised.schema.json",
     "title": "DentalSterilizationRecallRaised",
     "description": "A failed sterilization cycle raised a recall over the affected cycles (counts only) (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
-    "x-producer": "kiorly-radiology",
+    "x-producer": "kiorly-dental",
     "x-status": "v2-draft",
     "allOf": [
       {
@@ -12550,7 +12550,7 @@ export const EVENT_SCHEMAS = {
     "$id": "https://contracts.kiorex.com/events/DentalImagingRequested.schema.json",
     "title": "DentalImagingRequested",
     "description": "A dentist requested imaging (in-clinic capture or a radiology referral) (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
-    "x-producer": "kiorly-radiology",
+    "x-producer": "kiorly-dental",
     "x-status": "v2-draft",
     "allOf": [
       {
@@ -12624,7 +12624,7 @@ export const EVENT_SCHEMAS = {
     "$id": "https://contracts.kiorex.com/events/DentalAppointmentStateChanged.schema.json",
     "title": "DentalAppointmentStateChanged",
     "description": "A dental chair appointment changed state (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
-    "x-producer": "kiorly-radiology",
+    "x-producer": "kiorly-dental",
     "x-status": "v2-draft",
     "allOf": [
       {
@@ -12693,7 +12693,7 @@ export const EVENT_SCHEMAS = {
     "$id": "https://contracts.kiorex.com/events/DentalConsentSigned.schema.json",
     "title": "DentalConsentSigned",
     "description": "A procedure consent was signed on an approved template version (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
-    "x-producer": "kiorly-radiology",
+    "x-producer": "kiorly-dental",
     "x-status": "v2-draft",
     "allOf": [
       {
@@ -12764,7 +12764,7 @@ export const EVENT_SCHEMAS = {
     "$id": "https://contracts.kiorex.com/events/DentalInvoiceIssued.schema.json",
     "title": "DentalInvoiceIssued",
     "description": "A dental invoice was issued (total only) (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
-    "x-producer": "kiorly-radiology",
+    "x-producer": "kiorly-dental",
     "x-status": "v2-draft",
     "allOf": [
       {
@@ -12835,7 +12835,7 @@ export const EVENT_SCHEMAS = {
     "$id": "https://contracts.kiorex.com/events/DentalPaymentRecorded.schema.json",
     "title": "DentalPaymentRecorded",
     "description": "A receipt or refund was recorded against a dental invoice (idempotent per request key) (1.26.0, additive). No patient reference. Never names, contacts, findings, notes or free text.",
-    "x-producer": "kiorly-radiology",
+    "x-producer": "kiorly-dental",
     "x-status": "v2-draft",
     "allOf": [
       {
@@ -12911,7 +12911,7 @@ export const EVENT_SCHEMAS = {
     "$id": "https://contracts.kiorex.com/events/DentalPrescriptionIssued.schema.json",
     "title": "DentalPrescriptionIssued",
     "description": "A dental prescription RECORD was issued for print. Not an electronic prescription and not legally valid by itself; controlled medicines are never issued (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
-    "x-producer": "kiorly-radiology",
+    "x-producer": "kiorly-dental",
     "x-status": "v2-draft",
     "allOf": [
       {
@@ -19190,67 +19190,67 @@ export const EVENT_META = {
     "schemaFile": "CriticalFindingAcknowledged.schema.json"
   },
   "DentalExamSigned": {
-    "producer": "kiorly-radiology",
+    "producer": "kiorly-dental",
     "aggregateType": "DentalExam",
     "status": "v2-draft",
     "schemaFile": "DentalExamSigned.schema.json"
   },
   "DentalTreatmentPlanAccepted": {
-    "producer": "kiorly-radiology",
+    "producer": "kiorly-dental",
     "aggregateType": "DentalTreatmentPlan",
     "status": "v2-draft",
     "schemaFile": "DentalTreatmentPlanAccepted.schema.json"
   },
   "DentalTreatmentItemCompleted": {
-    "producer": "kiorly-radiology",
+    "producer": "kiorly-dental",
     "aggregateType": "DentalTreatmentPlan",
     "status": "v2-draft",
     "schemaFile": "DentalTreatmentItemCompleted.schema.json"
   },
   "DentalWorkOrderStateChanged": {
-    "producer": "kiorly-radiology",
+    "producer": "kiorly-dental",
     "aggregateType": "DentalWorkOrder",
     "status": "v2-draft",
     "schemaFile": "DentalWorkOrderStateChanged.schema.json"
   },
   "DentalSterilizationRecallRaised": {
-    "producer": "kiorly-radiology",
+    "producer": "kiorly-dental",
     "aggregateType": "DentalSterilizationCycle",
     "status": "v2-draft",
     "schemaFile": "DentalSterilizationRecallRaised.schema.json"
   },
   "DentalImagingRequested": {
-    "producer": "kiorly-radiology",
+    "producer": "kiorly-dental",
     "aggregateType": "DentalImagingRequest",
     "status": "v2-draft",
     "schemaFile": "DentalImagingRequested.schema.json"
   },
   "DentalAppointmentStateChanged": {
-    "producer": "kiorly-radiology",
+    "producer": "kiorly-dental",
     "aggregateType": "DentalAppointment",
     "status": "v2-draft",
     "schemaFile": "DentalAppointmentStateChanged.schema.json"
   },
   "DentalConsentSigned": {
-    "producer": "kiorly-radiology",
+    "producer": "kiorly-dental",
     "aggregateType": "DentalConsent",
     "status": "v2-draft",
     "schemaFile": "DentalConsentSigned.schema.json"
   },
   "DentalInvoiceIssued": {
-    "producer": "kiorly-radiology",
+    "producer": "kiorly-dental",
     "aggregateType": "DentalInvoice",
     "status": "v2-draft",
     "schemaFile": "DentalInvoiceIssued.schema.json"
   },
   "DentalPaymentRecorded": {
-    "producer": "kiorly-radiology",
+    "producer": "kiorly-dental",
     "aggregateType": "DentalInvoice",
     "status": "v2-draft",
     "schemaFile": "DentalPaymentRecorded.schema.json"
   },
   "DentalPrescriptionIssued": {
-    "producer": "kiorly-radiology",
+    "producer": "kiorly-dental",
     "aggregateType": "DentalPrescription",
     "status": "v2-draft",
     "schemaFile": "DentalPrescriptionIssued.schema.json"

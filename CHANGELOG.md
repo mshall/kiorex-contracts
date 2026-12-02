@@ -2,6 +2,10 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.30.0 (minor; registry publish deferred, consumers use the vendored tarball)
+
+Producer metadata only: the 11 Dental events of 1.26.0 name their product `kiorly-dental` (as the flags catalogue already does) instead of the hosting repository `kiorly-radiology`. Wire names, schemas, payloads and flags are unchanged; 1.29.0 payloads validate unchanged. Lets the workspace event-drift check map each event to the manifest that declares it.
+
 ## 1.29.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Kiorly Clinic telehealth session events (gap G-P1-03). The Clinic has emitted these to Kiorex for Kiorex-booked VIDEO visits since ADR-039 without a registered contract (its 1.9.0 proposal never landed). Registered now under the exact wire names (lowercase dotted, no renaming): `telehealth.session.created`, `telehealth.session.started`, `telehealth.session.ended`, `telehealth.session.missed` (producer `kiorly-clinic`, aggregateType `TelehealthSession`, status `v2-draft`, classified `NO_PATIENT_REFERENCE` / `CROSS_PRODUCT`). Closed payloads (`additionalProperties: false`): ids, times and closed codes; `joinUrl` is the booking patient's bearer link. `patientCharged` is the constant `false` on a missed session.

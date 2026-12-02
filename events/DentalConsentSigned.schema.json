@@ -3,7 +3,7 @@
   "$id": "https://contracts.kiorex.com/events/DentalConsentSigned.schema.json",
   "title": "DentalConsentSigned",
   "description": "A procedure consent was signed on an approved template version (1.26.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, findings, notes or free text.",
-  "x-producer": "kiorly-radiology",
+  "x-producer": "kiorly-dental",
   "x-status": "v2-draft",
   "allOf": [
     {

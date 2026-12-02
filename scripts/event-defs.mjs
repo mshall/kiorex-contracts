@@ -183,7 +183,7 @@ const RD_MOD = { enum: ["XR", "US", "CT", "MR", "MG", "DX", "NM", "PT", "FL", "B
 const RD_MINOR = { type: "integer", minimum: 0, description: "Amount in minor units of the organisation's currency." };
 const RD_CUR = { type: "string", pattern: "^[A-Z]{3}$" };
 const rd = (type, aggregateType, scope, privacy, description, properties, required, example) => ({
-  type, producer: "kiorly-radiology", aggregateType, status: "v2-draft", group: "radiology-dental", scope, privacy,
+  type, producer: type.startsWith("Dental") ? "kiorly-dental" : "kiorly-radiology", aggregateType, status: "v2-draft", group: "radiology-dental", scope, privacy,
   description: `${description} (1.26.0, additive). ${privacy === "NO_PATIENT_REFERENCE" ? "No patient reference." : "Patient appears only as an organisation-local opaque key."} Never names, contacts, findings, notes or free text.`,
   data: { properties: { ...properties, ...AGG }, required, additionalProperties: false },
   example: { aggregateId: example[Object.keys(example)[0]], data: example },
