@@ -1368,6 +1368,18 @@ export const EVENTS = [
   // ---- 1.21.0 Patient identity programme (additive). Opaque ids, closed codes, counts and timestamps only: never names, phones, national ids, dates of birth, addresses, e-mail or free text. Mirrors @kiorex/patient-identity src/events.ts. ----
   ...PATIENT_IDENTITY_EVENTS,
   ...COMMS_EVENTS,
+  // ── 1.29.0 (G-P1-03, additive): Kiorly Clinic telehealth session events, registered under the wire names the Clinic already emits (lowercase dotted, ADR-039; proposal Docs/contracts/telehealth-contract-change.md in the Clinic repo). Sent to Kiorex only for Kiorex-booked visits. Ids, times and closed codes; `joinUrl` is the patient's bearer link (shown by Kiorex to the booking patient only), never logged.
+  ...[
+    ["telehealth.session.created", "A telehealth session was created for a VIDEO visit (one per appointment).", { status: { const: "SCHEDULED" }, mode: { enum: ["VIDEO", "AUDIO"] }, linkVersion: { type: "integer", minimum: 1 }, joinUrl: { type: "string", format: "uri", maxLength: 2000 }, opensAt: TS, closesAt: TS }, ["joinUrl", "opensAt", "closesAt"], { status: "SCHEDULED", mode: "VIDEO", linkVersion: 1, joinUrl: "https://app.kiorly.example/v/tok_example", opensAt: "2027-03-04T09:50:00.000Z", closesAt: "2027-03-04T11:30:00.000Z" }],
+    ["telehealth.session.started", "Both parties joined and the session became ACTIVE.", { status: { const: "ACTIVE" }, startedAt: TS }, ["startedAt"], { status: "ACTIVE", startedAt: "2027-03-04T10:01:00.000Z" }],
+    ["telehealth.session.ended", "The session ended. `attended` says whether a consultation took place.", { status: { const: "ENDED" }, endedAt: TS, endReason: { enum: ["ENDED_BY_PARTICIPANT", "DISCONNECTED", "WINDOW_CLOSED"] }, attended: { type: "boolean" } }, ["endedAt", "endReason", "attended"], { status: "ENDED", endedAt: "2027-03-04T10:21:00.000Z", endReason: "ENDED_BY_PARTICIPANT", attended: true }],
+    ["telehealth.session.missed", "Nobody, or one party, joined before the window closed. Doctor absent: needsStaffReview true, the appointment stays open and the patient is never charged; patient absent: the usual NO_SHOW follows.", { status: { const: "MISSED" }, missedAt: TS, absentParty: { enum: ["PATIENT", "CLINICIAN"] }, patientCharged: { const: false }, needsStaffReview: { type: "boolean" } }, ["missedAt", "absentParty", "patientCharged", "needsStaffReview"], { status: "MISSED", missedAt: "2027-03-04T11:30:00.000Z", absentParty: "CLINICIAN", patientCharged: false, needsStaffReview: true }],
+  ].map(([t, d, props, req, ex]) => ({
+    type: t, file: t, producer: "kiorly-clinic", aggregateType: "TelehealthSession", status: "v2-draft", privacy: "NO_PATIENT_REFERENCE", scope: "CROSS_PRODUCT",
+    description: `${d} Kiorly Clinic telehealth (ADR-039), additive 1.29.0. Ids, times and closed codes only; never a name, phone, note or clinical content.`,
+    data: { properties: { sessionId: ID, appointmentId: ID, clinicId: ID, externalReference: { type: ["string", "null"], maxLength: 200 }, serviceLocation: { const: "VIDEO" }, visitType: { const: "TELEHEALTH" }, ...props, ...AGG }, required: ["sessionId", "appointmentId", "clinicId", "serviceLocation", "visitType", "status", ...req], additionalProperties: false },
+    example: { aggregateId: "ths_01JF3ZT000", data: { sessionId: "ths_01JF3ZT000", appointmentId: "apt_01JF3Z8Q0K", clinicId: "clinic_01JF3Z7ZZZ", externalReference: "kx_bk_01JF3Z", serviceLocation: "VIDEO", visitType: "TELEHEALTH", ...ex, aggregateType: "TelehealthSession", aggregateId: "ths_01JF3ZT000" } },
+  })),
 ];
 
 export const ENVELOPE = {

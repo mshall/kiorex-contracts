@@ -2,6 +2,14 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.29.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Kiorly Clinic telehealth session events (gap G-P1-03). The Clinic has emitted these to Kiorex for Kiorex-booked VIDEO visits since ADR-039 without a registered contract (its 1.9.0 proposal never landed). Registered now under the exact wire names (lowercase dotted, no renaming): `telehealth.session.created`, `telehealth.session.started`, `telehealth.session.ended`, `telehealth.session.missed` (producer `kiorly-clinic`, aggregateType `TelehealthSession`, status `v2-draft`, classified `NO_PATIENT_REFERENCE` / `CROSS_PRODUCT`). Closed payloads (`additionalProperties: false`): ids, times and closed codes; `joinUrl` is the booking patient's bearer link. `patientCharged` is the constant `false` on a missed session.
+
+- Not included: the `telehealth.video` flag and the marketplace OpenAPI `VIDEO` additions from the same proposal (flag defaults are a separate decision).
+- Documented, no schema change: the Clinic publishes `PatientConsentGranted` / `PatientConsentRevoked` (1.21.0) on every consent state change with `purposeCode` in `RECORD_SHARE_<scope>`, `DATA_PROCESSING`, `AI_PROCESSING`, `MARKETPLACE_SHARING`, `MESSAGING_<purpose>` (G-P0-02), and consumes `LabReportCorrected` (G-P0-01).
+- No existing event, field, flag or path changed. Test `test/telehealth-1.29.test.ts`.
+
 ## 1.27.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Single communication layer (ADR-101, founder decision 2 Dec 2026): the Kiorex MessagingHub becomes the only sender of SMS, WhatsApp, e-mail and push for every product. Nothing existing was removed or renamed; 1.27.0 payloads, flags and OpenAPI documents are unchanged.

@@ -14886,6 +14886,382 @@ export const EVENT_SCHEMAS = {
       "aggregateType",
       "data"
     ]
+  },
+  "telehealth.session.created": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/telehealth.session.created.schema.json",
+    "title": "telehealth.session.created",
+    "description": "A telehealth session was created for a VIDEO visit (one per appointment). Kiorly Clinic telehealth (ADR-039), additive 1.29.0. Ids, times and closed codes only; never a name, phone, note or clinical content.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "telehealth.session.created"
+      },
+      "aggregateType": {
+        "const": "TelehealthSession"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "appointmentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clinicId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "externalReference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "serviceLocation": {
+            "const": "VIDEO"
+          },
+          "visitType": {
+            "const": "TELEHEALTH"
+          },
+          "status": {
+            "const": "SCHEDULED"
+          },
+          "mode": {
+            "enum": [
+              "VIDEO",
+              "AUDIO"
+            ]
+          },
+          "linkVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "joinUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2000
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "sessionId",
+          "appointmentId",
+          "clinicId",
+          "serviceLocation",
+          "visitType",
+          "status",
+          "joinUrl",
+          "opensAt",
+          "closesAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "telehealth.session.started": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/telehealth.session.started.schema.json",
+    "title": "telehealth.session.started",
+    "description": "Both parties joined and the session became ACTIVE. Kiorly Clinic telehealth (ADR-039), additive 1.29.0. Ids, times and closed codes only; never a name, phone, note or clinical content.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "telehealth.session.started"
+      },
+      "aggregateType": {
+        "const": "TelehealthSession"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "appointmentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clinicId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "externalReference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "serviceLocation": {
+            "const": "VIDEO"
+          },
+          "visitType": {
+            "const": "TELEHEALTH"
+          },
+          "status": {
+            "const": "ACTIVE"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "sessionId",
+          "appointmentId",
+          "clinicId",
+          "serviceLocation",
+          "visitType",
+          "status",
+          "startedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "telehealth.session.ended": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/telehealth.session.ended.schema.json",
+    "title": "telehealth.session.ended",
+    "description": "The session ended. `attended` says whether a consultation took place. Kiorly Clinic telehealth (ADR-039), additive 1.29.0. Ids, times and closed codes only; never a name, phone, note or clinical content.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "telehealth.session.ended"
+      },
+      "aggregateType": {
+        "const": "TelehealthSession"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "appointmentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clinicId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "externalReference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "serviceLocation": {
+            "const": "VIDEO"
+          },
+          "visitType": {
+            "const": "TELEHEALTH"
+          },
+          "status": {
+            "const": "ENDED"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endReason": {
+            "enum": [
+              "ENDED_BY_PARTICIPANT",
+              "DISCONNECTED",
+              "WINDOW_CLOSED"
+            ]
+          },
+          "attended": {
+            "type": "boolean"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "sessionId",
+          "appointmentId",
+          "clinicId",
+          "serviceLocation",
+          "visitType",
+          "status",
+          "endedAt",
+          "endReason",
+          "attended"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "telehealth.session.missed": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/telehealth.session.missed.schema.json",
+    "title": "telehealth.session.missed",
+    "description": "Nobody, or one party, joined before the window closed. Doctor absent: needsStaffReview true, the appointment stays open and the patient is never charged; patient absent: the usual NO_SHOW follows. Kiorly Clinic telehealth (ADR-039), additive 1.29.0. Ids, times and closed codes only; never a name, phone, note or clinical content.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "telehealth.session.missed"
+      },
+      "aggregateType": {
+        "const": "TelehealthSession"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "appointmentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clinicId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "externalReference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "serviceLocation": {
+            "const": "VIDEO"
+          },
+          "visitType": {
+            "const": "TELEHEALTH"
+          },
+          "status": {
+            "const": "MISSED"
+          },
+          "missedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "absentParty": {
+            "enum": [
+              "PATIENT",
+              "CLINICIAN"
+            ]
+          },
+          "patientCharged": {
+            "const": false
+          },
+          "needsStaffReview": {
+            "type": "boolean"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "sessionId",
+          "appointmentId",
+          "clinicId",
+          "serviceLocation",
+          "visitType",
+          "status",
+          "missedAt",
+          "absentParty",
+          "patientCharged",
+          "needsStaffReview"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
   }
 } as const;
 
@@ -17889,6 +18265,95 @@ export const EVENT_EXAMPLES = {
       "aggregateType": "CommunicationPreference",
       "aggregateId": "cm_01JF9C1000"
     }
+  },
+  "telehealth.session.created": {
+    "eventId": "01JF3ZEVTTELEHEAL",
+    "type": "telehealth.session.created",
+    "aggregateType": "TelehealthSession",
+    "aggregateId": "ths_01JF3ZT000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "sessionId": "ths_01JF3ZT000",
+      "appointmentId": "apt_01JF3Z8Q0K",
+      "clinicId": "clinic_01JF3Z7ZZZ",
+      "externalReference": "kx_bk_01JF3Z",
+      "serviceLocation": "VIDEO",
+      "visitType": "TELEHEALTH",
+      "status": "SCHEDULED",
+      "mode": "VIDEO",
+      "linkVersion": 1,
+      "joinUrl": "https://app.kiorly.example/v/tok_example",
+      "opensAt": "2027-03-04T09:50:00.000Z",
+      "closesAt": "2027-03-04T11:30:00.000Z",
+      "aggregateType": "TelehealthSession",
+      "aggregateId": "ths_01JF3ZT000"
+    }
+  },
+  "telehealth.session.started": {
+    "eventId": "01JF3ZEVTTELEHEAL",
+    "type": "telehealth.session.started",
+    "aggregateType": "TelehealthSession",
+    "aggregateId": "ths_01JF3ZT000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "sessionId": "ths_01JF3ZT000",
+      "appointmentId": "apt_01JF3Z8Q0K",
+      "clinicId": "clinic_01JF3Z7ZZZ",
+      "externalReference": "kx_bk_01JF3Z",
+      "serviceLocation": "VIDEO",
+      "visitType": "TELEHEALTH",
+      "status": "ACTIVE",
+      "startedAt": "2027-03-04T10:01:00.000Z",
+      "aggregateType": "TelehealthSession",
+      "aggregateId": "ths_01JF3ZT000"
+    }
+  },
+  "telehealth.session.ended": {
+    "eventId": "01JF3ZEVTTELEHEAL",
+    "type": "telehealth.session.ended",
+    "aggregateType": "TelehealthSession",
+    "aggregateId": "ths_01JF3ZT000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "sessionId": "ths_01JF3ZT000",
+      "appointmentId": "apt_01JF3Z8Q0K",
+      "clinicId": "clinic_01JF3Z7ZZZ",
+      "externalReference": "kx_bk_01JF3Z",
+      "serviceLocation": "VIDEO",
+      "visitType": "TELEHEALTH",
+      "status": "ENDED",
+      "endedAt": "2027-03-04T10:21:00.000Z",
+      "endReason": "ENDED_BY_PARTICIPANT",
+      "attended": true,
+      "aggregateType": "TelehealthSession",
+      "aggregateId": "ths_01JF3ZT000"
+    }
+  },
+  "telehealth.session.missed": {
+    "eventId": "01JF3ZEVTTELEHEAL",
+    "type": "telehealth.session.missed",
+    "aggregateType": "TelehealthSession",
+    "aggregateId": "ths_01JF3ZT000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "sessionId": "ths_01JF3ZT000",
+      "appointmentId": "apt_01JF3Z8Q0K",
+      "clinicId": "clinic_01JF3Z7ZZZ",
+      "externalReference": "kx_bk_01JF3Z",
+      "serviceLocation": "VIDEO",
+      "visitType": "TELEHEALTH",
+      "status": "MISSED",
+      "missedAt": "2027-03-04T11:30:00.000Z",
+      "absentParty": "CLINICIAN",
+      "patientCharged": false,
+      "needsStaffReview": true,
+      "aggregateType": "TelehealthSession",
+      "aggregateId": "ths_01JF3ZT000"
+    }
   }
 } as const;
 
@@ -18909,10 +19374,34 @@ export const EVENT_META = {
     "aggregateType": "CommunicationPreference",
     "status": "v2-draft",
     "schemaFile": "CommunicationOptOutRecorded.schema.json"
+  },
+  "telehealth.session.created": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "TelehealthSession",
+    "status": "v2-draft",
+    "schemaFile": "telehealth.session.created.schema.json"
+  },
+  "telehealth.session.started": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "TelehealthSession",
+    "status": "v2-draft",
+    "schemaFile": "telehealth.session.started.schema.json"
+  },
+  "telehealth.session.ended": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "TelehealthSession",
+    "status": "v2-draft",
+    "schemaFile": "telehealth.session.ended.schema.json"
+  },
+  "telehealth.session.missed": {
+    "producer": "kiorly-clinic",
+    "aggregateType": "TelehealthSession",
+    "status": "v2-draft",
+    "schemaFile": "telehealth.session.missed.schema.json"
   }
 } as const;
 
-export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed" | "CommunicationRequested" | "CommunicationDelivered" | "CommunicationRead" | "CommunicationFailed" | "CommunicationOptOutRecorded";
+export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed" | "CommunicationRequested" | "CommunicationDelivered" | "CommunicationRead" | "CommunicationFailed" | "CommunicationOptOutRecorded" | "telehealth.session.created" | "telehealth.session.started" | "telehealth.session.ended" | "telehealth.session.missed";
 
 export interface EventEnvelope<T extends string = string, D = Record<string, unknown>> {
   eventId: string;
@@ -19258,6 +19747,14 @@ export type CommunicationFailedData = { "communicationId": string; "idempotencyK
 export type CommunicationFailedEvent = EventEnvelope<"CommunicationFailed", CommunicationFailedData>;
 export type CommunicationOptOutRecordedData = { "orgId"?: string; "market"?: string; "recipientRef"?: string; "communicationId"?: string; "channel": "WHATSAPP" | "SMS" | "EMAIL" | "PUSH" | "ALL"; "scope": "MARKETING" | "ALL_NON_ESSENTIAL"; "source": "STOP_KEYWORD" | "UNSUBSCRIBE_LINK" | "BOUNCE" | "COMPLAINT" | "PRODUCT" | "OPS"; "lifted"?: boolean; "recordedAt": string; "eventVersion": 1; "correlationId"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type CommunicationOptOutRecordedEvent = EventEnvelope<"CommunicationOptOutRecorded", CommunicationOptOutRecordedData>;
+export type TelehealthSessionCreatedData = { "sessionId": string; "appointmentId": string; "clinicId": string; "externalReference"?: string | null; "serviceLocation": "VIDEO"; "visitType": "TELEHEALTH"; "status": "SCHEDULED"; "mode"?: "VIDEO" | "AUDIO"; "linkVersion"?: number; "joinUrl": string; "opensAt": string; "closesAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type TelehealthSessionCreatedEvent = EventEnvelope<"telehealth.session.created", TelehealthSessionCreatedData>;
+export type TelehealthSessionStartedData = { "sessionId": string; "appointmentId": string; "clinicId": string; "externalReference"?: string | null; "serviceLocation": "VIDEO"; "visitType": "TELEHEALTH"; "status": "ACTIVE"; "startedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type TelehealthSessionStartedEvent = EventEnvelope<"telehealth.session.started", TelehealthSessionStartedData>;
+export type TelehealthSessionEndedData = { "sessionId": string; "appointmentId": string; "clinicId": string; "externalReference"?: string | null; "serviceLocation": "VIDEO"; "visitType": "TELEHEALTH"; "status": "ENDED"; "endedAt": string; "endReason": "ENDED_BY_PARTICIPANT" | "DISCONNECTED" | "WINDOW_CLOSED"; "attended": boolean; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type TelehealthSessionEndedEvent = EventEnvelope<"telehealth.session.ended", TelehealthSessionEndedData>;
+export type TelehealthSessionMissedData = { "sessionId": string; "appointmentId": string; "clinicId": string; "externalReference"?: string | null; "serviceLocation": "VIDEO"; "visitType": "TELEHEALTH"; "status": "MISSED"; "missedAt": string; "absentParty": "PATIENT" | "CLINICIAN"; "patientCharged": false; "needsStaffReview": boolean; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type TelehealthSessionMissedEvent = EventEnvelope<"telehealth.session.missed", TelehealthSessionMissedData>;
 
 export interface EventMap {
   "APPOINTMENT_CONFIRMED": AppointmentConfirmedEvent;
@@ -19427,4 +19924,8 @@ export interface EventMap {
   "CommunicationRead": CommunicationReadEvent;
   "CommunicationFailed": CommunicationFailedEvent;
   "CommunicationOptOutRecorded": CommunicationOptOutRecordedEvent;
+  "telehealth.session.created": TelehealthSessionCreatedEvent;
+  "telehealth.session.started": TelehealthSessionStartedEvent;
+  "telehealth.session.ended": TelehealthSessionEndedEvent;
+  "telehealth.session.missed": TelehealthSessionMissedEvent;
 }

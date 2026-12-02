@@ -1348,6 +1348,38 @@
       "producer": "kiorex",
       "aggregateType": "CommunicationPreference",
       "status": "v2-draft"
+    },
+    {
+      "type": "telehealth.session.created",
+      "aliases": [],
+      "file": "telehealth.session.created",
+      "producer": "kiorly-clinic",
+      "aggregateType": "TelehealthSession",
+      "status": "v2-draft"
+    },
+    {
+      "type": "telehealth.session.started",
+      "aliases": [],
+      "file": "telehealth.session.started",
+      "producer": "kiorly-clinic",
+      "aggregateType": "TelehealthSession",
+      "status": "v2-draft"
+    },
+    {
+      "type": "telehealth.session.ended",
+      "aliases": [],
+      "file": "telehealth.session.ended",
+      "producer": "kiorly-clinic",
+      "aggregateType": "TelehealthSession",
+      "status": "v2-draft"
+    },
+    {
+      "type": "telehealth.session.missed",
+      "aliases": [],
+      "file": "telehealth.session.missed",
+      "producer": "kiorly-clinic",
+      "aggregateType": "TelehealthSession",
+      "status": "v2-draft"
     }
   ]
 }

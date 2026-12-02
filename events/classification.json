@@ -96,6 +96,22 @@
     "DentalPrescriptionIssued": {
       "privacy": "PSEUDONYMOUS_PATIENT_REF",
       "scope": "LOCAL"
+    },
+    "telehealth.session.created": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
+    },
+    "telehealth.session.started": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
+    },
+    "telehealth.session.ended": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
+    },
+    "telehealth.session.missed": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
     }
   }
 }
