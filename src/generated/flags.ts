@@ -2106,6 +2106,25 @@ export const FLAG_CATALOGUE = [
     "note": "ADR-101. shadow or primary per organisation. The critical-alert dashboard and escalation ladder never depend on the hub."
   },
   {
+    "key": "lab.identity_events",
+    "product": "kiorly-lab",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "The Lab registry merges patients as today and publishes nothing about it",
+    "dependsOn": [
+      "lab.module"
+    ],
+    "launchLocked": true,
+    "gate": "G-P1-07: PDPL counsel on cross-product identity events, and a consumer that acts on Lab merges (ADR-102 scopes Kiorex to clinic links today) (NEEDS_HUMAN)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "G-P1-07 (contracts 1.37.0). PatientIdentityMerged from a merge a person decided in the Lab registry; opaque ids only."
+  },
+  {
     "key": "radiology.comms_via_hub",
     "product": "kiorly-radiology",
     "scopes": [
@@ -2288,6 +2307,7 @@ export const FLAG_KEYS = [
   "clinic.comms_via_hub",
   "pharmacy.comms_via_hub",
   "lab.comms_via_hub",
+  "lab.identity_events",
   "radiology.comms_via_hub",
   "radiology.partner_api",
   "dental.comms_via_hub"
@@ -2419,6 +2439,7 @@ export const FLAGS = {
   CLINIC_COMMS_VIA_HUB: "clinic.comms_via_hub",
   PHARMACY_COMMS_VIA_HUB: "pharmacy.comms_via_hub",
   LAB_COMMS_VIA_HUB: "lab.comms_via_hub",
+  LAB_IDENTITY_EVENTS: "lab.identity_events",
   RADIOLOGY_COMMS_VIA_HUB: "radiology.comms_via_hub",
   RADIOLOGY_PARTNER_API: "radiology.partner_api",
   DENTAL_COMMS_VIA_HUB: "dental.comms_via_hub",

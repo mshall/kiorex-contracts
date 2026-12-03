@@ -1266,6 +1266,10 @@
       "aliases": [],
       "file": "PatientIdentityMerged",
       "producer": "kiorly-clinic",
+      "producers": [
+        "kiorly-clinic",
+        "kiorly-lab"
+      ],
       "aggregateType": "PatientIdentity",
       "status": "v2-draft"
     },

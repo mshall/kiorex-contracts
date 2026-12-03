@@ -2,6 +2,14 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.37.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Patient identity adoption by Kiorly Lab (gap G-P1-07). Nothing removed or renamed; 1.36.0 payloads validate unchanged.
+
+### Added
+- `PatientIdentityMerged`: `producers` = `kiorly-clinic`, `kiorly-lab` (schema unchanged). The Lab emits it for a merge a person decided in its patient registry, opaque ids only.
+- Flag `lab.identity_events` (kiorly-lab, Launch-locked, depends on `lab.module`): gate = PDPL counsel on cross-product identity events and a consumer that acts on Lab merges. Test `test/lab-identity-1.37.test.ts`.
+
 ## 1.36.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 G-XP-01 read-through gaps, agreed with the Kiorex platform session. Additions to `openapi/kiorly-radiology-partner.v1.openapi.json`; the security scheme is unchanged:

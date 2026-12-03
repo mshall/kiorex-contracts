@@ -154,9 +154,10 @@ const PATIENT_IDENTITY_EVENTS = [
   piEvent("PatientRecordLinked", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "A record was linked to a patient identity",
     { patientId: PI_ID, linkedRecordType: PI_CODE, linkedRecordId: PI_ID }, ["patientId", "linkedRecordType", "linkedRecordId"],
     { patientId: "pat_01JF6P3000", linkedRecordType: "APPOINTMENT", linkedRecordId: "appt_01JF6P4000" }),
-  piEvent("PatientIdentityMerged", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "Two patient identities were merged into a survivor",
+  // 1.37.0 (additive, G-P1-07): Kiorly Lab also emits it, for a merge a person decided in the Lab registry (flag lab.identity_events, launch-locked); same schema.
+  { ...piEvent("PatientIdentityMerged", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "Two patient identities were merged into a survivor",
     { survivorPatientId: PI_ID, mergedPatientId: PI_ID, mergeId: PI_ID }, ["survivorPatientId", "mergedPatientId", "mergeId"],
-    { survivorPatientId: "pat_01JF6P3000", mergedPatientId: "pat_01JF6P3001", mergeId: "mrg_01JF6P5000" }),
+    { survivorPatientId: "pat_01JF6P3000", mergedPatientId: "pat_01JF6P3001", mergeId: "mrg_01JF6P5000" }), producers: ["kiorly-clinic", "kiorly-lab"] },
   piEvent("PatientConsentGranted", "kiorly-clinic", "PatientConsent", "cns_01JF6P6000", "A patient granted a consent for a purpose and scope",
     { patientId: PI_ID, consentId: PI_ID, purposeCode: PI_CODE, scopeCode: PI_CODE }, ["patientId", "consentId", "purposeCode", "scopeCode"],
     { patientId: "pat_01JF6P3000", consentId: "cns_01JF6P6000", purposeCode: "TREATMENT", scopeCode: "CLINIC" }),

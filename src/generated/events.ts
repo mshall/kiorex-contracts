@@ -19335,6 +19335,10 @@ export const EVENT_META = {
   },
   "PatientIdentityMerged": {
     "producer": "kiorly-clinic",
+    "producers": [
+      "kiorly-clinic",
+      "kiorly-lab"
+    ],
     "aggregateType": "PatientIdentity",
     "status": "v2-draft",
     "schemaFile": "PatientIdentityMerged.schema.json"

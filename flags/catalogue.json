@@ -2088,6 +2088,25 @@
       "keyPattern": false
     },
     {
+      "key": "lab.identity_events",
+      "product": "kiorly-lab",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "The Lab registry merges patients as today and publishes nothing about it",
+      "dependsOn": [
+        "lab.module"
+      ],
+      "launchLocked": true,
+      "gate": "G-P1-07: PDPL counsel on cross-product identity events, and a consumer that acts on Lab merges (ADR-102 scopes Kiorex to clinic links today) (NEEDS_HUMAN)",
+      "gateIds": [],
+      "note": "G-P1-07 (contracts 1.37.0). PatientIdentityMerged from a merge a person decided in the Lab registry; opaque ids only.",
+      "keyPattern": false
+    },
+    {
       "key": "radiology.comms_via_hub",
       "product": "kiorly-radiology",
       "scopes": [
