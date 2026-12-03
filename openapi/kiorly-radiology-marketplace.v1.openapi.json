@@ -1,0 +1,1339 @@
+{
+  "openapi": "3.1.0",
+  "x-status": "proposal",
+  "info": {
+    "title": "Kiorly Radiology marketplace API (Kiorex -> Radiology)",
+    "version": "1.0.0-proposal",
+    "description": "G-XP-01 (founder decision 3 Dec 2026, 2a-A). What Kiorex calls on a Kiorly Radiology deployment to list imaging facilities, services and slots, book and cancel referral-backed examinations, read booking status, relay the issuing Clinic's referral lifecycle and read a patient's RELEASED reports on the patient's behalf. Authentication (2b-A): a Kiorex Passport client-credentials access token (client `kiorex-platform-service`, audience `kiorly-radiology`), verified by Radiology against the Passport JWKS; scopes per operation below. Patients are identified ONLY by the per-centre pseudonym `kiorexPatientRef`. Self-booking without a referral is refused for every modality (FD-R03). Nothing here is enabled by default: Kiorex calls it only with KX_IMAGING_HTTP_ENABLED and a facility linked to its Radiology registration (2c-A); Radiology serves it only for organisations whose marketplace switches are on."
+  },
+  "servers": [
+    {
+      "url": "/v1/kiorex",
+      "description": "Relative to the Radiology API base registered for the facility (PartnerRegistration kind RADIOLOGY baseUrl)"
+    }
+  ],
+  "security": [
+    {
+      "passportServiceToken": []
+    }
+  ],
+  "x-passport-client": {
+    "clientId": "kiorex-platform-service",
+    "grant": "client_credentials",
+    "audience": "kiorly-radiology",
+    "tokenEndpointAuth": "client_secret_basic (secret by reference only)",
+    "scopes": {
+      "radiology.facilities.read": "facilities, services, slots",
+      "radiology.bookings.write": "book and cancel",
+      "radiology.bookings.read": "booking status",
+      "radiology.inbox.deliver": "relay referral lifecycle events to /v1/inbound/events",
+      "radiology.reports.read": "a patient's released reports, on the patient's behalf, only for patients with a Kiorex booking or referral at that centre"
+    }
+  },
+  "paths": {
+    "/facilities": {
+      "get": {
+        "operationId": "radFacilities",
+        "summary": "Facilities of this Radiology deployment that take Kiorex bookings",
+        "security": [
+          {
+            "passportServiceToken": [
+              "radiology.facilities.read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Facility"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or wrong-audience token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Scope missing, or the facility does not take Kiorex bookings (switches)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable (retryable)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/facilities/{facilityId}/services": {
+      "get": {
+        "operationId": "radServices",
+        "security": [
+          {
+            "passportServiceToken": [
+              "radiology.facilities.read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "facilityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Service"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or wrong-audience token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Scope missing, or the facility does not take Kiorex bookings (switches)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown facility, service, booking or report (also another patient's)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable (retryable)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/facilities/{facilityId}/services/{serviceId}/slots": {
+      "get": {
+        "operationId": "radSlots",
+        "security": [
+          {
+            "passportServiceToken": [
+              "radiology.facilities.read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "facilityId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "serviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "At most 31 days after from."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Slot"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation (paths only)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or wrong-audience token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Scope missing, or the facility does not take Kiorex bookings (switches)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown facility, service, booking or report (also another patient's)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable (retryable)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookings": {
+      "post": {
+        "operationId": "radBook",
+        "summary": "Book a referral-backed examination; idempotent on sourceRef (the Idempotency-Key header must equal it)",
+        "security": [
+          {
+            "passportServiceToken": [
+              "radiology.bookings.write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Replay of the same sourceRef: the original booking (created false)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResult"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation (paths only)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or wrong-audience token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Scope missing, or the facility does not take Kiorex bookings (switches)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown facility, service, booking or report (also another patient's)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Slot taken, or state does not allow it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Referral missing, superseded or not matching (FD-R03: no self-booking)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable (retryable)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookings/{sourceRef}": {
+      "get": {
+        "operationId": "radBookingStatus",
+        "security": [
+          {
+            "passportServiceToken": [
+              "radiology.bookings.read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sourceRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or wrong-audience token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Scope missing, or the facility does not take Kiorex bookings (switches)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown facility, service, booking or report (also another patient's)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable (retryable)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookings/{sourceRef}/cancel": {
+      "post": {
+        "operationId": "radCancel",
+        "summary": "Idempotent cancel by the Kiorex booking reference",
+        "security": [
+          {
+            "passportServiceToken": [
+              "radiology.bookings.write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sourceRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reasonCode": {
+                    "enum": [
+                      "PATIENT_REQUEST",
+                      "REFERRAL_CANCELLED",
+                      "REFERRAL_SUPERSEDED",
+                      "OTHER"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "CANCELLED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or wrong-audience token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Scope missing, or the facility does not take Kiorex bookings (switches)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown facility, service, booking or report (also another patient's)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Slot taken, or state does not allow it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable (retryable)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/patients/{patientRef}/reports": {
+      "get": {
+        "operationId": "radPatientReports",
+        "summary": "RELEASED (and superseded) reports of that patient at this deployment, newest first",
+        "security": [
+          {
+            "passportServiceToken": [
+              "radiology.reports.read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patientRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "description": "Per-centre pseudonym kiorexPatientRef(sub, dependantId, providerOrgId, \"RADIOLOGY\") from @kiorex/patient-identity. Never the Passport subject, a name or a national id."
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReportSummary"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or wrong-audience token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Scope missing, or the facility does not take Kiorex bookings (switches)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown facility, service, booking or report (also another patient's)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable (retryable)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/patients/{patientRef}/reports/{reportId}": {
+      "get": {
+        "operationId": "radPatientReport",
+        "security": [
+          {
+            "passportServiceToken": [
+              "radiology.reports.read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patientRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "description": "Per-centre pseudonym kiorexPatientRef(sub, dependantId, providerOrgId, \"RADIOLOGY\") from @kiorex/patient-identity. Never the Passport subject, a name or a national id."
+          },
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "document",
+                    "imagesAvailable"
+                  ],
+                  "properties": {
+                    "document": {
+                      "$ref": "#/components/schemas/ReportDocument"
+                    },
+                    "imagesAvailable": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, expired or wrong-audience token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Scope missing, or the facility does not take Kiorex bookings (switches)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown facility, service, booking or report (also another patient's)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable (retryable)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-existing-endpoints": {
+    "POST /v1/inbound/events": "Referral lifecycle relay (RadiologyReferralIssued, RadiologyReferralCancelled, RadiologyReferralSuperseded, PatientConsentRevoked) with body {source: 'kiorex', event: <envelope>}, idempotent on the event id; scope radiology.inbox.deliver. Already built in kiorly-radiology (inbox.ts).",
+    "Report release back to Kiorex": "unchanged: RadiologyReportReleased over the signed `radiology` webhook source; data.patientRef is the kiorexPatientRef pseudonym, which Kiorex resolves against its open bookings."
+  },
+  "components": {
+    "securitySchemes": {
+      "passportServiceToken": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://passport.example.invalid/token",
+            "scopes": {
+              "radiology.facilities.read": "facilities, services, slots",
+              "radiology.bookings.write": "book and cancel",
+              "radiology.bookings.read": "booking status",
+              "radiology.inbox.deliver": "referral relay",
+              "radiology.reports.read": "patient released reports"
+            }
+          }
+        },
+        "description": "Passport client-credentials access token, audience kiorly-radiology. tokenUrl is the environment's Passport issuer /token (never typed into code)."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Facility": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "facilityId",
+          "name",
+          "modalities"
+        ],
+        "properties": {
+          "facilityId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "governorate": {
+            "type": "string"
+          },
+          "area": {
+            "type": "string"
+          },
+          "licenceNo": {
+            "type": "string"
+          },
+          "licenceValidUntil": {
+            "type": "string",
+            "format": "date"
+          },
+          "radiationLicenceNo": {
+            "type": "string"
+          },
+          "radiationLicenceValidUntil": {
+            "type": "string",
+            "format": "date"
+          },
+          "modalities": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "XR",
+                "US",
+                "CT",
+                "MR",
+                "MG",
+                "DXA",
+                "FL",
+                "NM",
+                "PET"
+              ]
+            }
+          }
+        }
+      },
+      "Switches": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "organisation",
+          "branch",
+          "department",
+          "service"
+        ],
+        "properties": {
+          "organisation": {
+            "type": "boolean"
+          },
+          "branch": {
+            "type": "boolean"
+          },
+          "department": {
+            "type": "boolean"
+          },
+          "service": {
+            "type": "boolean"
+          }
+        },
+        "description": "The four marketplace switches; Kiorex applies the most restrictive."
+      },
+      "Service": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "serviceId",
+          "facilityId",
+          "modality",
+          "code",
+          "nameEn",
+          "switches"
+        ],
+        "properties": {
+          "serviceId": {
+            "type": "string"
+          },
+          "facilityId": {
+            "type": "string"
+          },
+          "modality": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameAr": {
+            "type": "string"
+          },
+          "priceMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Absent when the centre has not set a price (never invented)."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "switches": {
+            "$ref": "#/components/schemas/Switches"
+          }
+        }
+      },
+      "Slot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "startsAt",
+          "endsAt"
+        ],
+        "properties": {
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "BookRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceRef",
+          "facilityId",
+          "serviceId",
+          "slotStartsAt",
+          "patient",
+          "referral"
+        ],
+        "properties": {
+          "sourceRef": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "description": "The Kiorex booking id; idempotency key"
+          },
+          "facilityId": {
+            "type": "string"
+          },
+          "serviceId": {
+            "type": "string"
+          },
+          "slotStartsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "patient": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ref"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{8,128}$",
+                "description": "kiorexPatientRef pseudonym"
+              }
+            }
+          },
+          "referral": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "referralId",
+              "version",
+              "digestSha256"
+            ],
+            "properties": {
+              "referralId": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "digestSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      },
+      "BookResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bookingRef",
+          "status",
+          "created"
+        ],
+        "properties": {
+          "bookingRef": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "CONFIRMED",
+              "REQUESTED"
+            ]
+          },
+          "created": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BookingStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceRef",
+          "bookingRef",
+          "status"
+        ],
+        "properties": {
+          "sourceRef": {
+            "type": "string"
+          },
+          "bookingRef": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "REQUESTED",
+              "CONFIRMED",
+              "ARRIVED",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "REPORTED",
+              "CANCELLED",
+              "NO_SHOW"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReportSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reportId",
+          "versionNo",
+          "state",
+          "accession",
+          "modality",
+          "facilityId"
+        ],
+        "properties": {
+          "reportId": {
+            "type": "string"
+          },
+          "versionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "enum": [
+              "RELEASED",
+              "SUPERSEDED"
+            ]
+          },
+          "accession": {
+            "type": "string"
+          },
+          "modality": {
+            "type": "string"
+          },
+          "facilityId": {
+            "type": "string"
+          },
+          "signedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ReportDocument": {
+        "type": "object",
+        "required": [
+          "centreName",
+          "accession",
+          "modality",
+          "procedure",
+          "language",
+          "findings",
+          "impression",
+          "versionNo",
+          "kind",
+          "signedBy",
+          "signedAt",
+          "contentHash",
+          "verificationCode",
+          "verifyUrl",
+          "state"
+        ],
+        "properties": {
+          "centreName": {
+            "type": "string"
+          },
+          "patientName": {
+            "type": "string"
+          },
+          "patientDob": {
+            "type": "string"
+          },
+          "accession": {
+            "type": "string"
+          },
+          "modality": {
+            "type": "string"
+          },
+          "procedure": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "technique": {
+            "type": "string"
+          },
+          "findings": {
+            "type": "string"
+          },
+          "impression": {
+            "type": "string"
+          },
+          "versionNo": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "signedBy": {
+            "type": "string"
+          },
+          "signedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "contentHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "verificationCode": {
+            "type": "string"
+          },
+          "verifyUrl": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "RELEASED",
+              "SUPERSEDED"
+            ]
+          }
+        },
+        "description": "The sealed released document as the centre shows it to its own patient. Kiorex proxies it to that patient and never stores it."
+      }
+    }
+  }
+}
