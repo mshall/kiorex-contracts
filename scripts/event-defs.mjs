@@ -1433,7 +1433,7 @@ export const EVENTS = [
       properties: {
         ...props,
         merchantRef: { type: "object", properties: { product: { enum: ["CLINIC", "PHARMACY", "LAB", "RADIOLOGY", "DENTAL", "NURSE", "KIOREX"] }, orgId: ID, merchantId: ID, branchId: ID }, required: ["product", "orgId"], additionalProperties: false },
-        subject: { type: "object", properties: { type: { type: "string", pattern: "^[a-z][a-z0-9_]{1,40}$" }, id: ID }, required: ["type", "id"], additionalProperties: false },
+        subject: { type: "object", properties: { type: { type: "string", pattern: "^[A-Za-z_]{2,40}$" }, id: ID }, required: ["type", "id"], additionalProperties: false },
         amountMinor: { type: "integer", minimum: 0, description: "Integer minor units of `currency` (ISO 4217 exponent: JPY 0, EGP 2, KWD 3)." },
         currency: { type: "string", pattern: "^[A-Z]{3}$" },
         sequence: { type: "integer", minimum: 1 }, occurredAt: TS, ...AGG,

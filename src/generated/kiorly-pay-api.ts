@@ -209,7 +209,8 @@ export interface components {
         };
         /** @description Pay resolves it to a MerchantAccount and then a ProviderAccount. Products never name a provider. */
         MerchantRef: {
-            product: string;
+            /** @description Optional: the product-key signature already identifies the product; a different value is refused 403 MERCHANT_SCOPE. */
+            product?: string;
             orgId: string;
             merchantId?: string;
             branchId?: string;
@@ -337,17 +338,27 @@ export interface components {
              * @enum {unknown}
              */
             captureMode: "AUTO" | "MANUAL";
-            /** @enum {unknown} */
-            context?: "DEPOSIT" | "CLINIC_INVOICE" | "HOME_VISIT" | "FRONT_DESK" | "SAAS_INVOICE" | "ORDER" | "OTHER";
             method?: components["schemas"]["MethodFamily"];
-            customerRef?: string;
+            country?: string;
+            /** @enum {unknown} */
+            channel?: "web" | "ios" | "android" | "pos";
             /** Format: uri */
-            returnUrl: string;
+            returnUrl?: string;
             /** @description Non-medical labels only (never diagnoses, prescriptions or test names). */
             metadata?: {
                 [key: string]: string;
             };
-            /** Format: date-time */
+            /**
+             * @description Planned: not served yet; today the server strips it (no error), so do not rely on it.
+             * @enum {unknown}
+             */
+            context?: "DEPOSIT" | "CLINIC_INVOICE" | "HOME_VISIT" | "FRONT_DESK" | "SAAS_INVOICE" | "ORDER" | "OTHER";
+            /** @description Planned: not served yet; today the server strips it (no error), so do not rely on it. */
+            customerRef?: string;
+            /**
+             * Format: date-time
+             * @description Planned: not served yet; today the server strips it (no error), so do not rely on it.
+             */
             expiresAt?: string;
         };
         PaymentIntent: {
@@ -391,7 +402,7 @@ export interface components {
             orgId: string;
             method: components["schemas"]["MethodFamily"];
             /** @enum {unknown} */
-            channel?: "web" | "ios" | "android" | "pos" | "front_desk";
+            channel?: "web" | "ios" | "android" | "pos";
             country?: string;
         };
         CaptureRequest: {

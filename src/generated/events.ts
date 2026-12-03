@@ -15587,7 +15587,7 @@ export const EVENT_SCHEMAS = {
             "properties": {
               "type": {
                 "type": "string",
-                "pattern": "^[a-z][a-z0-9_]{1,40}$"
+                "pattern": "^[A-Za-z_]{2,40}$"
               },
               "id": {
                 "type": "string",
@@ -15748,7 +15748,7 @@ export const EVENT_SCHEMAS = {
             "properties": {
               "type": {
                 "type": "string",
-                "pattern": "^[a-z][a-z0-9_]{1,40}$"
+                "pattern": "^[A-Za-z_]{2,40}$"
               },
               "id": {
                 "type": "string",

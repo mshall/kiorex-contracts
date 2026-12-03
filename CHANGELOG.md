@@ -2,6 +2,18 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.48.0 (minor; registry publish deferred, consumers use the vendored tarball)
+
+Kiorly Pay WS1: `openapi/kiorly-pay.v1` create body confirmed by WS2 (kiorex-platform). Additive or widening only.
+
+### Changed (kiorly-pay.v1)
+- POST payment-intents: `merchantRef.product` and `returnUrl` are optional (the product-key signature identifies the product; a different `product` is refused 403 MERCHANT_SCOPE); `country` (ISO-2) and `channel` added; `context`, `customerRef` and `expiresAt` marked `x-kiorly-status: planned` (the server strips them today). `additionalProperties` stays false.
+- `channel` is `web`, `ios`, `android` or `pos` (the never-served `front_desk` value is dropped).
+- `subject.type` follows the server: `^[A-Za-z_]{2,40}$`; ids follow `^[A-Za-z0-9_.:-]{1,120}$`.
+
+### Changed (events)
+- `PaymentIntentStatusChanged` and `PaymentRefundStatusChanged`: `subject.type` accepts the same pattern as the API (widened; 1.47.0 payloads still validate).
+
 ## 1.47.0 (minor; registry publish deferred, consumers use the vendored tarball)
 
 Kiorly Pay WS1: `openapi/kiorly-pay.v1.openapi.json` aligned with the API kiorex-platform (WS2) actually serves. The 1.46.0 draft of this one spec was never served or consumed, so it is corrected in place rather than kept for 90 days; every other contract is unchanged and 1.46.0 payloads validate.

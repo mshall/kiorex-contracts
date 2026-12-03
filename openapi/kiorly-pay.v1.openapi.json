@@ -3,7 +3,7 @@
   "info": {
     "title": "Kiorly Pay product payment API",
     "version": "1.0.0",
-    "x-contracts-version": "1.47.0",
+    "x-contracts-version": "1.48.0",
     "description": "The only way products (Kiorex marketplace, Clinic, Nurse, Pharmacy, Lab, Radiology, Dental, staff app) take payments. Owned by the Kiorly Pay orchestration core in kiorex-platform. Products send a merchant reference, a subject, an amount in integer minor units and a method family; they never name a provider or hold provider credentials. Fulfil only on SUCCEEDED (or AUTHORIZED with MANUAL capture) as returned by this API or the PaymentIntentStatusChanged event; never on a redirect return. Typed client: @kiorex/pay-contract/client."
   },
   "servers": [
@@ -75,8 +75,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+              "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
             }
           },
           {
@@ -269,8 +268,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+              "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
             }
           },
           {
@@ -362,8 +360,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+              "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
             }
           },
           {
@@ -484,8 +481,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+              "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
             }
           },
           {
@@ -606,8 +602,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+              "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
             }
           },
           {
@@ -728,8 +723,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+              "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
             }
           },
           {
@@ -850,8 +844,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+              "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
             }
           },
           {
@@ -954,8 +947,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+              "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
             }
           },
           {
@@ -1049,8 +1041,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 128
+              "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
             }
           },
           {
@@ -1291,28 +1282,25 @@
       "MerchantRef": {
         "type": "object",
         "required": [
-          "product",
           "orgId"
         ],
         "properties": {
           "product": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Optional: the product-key signature already identifies the product; a different value is refused 403 MERCHANT_SCOPE."
           },
           "orgId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           },
           "merchantId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           },
           "branchId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           }
         },
         "additionalProperties": false,
@@ -1327,12 +1315,11 @@
         "properties": {
           "type": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{1,40}$"
+            "pattern": "^[A-Za-z_]{2,40}$"
           },
           "id": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           }
         },
         "additionalProperties": false
@@ -1704,8 +1691,7 @@
         "required": [
           "merchantRef",
           "subject",
-          "amount",
-          "returnUrl"
+          "amount"
         ],
         "additionalProperties": false,
         "properties": {
@@ -1725,24 +1711,20 @@
             ],
             "default": "AUTO"
           },
-          "context": {
-            "enum": [
-              "DEPOSIT",
-              "CLINIC_INVOICE",
-              "HOME_VISIT",
-              "FRONT_DESK",
-              "SAAS_INVOICE",
-              "ORDER",
-              "OTHER"
-            ]
-          },
           "method": {
             "$ref": "#/components/schemas/MethodFamily"
           },
-          "customerRef": {
+          "country": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Z]{2}$"
+          },
+          "channel": {
+            "enum": [
+              "web",
+              "ios",
+              "android",
+              "pos"
+            ]
           },
           "returnUrl": {
             "type": "string",
@@ -1757,9 +1739,30 @@
             },
             "description": "Non-medical labels only (never diagnoses, prescriptions or test names)."
           },
+          "context": {
+            "enum": [
+              "DEPOSIT",
+              "CLINIC_INVOICE",
+              "HOME_VISIT",
+              "FRONT_DESK",
+              "SAAS_INVOICE",
+              "ORDER",
+              "OTHER"
+            ],
+            "x-kiorly-status": "planned",
+            "description": "Planned: not served yet; today the server strips it (no error), so do not rely on it."
+          },
+          "customerRef": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$",
+            "x-kiorly-status": "planned",
+            "description": "Planned: not served yet; today the server strips it (no error), so do not rely on it."
+          },
           "expiresAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "x-kiorly-status": "planned",
+            "description": "Planned: not served yet; today the server strips it (no error), so do not rely on it."
           }
         }
       },
@@ -1777,8 +1780,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           },
           "status": {
             "enum": [
@@ -1941,8 +1943,7 @@
         "properties": {
           "orgId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           },
           "method": {
             "$ref": "#/components/schemas/MethodFamily"
@@ -1952,8 +1953,7 @@
               "web",
               "ios",
               "android",
-              "pos",
-              "front_desk"
+              "pos"
             ]
           },
           "country": {
@@ -1970,8 +1970,7 @@
         "properties": {
           "orgId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           },
           "amountMinor": {
             "type": "integer",
@@ -1988,8 +1987,7 @@
         "properties": {
           "orgId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           }
         }
       },
@@ -2002,8 +2000,7 @@
         "properties": {
           "orgId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           },
           "amountMinor": {
             "type": "integer",
@@ -2028,13 +2025,11 @@
         "properties": {
           "id": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           },
           "paymentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           },
           "amountMinor": {
             "type": "integer",
@@ -2074,8 +2069,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           },
           "family": {
             "$ref": "#/components/schemas/MethodFamily"
@@ -2148,8 +2142,7 @@
           },
           "customerRef": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           },
           "returnUrl": {
             "type": "string",
@@ -2191,13 +2184,11 @@
         "properties": {
           "id": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           },
           "intentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           },
           "url": {
             "type": "string",

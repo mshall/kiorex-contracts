@@ -5,7 +5,7 @@ import { CONTRACTS_VERSION, validateEvent } from "../src/index.js";
 const json = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
 
 describe("1.37.0 (additive, G-P1-07): Kiorly Lab emits PatientIdentityMerged behind lab.identity_events", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(37|38|39|40|41|42|43|44|45|46|47)\./); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(37|38|39|40|41|42|43|44|45|46|47|48)\./); });
   it("the index lists the Lab among the producers; the schema and the 1.36 example are unchanged", () => {
     const e = json("events/index.json").events.find((x: { type: string }) => x.type === "PatientIdentityMerged");
     expect(e.producer).toBe("kiorly-clinic");

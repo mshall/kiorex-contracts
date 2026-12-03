@@ -18,13 +18,14 @@ export const ERROR_CODES_BY_STATUS = {
   422: ["MERCHANT_NOT_CONFIGURED", "MERCHANT_NOT_ACTIVE", "NO_ELIGIBLE_PROVIDER"],
 };
 export const ERROR_CODES = Object.values(ERROR_CODES_BY_STATUS).flat();
-export const CHANNELS = ["web", "ios", "android", "pos", "front_desk"];
+export const CHANNELS = ["web", "ios", "android", "pos"];
 /** Method families the API accepts today (1.47.0). The catalogue in @kiorex/pay-contract lists more; they are added here when served. */
 export const SERVED_FAMILIES = ["card", "wallet", "cash_reference", "bank_transfer", "qr", "bnpl", "pos"];
 
 const ref = (n) => ({ $ref: `#/components/schemas/${n}` });
 const str = (extra = {}) => ({ type: "string", ...extra });
-const id = { type: "string", minLength: 1, maxLength: 128 };
+const id = { type: "string", pattern: "^[A-Za-z0-9_.:-]{1,120}$" };
+const plannedProp = (schema) => ({ ...schema, "x-kiorly-status": "planned", description: `${schema.description ? `${schema.description} ` : ""}Planned: not served yet; today the server strips it (no error), so do not rely on it.` });
 const minor = { type: "integer", minimum: 0, description: "Integer minor units of the currency (ISO 4217 exponent; never a float)." };
 const ts = { type: "string", format: "date-time" };
 const instructions = { type: "object", required: ["en", "ar"], properties: { en: str(), ar: str() }, additionalProperties: false };
@@ -56,16 +57,17 @@ const action = {
 const schemas = {
   Currency: { type: "string", pattern: "^[A-Z]{3}$", description: "ISO 4217 code; unknown codes are refused (CURRENCY_NOT_SUPPORTED)." },
   Money: { type: "object", required: ["amountMinor", "currency"], properties: { amountMinor: minor, currency: ref("Currency") }, additionalProperties: false },
-  MerchantRef: { type: "object", required: ["product", "orgId"], properties: { product: str({ minLength: 1 }), orgId: id, merchantId: id, branchId: id }, additionalProperties: false, description: "Pay resolves it to a MerchantAccount and then a ProviderAccount. Products never name a provider." },
-  Subject: { type: "object", required: ["type", "id"], properties: { type: str({ pattern: "^[a-z][a-z0-9_]{1,40}$" }), id }, additionalProperties: false },
+  MerchantRef: { type: "object", required: ["orgId"], properties: { product: str({ minLength: 1, description: "Optional: the product-key signature already identifies the product; a different value is refused 403 MERCHANT_SCOPE." }), orgId: id, merchantId: id, branchId: id }, additionalProperties: false, description: "Pay resolves it to a MerchantAccount and then a ProviderAccount. Products never name a provider." },
+  Subject: { type: "object", required: ["type", "id"], properties: { type: str({ pattern: "^[A-Za-z_]{2,40}$" }), id }, additionalProperties: false },
   MethodFamily: { enum: SERVED_FAMILIES, description: "Method family (1.47.0: a plain string; the object form of 1.46.0 was never served)." },
   CheckoutAction: action,
   AvailableMethod: { type: "object", required: ["method", "brandingRequired"], properties: { method: ref("MethodFamily"), brandingRequired: { type: "array", items: str(), description: "Catalogue ids whose scheme branding must be shown (Apple Pay, mada...); empty when none." } } },
   AvailableMethodsResponse: { type: "object", required: ["methods"], properties: { methods: { type: "array", items: ref("AvailableMethod") } } },
-  CreatePaymentIntentRequest: { type: "object", required: ["merchantRef", "subject", "amount", "returnUrl"], additionalProperties: false, properties: {
+  CreatePaymentIntentRequest: { type: "object", required: ["merchantRef", "subject", "amount"], additionalProperties: false, properties: {
     merchantRef: ref("MerchantRef"), subject: ref("Subject"), amount: ref("Money"), captureMode: { enum: ["AUTO", "MANUAL"], default: "AUTO" },
-    context: { enum: ["DEPOSIT", "CLINIC_INVOICE", "HOME_VISIT", "FRONT_DESK", "SAAS_INVOICE", "ORDER", "OTHER"] }, method: ref("MethodFamily"), customerRef: id,
-    returnUrl: str({ format: "uri" }), metadata: { type: "object", maxProperties: 20, additionalProperties: str({ maxLength: 200 }), description: "Non-medical labels only (never diagnoses, prescriptions or test names)." }, expiresAt: ts } },
+    method: ref("MethodFamily"), country: { type: "string", pattern: "^[A-Z]{2}$" }, channel: { enum: CHANNELS },
+    returnUrl: str({ format: "uri" }), metadata: { type: "object", maxProperties: 20, additionalProperties: str({ maxLength: 200 }), description: "Non-medical labels only (never diagnoses, prescriptions or test names)." },
+    context: plannedProp({ enum: ["DEPOSIT", "CLINIC_INVOICE", "HOME_VISIT", "FRONT_DESK", "SAAS_INVOICE", "ORDER", "OTHER"] }), customerRef: plannedProp(id), expiresAt: plannedProp(ts) } },
   PaymentIntent: { type: "object", required: ["id", "status", "amount", "refundedMinor", "captureMode", "subject", "createdAt"], properties: {
     id, status: { enum: INTENT_STATUS }, amount: ref("Money"), refundedMinor: minor, captureMode: { enum: ["AUTO", "MANUAL"] }, subject: ref("Subject"),
     capturedMinor: minor, merchantRef: ref("MerchantRef"), updatedAt: ts,

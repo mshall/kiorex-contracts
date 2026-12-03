@@ -40,6 +40,13 @@ describe("1.46.0 (additive) and 1.47.0 (aligned with the served API): Kiorly Pay
     expect(v("CreatePaymentIntentRequest")(create)).toBe(true);
     expect(v("CreatePaymentIntentRequest")({ ...create, provider: "paymob" })).toBe(false);
     expect(v("CreatePaymentIntentRequest")({ ...create, method: { family: "card" } })).toBe(false);
+    const minimal = { merchantRef: { orgId: "org_1" }, subject: { type: "Appointment", id: "apt_01:x" }, amount: { amountMinor: 1, currency: "EGP" }, country: "EG", channel: "ios" };
+    expect(v("CreatePaymentIntentRequest")(minimal)).toBe(true); // 1.48.0: product and returnUrl optional, country and channel accepted
+    expect(v("CreatePaymentIntentRequest")({ ...minimal, channel: "front_desk" })).toBe(false);
+    expect(v("CreatePaymentIntentRequest")({ ...minimal, subject: { type: "appt-1", id: "a" } })).toBe(false);
+    expect(v("CreatePaymentIntentRequest")({ ...minimal, subject: { type: "appointment", id: "a b" } })).toBe(false);
+    const props = spec.components.schemas.CreatePaymentIntentRequest.properties;
+    expect(Object.keys(props).filter((k) => props[k]["x-kiorly-status"] === "planned").sort()).toEqual(["context", "customerRef", "expiresAt"]);
     expect(v("CheckoutAction")({ type: "cash_reference", reference: "123", amountMinor: 100, currency: "EGP", instructions: { en: "e", ar: "ع" } })).toBe(true);
     expect(v("CheckoutAction")({ type: "teleport" })).toBe(false);
     expect(v("Error")({ code: "IDEMPOTENCY_KEY_REUSED", message: "m" })).toBe(true);
