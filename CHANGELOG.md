@@ -2,6 +2,13 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.51.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Kiorly Pay WS5 for Kiorly Pharmacy. Nothing removed or renamed; 1.50.0 payloads validate unchanged.
+
+### Added
+- Flag `pharmacy.kiorly_pay` (kiorly-pharmacy, Launch-locked): till card and wallet payments, customer-credit pay links, refunds and SaaS renewal charges through the Kiorly Pay product API; status only from signed callbacks; cash and POS-terminal recording stay local; model A (the pharmacy's merchant) and model C (the Kiorly SaaS merchant) never share a ledger; with the flag off, payments already made stay serviceable.
+
 ## 1.50.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Kiorly Pay WS5 for Kiorly Radiology and Kiorly Dental. Nothing removed or renamed.

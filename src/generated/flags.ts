@@ -2363,6 +2363,25 @@ export const FLAG_CATALOGUE = [
     "gateIds": [],
     "keyPattern": false,
     "note": "Kiorly Pay WS5 (contracts 1.50.0). Invoice payments in full, in part or in instalments, and refunds, through the product API; state only from signed callbacks; model A only until Kiorly Dental takes Kiorex bookings (model B kept apart in configuration and ledger)."
+  },
+  {
+    "key": "pharmacy.kiorly_pay",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "No new Pharmacy card, wallet or link payment goes through Kiorly Pay; mock mode works as today and real mode refuses new gateway payments (KIORLY_PAY_DISABLED). Cash and POS-terminal recording stay local and unaffected. Payments already made through Kiorly Pay stay serviceable: their signed callbacks are applied and their refunds go through Kiorly Pay",
+    "dependsOn": [
+      "pharmacy.module"
+    ],
+    "launchLocked": true,
+    "gate": "Founder enables per organisation once kiorex-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the pharmacy (STANDALONE) and for the Kiorly SaaS tenant (SAAS), the Pharmacy product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Kiorly Pay WS5 (contracts 1.51.0). The Pharmacy is a thin client of the product API (@kiorex/pay-contract client): till card and wallet payments, customer-credit pay links, refunds and SaaS renewals; no provider code or credential in the Pharmacy; status only from signed PaymentIntentStatusChanged / PaymentRefundStatusChanged callbacks; nothing clinical (no prescription, dispensing or patient value) goes to the gateway; standalone (model A) and SaaS renewals (model C) use separate merchants and never share a ledger."
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -2504,7 +2523,8 @@ export const FLAG_KEYS = [
   "kiorex.lab_identity_events",
   "account.otp_via_hub",
   "radiology.kiorly_pay",
-  "dental.kiorly_pay"
+  "dental.kiorly_pay",
+  "pharmacy.kiorly_pay"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -2647,6 +2667,7 @@ export const FLAGS = {
   ACCOUNT_OTP_VIA_HUB: "account.otp_via_hub",
   RADIOLOGY_KIORLY_PAY: "radiology.kiorly_pay",
   DENTAL_KIORLY_PAY: "dental.kiorly_pay",
+  PHARMACY_KIORLY_PAY: "pharmacy.kiorly_pay",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */

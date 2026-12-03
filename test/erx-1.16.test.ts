@@ -5,7 +5,7 @@ import { CONTRACTS_VERSION, validateEvent } from "../src/index.js";
 const json = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
 
 describe("eRx P1-3 contract additions 1.16.0 (additive: cancel and supersede)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51)\.\d+$/); });
 
   it("older eRx events (1.15 shapes) still validate unchanged", () => {
     for (const t of ["PrescriptionIssued", "PRESCRIPTION_SHARED"]) expect(validateEvent(t, json(`events/examples/${t}.example.json`)).valid, t).toBe(true);
