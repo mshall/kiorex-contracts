@@ -13,8 +13,8 @@ const vectors = readJson("fixtures/growth-v1.12/vectors.json");
 
 describe("1.12.0 is an additive minor over 1.11.0", () => {
   it("version and per-spec versions", () => {
-    expect(CONTRACTS_VERSION).toMatch(/^1\.(12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46)\.\d+$/);
-    expect(readJson("package.json").version).toMatch(/^1\.(12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46)\.\d+$/);
+    expect(CONTRACTS_VERSION).toMatch(/^1\.(12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47)\.\d+$/);
+    expect(readJson("package.json").version).toMatch(/^1\.(12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47)\.\d+$/);
     expect(readJson("openapi/kiorex-growth.v1.openapi.json").info.version).toBe("1.1.0");
     expect(readJson("openapi/kiorly-marketplace.v1.openapi.json").info.version).toMatch(/^1\.[67]\.0$/);
     expect(readJson("openapi/kiorex-webhooks.v1.openapi.json").info.version).toMatch(/^1\.[23]\.0$/);

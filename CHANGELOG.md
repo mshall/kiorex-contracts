@@ -2,6 +2,20 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.47.0 (minor; registry publish deferred, consumers use the vendored tarball)
+
+Kiorly Pay WS1: `openapi/kiorly-pay.v1.openapi.json` aligned with the API kiorex-platform (WS2) actually serves. The 1.46.0 draft of this one spec was never served or consumed, so it is corrected in place rather than kept for 90 days; every other contract is unchanged and 1.46.0 payloads validate.
+
+### Changed (kiorly-pay.v1 only)
+- `method` is a plain family string (`card`, `wallet`, `cash_reference`, `bank_transfer`, `qr`, `bnpl`, `pos`); the `{family, brandHint}` object is gone.
+- `orgId` is required: as a query parameter on GET methods, payment-intents/{id} and refunds/{id}; in the body of confirm, capture, cancel and refunds.
+- `GET /methods` returns `{methods: [{method, brandingRequired: string[]}]}` and takes orgId, country, currency, amountMinor, merchantId.
+- Confirm `{orgId, method, channel?, country?}`; capture `{orgId, amountMinor?}`; cancel `{orgId}`; refund `{orgId, amountMinor?, reason}` returns `{id, paymentId, amountMinor, status}`.
+- PaymentIntent requires id, status, amount, refundedMinor, captureMode, subject, createdAt; `capturedMinor`, `merchantRef` and `updatedAt` are optional; `attempts` (seq, operation, state, failureClass) is added. `nextAction` served today: redirect, pending, none.
+- Error codes are the served ones, per status: 400 IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED; 401 product-key guard codes; 403 MERCHANT_SCOPE; 404 FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND; 409 IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN; 422 MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER (with decisionId and per-candidate reasons).
+- Idempotency-Key: 8-120 chars of `[A-Za-z0-9_.:-]`.
+- saved-methods and payment-links are marked `x-kiorly-status: planned` (not served yet, 404).
+
 ## 1.46.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Kiorly Pay WS1: the product payment API and payment events. Nothing removed or renamed; 1.45.0 payloads validate unchanged.

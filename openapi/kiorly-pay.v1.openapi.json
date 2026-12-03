@@ -3,7 +3,7 @@
   "info": {
     "title": "Kiorly Pay product payment API",
     "version": "1.0.0",
-    "x-contracts-version": "1.46.0",
+    "x-contracts-version": "1.47.0",
     "description": "The only way products (Kiorex marketplace, Clinic, Nurse, Pharmacy, Lab, Radiology, Dental, staff app) take payments. Owned by the Kiorly Pay orchestration core in kiorex-platform. Products send a merchant reference, a subject, an amount in integer minor units and a method family; they never name a provider or hold provider credentials. Fulfil only on SUCCEEDED (or AUTHORIZED with MANUAL capture) as returned by this API or the PaymentIntentStatusChanged event; never on a redirect return. Typed client: @kiorex/pay-contract/client."
   },
   "servers": [
@@ -26,11 +26,22 @@
     "/methods": {
       "get": {
         "operationId": "listPaymentMethods",
-        "summary": "Methods available for this merchant, market, currency, amount and channel (capability registry)",
+        "summary": "Methods available for this organisation, market, currency and amount (capability registry)",
         "tags": [
           "Kiorly Pay"
         ],
         "parameters": [
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Organisation the caller acts for (checked against the product key scope: 403 MERCHANT_SCOPE)."
+          },
           {
             "name": "country",
             "in": "query",
@@ -59,24 +70,6 @@
             }
           },
           {
-            "name": "product",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "orgId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            }
-          },
-          {
             "name": "merchantId",
             "in": "query",
             "required": false,
@@ -84,28 +77,6 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
-            }
-          },
-          {
-            "name": "channel",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "enum": [
-                "web",
-                "ios",
-                "android",
-                "pos",
-                "front_desk"
-              ]
-            }
-          },
-          {
-            "name": "purpose",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
             }
           },
           {
@@ -130,7 +101,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -140,7 +111,7 @@
             }
           },
           "401": {
-            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_*",
             "content": {
               "application/json": {
                 "schema": {
@@ -150,7 +121,7 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN (product or organisation scope)",
+            "description": "MERCHANT_SCOPE",
             "content": {
               "application/json": {
                 "schema": {
@@ -160,17 +131,7 @@
             }
           },
           "404": {
-            "description": "NOT_FOUND",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -196,10 +157,9 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 8,
-              "maxLength": 255
+              "pattern": "^[A-Za-z0-9_.:-]{8,120}$"
             },
-            "description": "Required on every POST/DELETE. The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+            "description": "Required on every POST/DELETE (400 IDEMPOTENCY_KEY_REQUIRED). The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
           },
           {
             "name": "x-correlation-id",
@@ -233,7 +193,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -243,7 +203,7 @@
             }
           },
           "401": {
-            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_*",
             "content": {
               "application/json": {
                 "schema": {
@@ -253,7 +213,17 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN (product or organisation scope)",
+            "description": "MERCHANT_SCOPE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -263,7 +233,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_KEY_REUSED or INVALID_STATE",
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN",
             "content": {
               "application/json": {
                 "schema": {
@@ -273,17 +243,7 @@
             }
           },
           "422": {
-            "description": "METHOD_UNAVAILABLE or CURRENCY_NOT_SUPPORTED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER",
             "content": {
               "application/json": {
                 "schema": {
@@ -314,6 +274,17 @@
             }
           },
           {
+            "name": "orgId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Organisation the caller acts for (checked against the product key scope: 403 MERCHANT_SCOPE)."
+          },
+          {
             "name": "x-correlation-id",
             "in": "header",
             "required": false,
@@ -335,7 +306,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -345,7 +316,7 @@
             }
           },
           "401": {
-            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_*",
             "content": {
               "application/json": {
                 "schema": {
@@ -355,7 +326,7 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN (product or organisation scope)",
+            "description": "MERCHANT_SCOPE",
             "content": {
               "application/json": {
                 "schema": {
@@ -365,17 +336,7 @@
             }
           },
           "404": {
-            "description": "NOT_FOUND",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -390,7 +351,7 @@
     "/payment-intents/{intentId}/confirm": {
       "post": {
         "operationId": "confirmPaymentIntent",
-        "summary": "Choose the method and start the payment; returns the next action",
+        "summary": "Choose the method family and start the payment; returns the next action",
         "tags": [
           "Kiorly Pay"
         ],
@@ -411,10 +372,9 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 8,
-              "maxLength": 255
+              "pattern": "^[A-Za-z0-9_.:-]{8,120}$"
             },
-            "description": "Required on every POST/DELETE. The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+            "description": "Required on every POST/DELETE (400 IDEMPOTENCY_KEY_REQUIRED). The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
           },
           {
             "name": "x-correlation-id",
@@ -448,7 +408,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -458,7 +418,7 @@
             }
           },
           "401": {
-            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_*",
             "content": {
               "application/json": {
                 "schema": {
@@ -468,7 +428,17 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN (product or organisation scope)",
+            "description": "MERCHANT_SCOPE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -478,7 +448,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_KEY_REUSED or INVALID_STATE",
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN",
             "content": {
               "application/json": {
                 "schema": {
@@ -488,27 +458,7 @@
             }
           },
           "422": {
-            "description": "METHOD_UNAVAILABLE",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "PROVIDER_UNAVAILABLE (no eligible provider; nothing was charged)",
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER",
             "content": {
               "application/json": {
                 "schema": {
@@ -544,10 +494,9 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 8,
-              "maxLength": 255
+              "pattern": "^[A-Za-z0-9_.:-]{8,120}$"
             },
-            "description": "Required on every POST/DELETE. The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+            "description": "Required on every POST/DELETE (400 IDEMPOTENCY_KEY_REQUIRED). The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
           },
           {
             "name": "x-correlation-id",
@@ -581,7 +530,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -591,7 +540,7 @@
             }
           },
           "401": {
-            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_*",
             "content": {
               "application/json": {
                 "schema": {
@@ -601,7 +550,17 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN (product or organisation scope)",
+            "description": "MERCHANT_SCOPE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -611,7 +570,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_KEY_REUSED or INVALID_STATE",
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN",
             "content": {
               "application/json": {
                 "schema": {
@@ -620,8 +579,8 @@
               }
             }
           },
-          "429": {
-            "description": "RATE_LIMITED",
+          "422": {
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER",
             "content": {
               "application/json": {
                 "schema": {
@@ -657,10 +616,9 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 8,
-              "maxLength": 255
+              "pattern": "^[A-Za-z0-9_.:-]{8,120}$"
             },
-            "description": "Required on every POST/DELETE. The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+            "description": "Required on every POST/DELETE (400 IDEMPOTENCY_KEY_REQUIRED). The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
           },
           {
             "name": "x-correlation-id",
@@ -672,6 +630,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -684,7 +652,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -694,7 +662,7 @@
             }
           },
           "401": {
-            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_*",
             "content": {
               "application/json": {
                 "schema": {
@@ -704,7 +672,17 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN (product or organisation scope)",
+            "description": "MERCHANT_SCOPE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -714,7 +692,7 @@
             }
           },
           "409": {
-            "description": "INVALID_STATE",
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN",
             "content": {
               "application/json": {
                 "schema": {
@@ -723,8 +701,8 @@
               }
             }
           },
-          "429": {
-            "description": "RATE_LIMITED",
+          "422": {
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER",
             "content": {
               "application/json": {
                 "schema": {
@@ -760,10 +738,9 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 8,
-              "maxLength": 255
+              "pattern": "^[A-Za-z0-9_.:-]{8,120}$"
             },
-            "description": "Required on every POST/DELETE. The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+            "description": "Required on every POST/DELETE (400 IDEMPOTENCY_KEY_REQUIRED). The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
           },
           {
             "name": "x-correlation-id",
@@ -797,7 +774,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -807,7 +784,7 @@
             }
           },
           "401": {
-            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_*",
             "content": {
               "application/json": {
                 "schema": {
@@ -817,7 +794,17 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN (product or organisation scope)",
+            "description": "MERCHANT_SCOPE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -827,7 +814,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_KEY_REUSED or INVALID_STATE",
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN",
             "content": {
               "application/json": {
                 "schema": {
@@ -837,17 +824,7 @@
             }
           },
           "422": {
-            "description": "AMOUNT_EXCEEDS_REFUNDABLE",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER",
             "content": {
               "application/json": {
                 "schema": {
@@ -878,6 +855,17 @@
             }
           },
           {
+            "name": "orgId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Organisation the caller acts for (checked against the product key scope: 403 MERCHANT_SCOPE)."
+          },
+          {
             "name": "x-correlation-id",
             "in": "header",
             "required": false,
@@ -899,7 +887,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -909,7 +897,7 @@
             }
           },
           "401": {
-            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_*",
             "content": {
               "application/json": {
                 "schema": {
@@ -919,7 +907,7 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN (product or organisation scope)",
+            "description": "MERCHANT_SCOPE",
             "content": {
               "application/json": {
                 "schema": {
@@ -929,17 +917,7 @@
             }
           },
           "404": {
-            "description": "NOT_FOUND",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -960,6 +938,17 @@
         ],
         "parameters": [
           {
+            "name": "orgId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Organisation the caller acts for (checked against the product key scope: 403 MERCHANT_SCOPE)."
+          },
+          {
             "name": "customerRef",
             "in": "query",
             "required": true,
@@ -967,26 +956,6 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
-            }
-          },
-          {
-            "name": "family",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "enum": [
-                "card",
-                "wallet",
-                "cash_reference",
-                "bank_transfer",
-                "qr",
-                "pos",
-                "link",
-                "instalments",
-                "bnpl",
-                "offline_cash",
-                "corporate"
-              ]
             }
           },
           {
@@ -1022,7 +991,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1032,7 +1001,7 @@
             }
           },
           "401": {
-            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_*",
             "content": {
               "application/json": {
                 "schema": {
@@ -1042,7 +1011,7 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN (product or organisation scope)",
+            "description": "MERCHANT_SCOPE",
             "content": {
               "application/json": {
                 "schema": {
@@ -1052,17 +1021,7 @@
             }
           },
           "404": {
-            "description": "NOT_FOUND",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -1071,7 +1030,9 @@
               }
             }
           }
-        }
+        },
+        "x-kiorly-status": "planned",
+        "description": "Planned: not served yet by kiorex-platform (404). Shape reserved so clients and the server converge."
       }
     },
     "/saved-methods/{savedMethodId}": {
@@ -1093,15 +1054,25 @@
             }
           },
           {
+            "name": "orgId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Organisation the caller acts for (checked against the product key scope: 403 MERCHANT_SCOPE)."
+          },
+          {
             "name": "Idempotency-Key",
             "in": "header",
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 8,
-              "maxLength": 255
+              "pattern": "^[A-Za-z0-9_.:-]{8,120}$"
             },
-            "description": "Required on every POST/DELETE. The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+            "description": "Required on every POST/DELETE (400 IDEMPOTENCY_KEY_REQUIRED). The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
           },
           {
             "name": "x-correlation-id",
@@ -1125,7 +1096,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1135,7 +1106,7 @@
             }
           },
           "401": {
-            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_*",
             "content": {
               "application/json": {
                 "schema": {
@@ -1145,7 +1116,7 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN (product or organisation scope)",
+            "description": "MERCHANT_SCOPE",
             "content": {
               "application/json": {
                 "schema": {
@@ -1155,17 +1126,7 @@
             }
           },
           "404": {
-            "description": "NOT_FOUND",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -1174,7 +1135,9 @@
               }
             }
           }
-        }
+        },
+        "x-kiorly-status": "planned",
+        "description": "Planned: not served yet by kiorex-platform (404). Shape reserved so clients and the server converge."
       }
     },
     "/payment-links": {
@@ -1191,10 +1154,9 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 8,
-              "maxLength": 255
+              "pattern": "^[A-Za-z0-9_.:-]{8,120}$"
             },
-            "description": "Required on every POST/DELETE. The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+            "description": "Required on every POST/DELETE (400 IDEMPOTENCY_KEY_REQUIRED). The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
           },
           {
             "name": "x-correlation-id",
@@ -1228,7 +1190,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED",
+            "description": "IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1238,7 +1200,7 @@
             }
           },
           "401": {
-            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_*",
             "content": {
               "application/json": {
                 "schema": {
@@ -1248,7 +1210,17 @@
             }
           },
           "403": {
-            "description": "FORBIDDEN (product or organisation scope)",
+            "description": "MERCHANT_SCOPE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -1258,7 +1230,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_KEY_REUSED or INVALID_STATE",
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN",
             "content": {
               "application/json": {
                 "schema": {
@@ -1267,8 +1239,8 @@
               }
             }
           },
-          "429": {
-            "description": "RATE_LIMITED",
+          "422": {
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER",
             "content": {
               "application/json": {
                 "schema": {
@@ -1277,7 +1249,9 @@
               }
             }
           }
-        }
+        },
+        "x-kiorly-status": "planned",
+        "description": "Planned: not served yet by kiorex-platform (404). Shape reserved so clients and the server converge."
       }
     }
   },
@@ -1363,33 +1337,17 @@
         },
         "additionalProperties": false
       },
-      "MethodSelection": {
-        "type": "object",
-        "required": [
-          "family"
+      "MethodFamily": {
+        "enum": [
+          "card",
+          "wallet",
+          "cash_reference",
+          "bank_transfer",
+          "qr",
+          "bnpl",
+          "pos"
         ],
-        "properties": {
-          "family": {
-            "enum": [
-              "card",
-              "wallet",
-              "cash_reference",
-              "bank_transfer",
-              "qr",
-              "pos",
-              "link",
-              "instalments",
-              "bnpl",
-              "offline_cash",
-              "corporate"
-            ]
-          },
-          "brandHint": {
-            "type": "string",
-            "maxLength": 40
-          }
-        },
-        "additionalProperties": false
+        "description": "Method family (1.47.0: a plain string; the object form of 1.46.0 was never served)."
       },
       "CheckoutAction": {
         "description": "Standard checkout action (mandate section 24). Render it; never treat a redirect return as proof of payment: fetch the intent.",
@@ -1711,103 +1669,32 @@
       "AvailableMethod": {
         "type": "object",
         "required": [
-          "family",
-          "methodIds",
-          "label",
-          "brandingRequired",
-          "supportsSaving",
-          "supportsManualCapture"
+          "method",
+          "brandingRequired"
         ],
         "properties": {
-          "family": {
-            "enum": [
-              "card",
-              "wallet",
-              "cash_reference",
-              "bank_transfer",
-              "qr",
-              "pos",
-              "link",
-              "instalments",
-              "bnpl",
-              "offline_cash",
-              "corporate"
-            ]
+          "method": {
+            "$ref": "#/components/schemas/MethodFamily"
           },
-          "methodIds": {
+          "brandingRequired": {
             "type": "array",
             "items": {
               "type": "string"
-            }
-          },
-          "label": {
-            "type": "object",
-            "required": [
-              "en",
-              "ar"
-            ],
-            "properties": {
-              "en": {
-                "type": "string"
-              },
-              "ar": {
-                "type": "string"
-              }
             },
-            "additionalProperties": false
-          },
-          "brandingRequired": {
-            "type": "boolean"
-          },
-          "supportsSaving": {
-            "type": "boolean"
-          },
-          "supportsManualCapture": {
-            "type": "boolean"
+            "description": "Catalogue ids whose scheme branding must be shown (Apple Pay, mada...); empty when none."
           }
         }
       },
       "AvailableMethodsResponse": {
         "type": "object",
         "required": [
-          "methods",
-          "unavailable"
+          "methods"
         ],
         "properties": {
           "methods": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AvailableMethod"
-            }
-          },
-          "unavailable": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": [
-                "family",
-                "reason"
-              ],
-              "properties": {
-                "family": {
-                  "enum": [
-                    "card",
-                    "wallet",
-                    "cash_reference",
-                    "bank_transfer",
-                    "qr",
-                    "pos",
-                    "link",
-                    "instalments",
-                    "bnpl",
-                    "offline_cash",
-                    "corporate"
-                  ]
-                },
-                "reason": {
-                  "type": "string"
-                }
-              }
             }
           }
         }
@@ -1850,7 +1737,7 @@
             ]
           },
           "method": {
-            "$ref": "#/components/schemas/MethodSelection"
+            "$ref": "#/components/schemas/MethodFamily"
           },
           "customerRef": {
             "type": "string",
@@ -1882,13 +1769,10 @@
           "id",
           "status",
           "amount",
-          "capturedMinor",
           "refundedMinor",
           "captureMode",
-          "merchantRef",
           "subject",
-          "createdAt",
-          "updatedAt"
+          "createdAt"
         ],
         "properties": {
           "id": {
@@ -1913,11 +1797,6 @@
           "amount": {
             "$ref": "#/components/schemas/Money"
           },
-          "capturedMinor": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Integer minor units of the currency (ISO 4217 exponent; never a float)."
-          },
           "refundedMinor": {
             "type": "integer",
             "minimum": 0,
@@ -1929,44 +1808,84 @@
               "MANUAL"
             ]
           },
-          "merchantRef": {
-            "$ref": "#/components/schemas/MerchantRef"
-          },
           "subject": {
             "$ref": "#/components/schemas/Subject"
           },
+          "capturedMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Integer minor units of the currency (ISO 4217 exponent; never a float)."
+          },
+          "merchantRef": {
+            "$ref": "#/components/schemas/MerchantRef"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "method": {
-            "type": "object",
-            "properties": {
-              "family": {
-                "enum": [
-                  "card",
-                  "wallet",
-                  "cash_reference",
-                  "bank_transfer",
-                  "qr",
-                  "pos",
-                  "link",
-                  "instalments",
-                  "bnpl",
-                  "offline_cash",
-                  "corporate"
-                ]
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MethodFamily"
               },
-              "methodId": {
-                "type": "string"
-              },
-              "brand": {
-                "type": "string"
-              },
-              "last4": {
-                "type": "string",
-                "pattern": "^[0-9]{4}$"
+              {
+                "type": "null"
               }
-            }
+            ]
           },
           "nextAction": {
-            "$ref": "#/components/schemas/CheckoutAction"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckoutAction"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Served today: redirect, pending, none. The other action types are part of the contract and arrive as methods are enabled."
+          },
+          "attempts": {
+            "type": "array",
+            "description": "Attempt summary (no provider or account names).",
+            "items": {
+              "type": "object",
+              "required": [
+                "seq",
+                "operation",
+                "state"
+              ],
+              "properties": {
+                "seq": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "operation": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "failureClass": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "DEFINITIVE",
+                        "RETRYABLE",
+                        "UNKNOWN",
+                        "PENDING",
+                        "CUSTOMER_CANCEL",
+                        "AUTH_REQUIRED",
+                        "PROVIDER_UNAVAILABLE",
+                        "BUSINESS_REJECTION"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
           },
           "lastFailure": {
             "type": "object",
@@ -2010,28 +1929,23 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
           }
         }
       },
       "ConfirmPaymentIntentRequest": {
         "type": "object",
         "required": [
-          "method",
-          "channel"
+          "orgId",
+          "method"
         ],
-        "additionalProperties": false,
         "properties": {
-          "method": {
-            "$ref": "#/components/schemas/MethodSelection"
-          },
-          "savedMethodId": {
+          "orgId": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+          },
+          "method": {
+            "$ref": "#/components/schemas/MethodFamily"
           },
           "channel": {
             "enum": [
@@ -2042,45 +1956,64 @@
               "front_desk"
             ]
           },
-          "saveMethod": {
-            "type": "boolean"
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
           }
         }
       },
       "CaptureRequest": {
         "type": "object",
-        "additionalProperties": false,
+        "required": [
+          "orgId"
+        ],
         "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
           "amountMinor": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "Absent = the full authorised amount."
+          }
+        }
+      },
+      "CancelRequest": {
+        "type": "object",
+        "required": [
+          "orgId"
+        ],
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
           }
         }
       },
       "CreateRefundRequest": {
         "type": "object",
         "required": [
-          "amountMinor",
+          "orgId",
           "reason"
         ],
-        "additionalProperties": false,
         "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
           "amountMinor": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "Absent = the full refundable amount. 400 PARTIAL_REFUND_NOT_SUPPORTED when the provider account cannot refund partially."
           },
           "reason": {
-            "enum": [
-              "REQUESTED_BY_CUSTOMER",
-              "DUPLICATE",
-              "CANCELLED_SERVICE",
-              "PARTIAL_SERVICE",
-              "OTHER"
-            ]
-          },
-          "note": {
             "type": "string",
-            "maxLength": 500
+            "minLength": 1,
+            "maxLength": 200
           }
         }
       },
@@ -2088,12 +2021,9 @@
         "type": "object",
         "required": [
           "id",
-          "intentId",
-          "status",
-          "amount",
-          "reason",
-          "createdAt",
-          "updatedAt"
+          "paymentId",
+          "amountMinor",
+          "status"
         ],
         "properties": {
           "id": {
@@ -2101,10 +2031,15 @@
             "minLength": 1,
             "maxLength": 128
           },
-          "intentId": {
+          "paymentId": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Integer minor units of the currency (ISO 4217 exponent; never a float)."
           },
           "status": {
             "enum": [
@@ -2116,17 +2051,13 @@
               "UNKNOWN"
             ]
           },
-          "amount": {
-            "$ref": "#/components/schemas/Money"
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
           },
           "reason": {
             "type": "string"
           },
           "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedAt": {
             "type": "string",
             "format": "date-time"
           }
@@ -2147,19 +2078,7 @@
             "maxLength": 128
           },
           "family": {
-            "enum": [
-              "card",
-              "wallet",
-              "cash_reference",
-              "bank_transfer",
-              "qr",
-              "pos",
-              "link",
-              "instalments",
-              "bnpl",
-              "offline_cash",
-              "corporate"
-            ]
+            "$ref": "#/components/schemas/MethodFamily"
           },
           "brand": {
             "type": "string"
@@ -2225,7 +2144,7 @@
             ]
           },
           "method": {
-            "$ref": "#/components/schemas/MethodSelection"
+            "$ref": "#/components/schemas/MethodFamily"
           },
           "customerRef": {
             "type": "string",
@@ -2319,25 +2238,13 @@
       "Error": {
         "type": "object",
         "required": [
-          "code",
-          "message"
+          "code"
         ],
         "properties": {
           "code": {
-            "enum": [
-              "VALIDATION_FAILED",
-              "UNAUTHENTICATED",
-              "FORBIDDEN",
-              "NOT_FOUND",
-              "IDEMPOTENCY_KEY_REUSED",
-              "INVALID_STATE",
-              "METHOD_UNAVAILABLE",
-              "AMOUNT_EXCEEDS_REFUNDABLE",
-              "CURRENCY_NOT_SUPPORTED",
-              "PROVIDER_UNAVAILABLE",
-              "RATE_LIMITED",
-              "INTERNAL"
-            ]
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{2,63}$",
+            "description": "Known codes: see x-error-codes on the operation responses and ERROR_CODES_BY_STATUS."
           },
           "message": {
             "type": "string"
@@ -2353,6 +2260,25 @@
               "PROVIDER_UNAVAILABLE",
               "BUSINESS_REJECTION"
             ]
+          },
+          "decisionId": {
+            "type": "string",
+            "description": "NO_ELIGIBLE_PROVIDER: the routing decision to look up."
+          },
+          "candidates": {
+            "type": "array",
+            "description": "NO_ELIGIBLE_PROVIDER: per-candidate exclusion reasons; never account names.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           },
           "details": {
             "type": "object"

@@ -4,12 +4,12 @@ import addFormats from "ajv-formats";
 import { readFileSync } from "node:fs";
 import { CONTRACTS_VERSION, EVENT_SCHEMAS } from "../src/index.js";
 // @ts-expect-error plain ESM generator shared with the test
-import { buildKiorlyPayOpenApi, ERROR_CODES, INTENT_STATUS } from "../scripts/kiorly-pay-openapi.mjs";
+import { buildKiorlyPayOpenApi, ERROR_CODES, ERROR_CODES_BY_STATUS, INTENT_STATUS } from "../scripts/kiorly-pay-openapi.mjs";
 
 const json = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
 const spec = json("openapi/kiorly-pay.v1.openapi.json");
 
-describe("1.46.0 (additive): Kiorly Pay product payment API and payment events", () => {
+describe("1.46.0 (additive) and 1.47.0 (aligned with the served API): Kiorly Pay product payment API and payment events", () => {
   it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(4[6-9]|[5-9]\d)\./); });
 
   it("the committed OpenAPI equals the generator output (no drift)", () => {
@@ -23,8 +23,10 @@ describe("1.46.0 (additive): Kiorly Pay product payment API and payment events",
     for (const [path, item] of Object.entries<any>(spec.paths)) for (const [method, op] of Object.entries<any>(item)) {
       ids.push(op.operationId);
       if (method !== "get") expect(op.parameters.find((p: any) => p.name === "Idempotency-Key")?.required, `${method} ${path}`).toBe(true);
+      if (path !== "/payment-intents" && path !== "/payment-links") { const inQuery = op.parameters.some((p: any) => p.name === "orgId"); const inBody = !!op.requestBody && JSON.stringify(spec.components.schemas[op.requestBody.content["application/json"].schema.$ref.split("/").pop()].required).includes("orgId"); expect(inQuery || inBody, `orgId on ${method} ${path}`).toBe(true); }
     }
     expect(new Set(ids).size).toBe(ids.length);
+    expect(Object.entries<any>(spec.paths).filter(([, i]) => Object.values<any>(i).some((o) => o["x-kiorly-status"] === "planned")).map(([p]) => p)).toEqual(["/saved-methods", "/saved-methods/{savedMethodId}", "/payment-links"]);
     expect(ids).toEqual(expect.arrayContaining(["listPaymentMethods", "createPaymentIntent", "getPaymentIntent", "confirmPaymentIntent", "capturePaymentIntent", "cancelPaymentIntent", "createRefund", "getRefund", "listSavedMethods", "deleteSavedMethod", "createPaymentLink"]));
   });
 
@@ -34,12 +36,19 @@ describe("1.46.0 (additive): Kiorly Pay product payment API and payment events",
     const v = (n: string) => ajv.getSchema(`pay#/components/schemas/${n}`)!;
     expect(v("Money")({ amountMinor: 15000, currency: "EGP" })).toBe(true);
     expect(v("Money")({ amountMinor: 150.5, currency: "EGP" })).toBe(false);
-    expect(v("CreatePaymentIntentRequest")({ merchantRef: { product: "clinic", orgId: "o" }, subject: { type: "appointment", id: "a" }, amount: { amountMinor: 1, currency: "EGP" }, returnUrl: "https://x.test/r", provider: "paymob" })).toBe(false);
+    const create = { merchantRef: { product: "clinic", orgId: "o" }, subject: { type: "appointment", id: "a" }, amount: { amountMinor: 1, currency: "EGP" }, returnUrl: "https://x.test/r", method: "card" };
+    expect(v("CreatePaymentIntentRequest")(create)).toBe(true);
+    expect(v("CreatePaymentIntentRequest")({ ...create, provider: "paymob" })).toBe(false);
+    expect(v("CreatePaymentIntentRequest")({ ...create, method: { family: "card" } })).toBe(false);
     expect(v("CheckoutAction")({ type: "cash_reference", reference: "123", amountMinor: 100, currency: "EGP", instructions: { en: "e", ar: "ع" } })).toBe(true);
     expect(v("CheckoutAction")({ type: "teleport" })).toBe(false);
     expect(v("Error")({ code: "IDEMPOTENCY_KEY_REUSED", message: "m" })).toBe(true);
+    expect(v("Error")({ code: "NO_ELIGIBLE_PROVIDER", decisionId: "rd_1", candidates: [{ reasons: ["CURRENCY_NOT_SUPPORTED"] }] })).toBe(true);
+    expect(v("PaymentIntent")({ id: "pi_1", status: "REQUIRES_ACTION", amount: { amountMinor: 15000, currency: "EGP" }, refundedMinor: 0, captureMode: "AUTO", method: "card", nextAction: { type: "redirect", url: "https://pay.test/x" }, subject: { type: "appointment", id: "a" }, createdAt: "2026-12-03T10:00:00Z", attempts: [{ seq: 1, operation: "createPayment", state: "SUBMITTED", failureClass: null }] })).toBe(true);
+    expect(v("Refund")({ id: "rf_1", paymentId: "pi_1", amountMinor: 500, status: "SUCCEEDED" })).toBe(true);
+    expect(v("AvailableMethodsResponse")({ methods: [{ method: "wallet", brandingRequired: ["wallet.apple_pay"] }] })).toBe(true);
     expect(JSON.stringify(spec)).not.toMatch(/paymob|fawry|stripe/i);
-    expect(ERROR_CODES).toContain("AMOUNT_EXCEEDS_REFUNDABLE"); expect(INTENT_STATUS).toContain("UNKNOWN");
+    expect(ERROR_CODES).toContain("REFUND_EXCEEDS_CAPTURE"); expect(ERROR_CODES_BY_STATUS[422]).toContain("NO_ELIGIBLE_PROVIDER"); expect(INTENT_STATUS).toContain("UNKNOWN");
   });
 
   it("payment events: registered, examples validate, integer amounts, no payer or clinical fields, intent statuses match the API", () => {
