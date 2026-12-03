@@ -1,0 +1,2367 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kiorly Pay product payment API",
+    "version": "1.0.0",
+    "x-contracts-version": "1.46.0",
+    "description": "The only way products (Kiorex marketplace, Clinic, Nurse, Pharmacy, Lab, Radiology, Dental, staff app) take payments. Owned by the Kiorly Pay orchestration core in kiorex-platform. Products send a merchant reference, a subject, an amount in integer minor units and a method family; they never name a provider or hold provider credentials. Fulfil only on SUCCEEDED (or AUTHORIZED with MANUAL capture) as returned by this API or the PaymentIntentStatusChanged event; never on a redirect return. Typed client: @kiorex/pay-contract/client."
+  },
+  "servers": [
+    {
+      "url": "/api/v1/kiorly-pay/v1",
+      "description": "Relative to the Kiorex API origin (global prefix api/v1)"
+    }
+  ],
+  "security": [
+    {
+      "productKeyHmac": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Kiorly Pay"
+    }
+  ],
+  "paths": {
+    "/methods": {
+      "get": {
+        "operationId": "listPaymentMethods",
+        "summary": "Methods available for this merchant, market, currency, amount and channel (capability registry)",
+        "tags": [
+          "Kiorly Pay"
+        ],
+        "parameters": [
+          {
+            "name": "country",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Currency"
+            }
+          },
+          {
+            "name": "amountMinor",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Integer minor units of the currency (ISO 4217 exponent; never a float)."
+            }
+          },
+          {
+            "name": "product",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "merchantId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "web",
+                "ios",
+                "android",
+                "pos",
+                "front_desk"
+              ]
+            }
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailableMethodsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (product or organisation scope)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payment-intents": {
+      "post": {
+        "operationId": "createPaymentIntent",
+        "summary": "Create a payment intent",
+        "tags": [
+          "Kiorly Pay"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 255
+            },
+            "description": "Required on every POST/DELETE. The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePaymentIntentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (product or organisation scope)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED or INVALID_STATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "METHOD_UNAVAILABLE or CURRENCY_NOT_SUPPORTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payment-intents/{intentId}": {
+      "get": {
+        "operationId": "getPaymentIntent",
+        "summary": "Read a payment intent (the source of truth after any redirect or app resume)",
+        "tags": [
+          "Kiorly Pay"
+        ],
+        "parameters": [
+          {
+            "name": "intentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (product or organisation scope)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payment-intents/{intentId}/confirm": {
+      "post": {
+        "operationId": "confirmPaymentIntent",
+        "summary": "Choose the method and start the payment; returns the next action",
+        "tags": [
+          "Kiorly Pay"
+        ],
+        "parameters": [
+          {
+            "name": "intentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 255
+            },
+            "description": "Required on every POST/DELETE. The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPaymentIntentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (product or organisation scope)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED or INVALID_STATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "METHOD_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PROVIDER_UNAVAILABLE (no eligible provider; nothing was charged)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payment-intents/{intentId}/capture": {
+      "post": {
+        "operationId": "capturePaymentIntent",
+        "summary": "Capture an AUTHORIZED intent (all or part)",
+        "tags": [
+          "Kiorly Pay"
+        ],
+        "parameters": [
+          {
+            "name": "intentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 255
+            },
+            "description": "Required on every POST/DELETE. The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaptureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (product or organisation scope)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED or INVALID_STATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payment-intents/{intentId}/cancel": {
+      "post": {
+        "operationId": "cancelPaymentIntent",
+        "summary": "Cancel (void an authorisation or abandon an unpaid intent)",
+        "tags": [
+          "Kiorly Pay"
+        ],
+        "parameters": [
+          {
+            "name": "intentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 255
+            },
+            "description": "Required on every POST/DELETE. The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (product or organisation scope)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payment-intents/{intentId}/refunds": {
+      "post": {
+        "operationId": "createRefund",
+        "summary": "Refund all or part of a captured payment (original provider and account)",
+        "tags": [
+          "Kiorly Pay"
+        ],
+        "parameters": [
+          {
+            "name": "intentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 255
+            },
+            "description": "Required on every POST/DELETE. The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRefundRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (product or organisation scope)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED or INVALID_STATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "AMOUNT_EXCEEDS_REFUNDABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/refunds/{refundId}": {
+      "get": {
+        "operationId": "getRefund",
+        "summary": "Read a refund",
+        "tags": [
+          "Kiorly Pay"
+        ],
+        "parameters": [
+          {
+            "name": "refundId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (product or organisation scope)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/saved-methods": {
+      "get": {
+        "operationId": "listSavedMethods",
+        "summary": "Saved methods of a customer for this product scope",
+        "tags": [
+          "Kiorly Pay"
+        ],
+        "parameters": [
+          {
+            "name": "customerRef",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "family",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "card",
+                "wallet",
+                "cash_reference",
+                "bank_transfer",
+                "qr",
+                "pos",
+                "link",
+                "instalments",
+                "bnpl",
+                "offline_cash",
+                "corporate"
+              ]
+            }
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SavedMethod"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (product or organisation scope)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/saved-methods/{savedMethodId}": {
+      "delete": {
+        "operationId": "deleteSavedMethod",
+        "summary": "Revoke a saved method (detaches the provider token)",
+        "tags": [
+          "Kiorly Pay"
+        ],
+        "parameters": [
+          {
+            "name": "savedMethodId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 255
+            },
+            "description": "Required on every POST/DELETE. The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedMethod"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (product or organisation scope)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payment-links": {
+      "post": {
+        "operationId": "createPaymentLink",
+        "summary": "Create a signed, amount-locked, expiring payment link (and its QR)",
+        "tags": [
+          "Kiorly Pay"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 255
+            },
+            "description": "Required on every POST/DELETE. The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePaymentLinkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED (signature, timestamp or nonce)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (product or organisation scope)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED or INVALID_STATE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "productKeyHmac": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Kiorex-Product-Key",
+        "description": "Product key plus X-Kiorly-Timestamp (unix ms, +/-5 min), X-Kiorly-Nonce (single use) and X-Kiorly-Signature = base64url(HMAC-SHA256(secret, TIMESTAMP\\nNONCE\\nMETHOD\\nPATH\\nsha256hex(BODY))). Sign with signControlPlaneRequest; PATH includes /api/v1/kiorly-pay/v1."
+      }
+    },
+    "schemas": {
+      "Currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$",
+        "description": "ISO 4217 code; unknown codes are refused (CURRENCY_NOT_SUPPORTED)."
+      },
+      "Money": {
+        "type": "object",
+        "required": [
+          "amountMinor",
+          "currency"
+        ],
+        "properties": {
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Integer minor units of the currency (ISO 4217 exponent; never a float)."
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MerchantRef": {
+        "type": "object",
+        "required": [
+          "product",
+          "orgId"
+        ],
+        "properties": {
+          "product": {
+            "type": "string",
+            "minLength": 1
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "merchantId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "branchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "additionalProperties": false,
+        "description": "Pay resolves it to a MerchantAccount and then a ProviderAccount. Products never name a provider."
+      },
+      "Subject": {
+        "type": "object",
+        "required": [
+          "type",
+          "id"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,40}$"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "additionalProperties": false
+      },
+      "MethodSelection": {
+        "type": "object",
+        "required": [
+          "family"
+        ],
+        "properties": {
+          "family": {
+            "enum": [
+              "card",
+              "wallet",
+              "cash_reference",
+              "bank_transfer",
+              "qr",
+              "pos",
+              "link",
+              "instalments",
+              "bnpl",
+              "offline_cash",
+              "corporate"
+            ]
+          },
+          "brandHint": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "additionalProperties": false
+      },
+      "CheckoutAction": {
+        "description": "Standard checkout action (mandate section 24). Render it; never treat a redirect return as proof of payment: fetch the intent.",
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "url"
+            ],
+            "properties": {
+              "type": {
+                "const": "redirect"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "method": {
+                "enum": [
+                  "GET",
+                  "POST"
+                ]
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "sdk",
+              "payload"
+            ],
+            "properties": {
+              "type": {
+                "const": "mobile_sdk_init"
+              },
+              "sdk": {
+                "type": "string"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "clientSecret"
+            ],
+            "properties": {
+              "type": {
+                "const": "embedded"
+              },
+              "clientSecret": {
+                "type": "string"
+              },
+              "publicKey": {
+                "type": "string"
+              },
+              "scriptUrl": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "kind",
+              "content"
+            ],
+            "properties": {
+              "type": {
+                "const": "qr"
+              },
+              "kind": {
+                "enum": [
+                  "PROVIDER",
+                  "LINK"
+                ]
+              },
+              "content": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "reference",
+              "amountMinor",
+              "currency",
+              "instructions"
+            ],
+            "properties": {
+              "type": {
+                "const": "cash_reference"
+              },
+              "reference": {
+                "type": "string"
+              },
+              "amountMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Integer minor units of the currency (ISO 4217 exponent; never a float)."
+              },
+              "currency": {
+                "$ref": "#/components/schemas/Currency"
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "instructions": {
+                "type": "object",
+                "required": [
+                  "en",
+                  "ar"
+                ],
+                "properties": {
+                  "en": {
+                    "type": "string"
+                  },
+                  "ar": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "reference",
+              "amountMinor",
+              "currency",
+              "instructions"
+            ],
+            "properties": {
+              "type": {
+                "const": "bank_transfer"
+              },
+              "reference": {
+                "type": "string"
+              },
+              "beneficiaryLabel": {
+                "type": "string"
+              },
+              "accountMasked": {
+                "type": "string"
+              },
+              "bankName": {
+                "type": "string"
+              },
+              "amountMinor": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Integer minor units of the currency (ISO 4217 exponent; never a float)."
+              },
+              "currency": {
+                "$ref": "#/components/schemas/Currency"
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "instructions": {
+                "type": "object",
+                "required": [
+                  "en",
+                  "ar"
+                ],
+                "properties": {
+                  "en": {
+                    "type": "string"
+                  },
+                  "ar": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "auth_challenge"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "sdkPayload": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "terminalId"
+            ],
+            "properties": {
+              "type": {
+                "const": "terminal"
+              },
+              "terminalId": {
+                "type": "string"
+              },
+              "displayMessage": {
+                "type": "object",
+                "required": [
+                  "en",
+                  "ar"
+                ],
+                "properties": {
+                  "en": {
+                    "type": "string"
+                  },
+                  "ar": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "pollAfterMs"
+            ],
+            "properties": {
+              "type": {
+                "const": "pending"
+              },
+              "pollAfterMs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "instructions": {
+                "type": "object",
+                "required": [
+                  "en",
+                  "ar"
+                ],
+                "properties": {
+                  "en": {
+                    "type": "string"
+                  },
+                  "ar": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "none"
+              }
+            }
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type"
+        }
+      },
+      "AvailableMethod": {
+        "type": "object",
+        "required": [
+          "family",
+          "methodIds",
+          "label",
+          "brandingRequired",
+          "supportsSaving",
+          "supportsManualCapture"
+        ],
+        "properties": {
+          "family": {
+            "enum": [
+              "card",
+              "wallet",
+              "cash_reference",
+              "bank_transfer",
+              "qr",
+              "pos",
+              "link",
+              "instalments",
+              "bnpl",
+              "offline_cash",
+              "corporate"
+            ]
+          },
+          "methodIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "label": {
+            "type": "object",
+            "required": [
+              "en",
+              "ar"
+            ],
+            "properties": {
+              "en": {
+                "type": "string"
+              },
+              "ar": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "brandingRequired": {
+            "type": "boolean"
+          },
+          "supportsSaving": {
+            "type": "boolean"
+          },
+          "supportsManualCapture": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AvailableMethodsResponse": {
+        "type": "object",
+        "required": [
+          "methods",
+          "unavailable"
+        ],
+        "properties": {
+          "methods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvailableMethod"
+            }
+          },
+          "unavailable": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "family",
+                "reason"
+              ],
+              "properties": {
+                "family": {
+                  "enum": [
+                    "card",
+                    "wallet",
+                    "cash_reference",
+                    "bank_transfer",
+                    "qr",
+                    "pos",
+                    "link",
+                    "instalments",
+                    "bnpl",
+                    "offline_cash",
+                    "corporate"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreatePaymentIntentRequest": {
+        "type": "object",
+        "required": [
+          "merchantRef",
+          "subject",
+          "amount",
+          "returnUrl"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "merchantRef": {
+            "$ref": "#/components/schemas/MerchantRef"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/Subject"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "captureMode": {
+            "enum": [
+              "AUTO",
+              "MANUAL"
+            ],
+            "default": "AUTO"
+          },
+          "context": {
+            "enum": [
+              "DEPOSIT",
+              "CLINIC_INVOICE",
+              "HOME_VISIT",
+              "FRONT_DESK",
+              "SAAS_INVOICE",
+              "ORDER",
+              "OTHER"
+            ]
+          },
+          "method": {
+            "$ref": "#/components/schemas/MethodSelection"
+          },
+          "customerRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "returnUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "metadata": {
+            "type": "object",
+            "maxProperties": 20,
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "Non-medical labels only (never diagnoses, prescriptions or test names)."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PaymentIntent": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "amount",
+          "capturedMinor",
+          "refundedMinor",
+          "captureMode",
+          "merchantRef",
+          "subject",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "status": {
+            "enum": [
+              "REQUIRES_METHOD",
+              "REQUIRES_ACTION",
+              "PROCESSING",
+              "AUTHORIZED",
+              "SUCCEEDED",
+              "PARTIALLY_REFUNDED",
+              "REFUNDED",
+              "CANCELED",
+              "FAILED",
+              "UNKNOWN"
+            ]
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "capturedMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Integer minor units of the currency (ISO 4217 exponent; never a float)."
+          },
+          "refundedMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Integer minor units of the currency (ISO 4217 exponent; never a float)."
+          },
+          "captureMode": {
+            "enum": [
+              "AUTO",
+              "MANUAL"
+            ]
+          },
+          "merchantRef": {
+            "$ref": "#/components/schemas/MerchantRef"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/Subject"
+          },
+          "method": {
+            "type": "object",
+            "properties": {
+              "family": {
+                "enum": [
+                  "card",
+                  "wallet",
+                  "cash_reference",
+                  "bank_transfer",
+                  "qr",
+                  "pos",
+                  "link",
+                  "instalments",
+                  "bnpl",
+                  "offline_cash",
+                  "corporate"
+                ]
+              },
+              "methodId": {
+                "type": "string"
+              },
+              "brand": {
+                "type": "string"
+              },
+              "last4": {
+                "type": "string",
+                "pattern": "^[0-9]{4}$"
+              }
+            }
+          },
+          "nextAction": {
+            "$ref": "#/components/schemas/CheckoutAction"
+          },
+          "lastFailure": {
+            "type": "object",
+            "required": [
+              "failureClass"
+            ],
+            "properties": {
+              "failureClass": {
+                "enum": [
+                  "DEFINITIVE",
+                  "RETRYABLE",
+                  "UNKNOWN",
+                  "PENDING",
+                  "CUSTOMER_CANCEL",
+                  "AUTH_REQUIRED",
+                  "PROVIDER_UNAVAILABLE",
+                  "BUSINESS_REJECTION"
+                ]
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "object",
+                "required": [
+                  "en",
+                  "ar"
+                ],
+                "properties": {
+                  "en": {
+                    "type": "string"
+                  },
+                  "ar": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ConfirmPaymentIntentRequest": {
+        "type": "object",
+        "required": [
+          "method",
+          "channel"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "$ref": "#/components/schemas/MethodSelection"
+          },
+          "savedMethodId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "channel": {
+            "enum": [
+              "web",
+              "ios",
+              "android",
+              "pos",
+              "front_desk"
+            ]
+          },
+          "saveMethod": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CaptureRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "CreateRefundRequest": {
+        "type": "object",
+        "required": [
+          "amountMinor",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reason": {
+            "enum": [
+              "REQUESTED_BY_CUSTOMER",
+              "DUPLICATE",
+              "CANCELLED_SERVICE",
+              "PARTIAL_SERVICE",
+              "OTHER"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "Refund": {
+        "type": "object",
+        "required": [
+          "id",
+          "intentId",
+          "status",
+          "amount",
+          "reason",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "intentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "status": {
+            "enum": [
+              "REQUESTED",
+              "SUBMITTED",
+              "PENDING",
+              "SUCCEEDED",
+              "FAILED",
+              "UNKNOWN"
+            ]
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SavedMethod": {
+        "type": "object",
+        "required": [
+          "id",
+          "family",
+          "status",
+          "mitConsent"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "family": {
+            "enum": [
+              "card",
+              "wallet",
+              "cash_reference",
+              "bank_transfer",
+              "qr",
+              "pos",
+              "link",
+              "instalments",
+              "bnpl",
+              "offline_cash",
+              "corporate"
+            ]
+          },
+          "brand": {
+            "type": "string"
+          },
+          "last4": {
+            "type": "string",
+            "pattern": "^[0-9]{4}$"
+          },
+          "expiryMonth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "expiryYear": {
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "REQUIRES_REAUTH",
+              "EXPIRED",
+              "REVOKED"
+            ]
+          },
+          "mitConsent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreatePaymentLinkRequest": {
+        "type": "object",
+        "required": [
+          "merchantRef",
+          "subject",
+          "amount"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "merchantRef": {
+            "$ref": "#/components/schemas/MerchantRef"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/Subject"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "captureMode": {
+            "enum": [
+              "AUTO",
+              "MANUAL"
+            ]
+          },
+          "context": {
+            "enum": [
+              "DEPOSIT",
+              "CLINIC_INVOICE",
+              "HOME_VISIT",
+              "FRONT_DESK",
+              "SAAS_INVOICE",
+              "ORDER",
+              "OTHER"
+            ]
+          },
+          "method": {
+            "$ref": "#/components/schemas/MethodSelection"
+          },
+          "customerRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "returnUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "metadata": {
+            "type": "object",
+            "maxProperties": 20,
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "singleUse": {
+            "type": "boolean",
+            "default": true
+          },
+          "ttlSeconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 604800
+          }
+        }
+      },
+      "PaymentLink": {
+        "type": "object",
+        "required": [
+          "id",
+          "intentId",
+          "url",
+          "qr",
+          "expiresAt",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "intentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "qr": {
+            "type": "object",
+            "required": [
+              "kind",
+              "content"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "PROVIDER",
+                  "LINK"
+                ]
+              },
+              "content": {
+                "type": "string"
+              }
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "USED",
+              "EXPIRED",
+              "CANCELED"
+            ]
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "VALIDATION_FAILED",
+              "UNAUTHENTICATED",
+              "FORBIDDEN",
+              "NOT_FOUND",
+              "IDEMPOTENCY_KEY_REUSED",
+              "INVALID_STATE",
+              "METHOD_UNAVAILABLE",
+              "AMOUNT_EXCEEDS_REFUNDABLE",
+              "CURRENCY_NOT_SUPPORTED",
+              "PROVIDER_UNAVAILABLE",
+              "RATE_LIMITED",
+              "INTERNAL"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "failureClass": {
+            "enum": [
+              "DEFINITIVE",
+              "RETRYABLE",
+              "UNKNOWN",
+              "PENDING",
+              "CUSTOMER_CANCEL",
+              "AUTH_REQUIRED",
+              "PROVIDER_UNAVAILABLE",
+              "BUSINESS_REJECTION"
+            ]
+          },
+          "details": {
+            "type": "object"
+          },
+          "correlationId": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

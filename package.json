@@ -1,6 +1,6 @@
 {
   "name": "@kiorex/contracts",
-  "version": "1.45.0",
+  "version": "1.46.0",
   "description": "Kiorex v2 integration contracts: OpenAPI specs, event JSON Schemas, feature-flag catalogue, HMAC helpers, flag evaluator (KX-09) and the shared notification layer (@kiorex/contracts/notify).",
   "license": "UNLICENSED",
   "private": false,
@@ -69,7 +69,8 @@
     "test": "vitest run",
     "pack:local": "npm run build && mkdir -p dist-pack && npm pack --pack-destination dist-pack",
     "prepublishOnly": "npm run lint && npm test && npm run build",
-    "generate:supplier-link": "node scripts/generate-supplier-link.mjs"
+    "generate:supplier-link": "node scripts/generate-supplier-link.mjs",
+    "generate:kiorly-pay": "node scripts/kiorly-pay-openapi.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

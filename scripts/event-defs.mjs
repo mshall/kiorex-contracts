@@ -1415,6 +1415,33 @@ export const EVENTS = [
     data: { properties: { sessionId: ID, appointmentId: ID, clinicId: ID, externalReference: { type: ["string", "null"], maxLength: 200 }, serviceLocation: { const: "VIDEO" }, visitType: { const: "TELEHEALTH" }, ...props, ...AGG }, required: ["sessionId", "appointmentId", "clinicId", "serviceLocation", "visitType", "status", ...req], additionalProperties: false },
     example: { aggregateId: "ths_01JF3ZT000", data: { sessionId: "ths_01JF3ZT000", appointmentId: "apt_01JF3Z8Q0K", clinicId: "clinic_01JF3Z7ZZZ", externalReference: "kx_bk_01JF3Z", serviceLocation: "VIDEO", visitType: "TELEHEALTH", ...ex, aggregateType: "TelehealthSession", aggregateId: "ths_01JF3ZT000" } },
   })),
+  // ---- Kiorly Pay (1.46.0, additive; WS1). Produced by the Kiorly Pay orchestration core in kiorex-platform. Ids, amounts in integer minor units and closed codes only:
+  // never a provider credential, card data, payer contact or clinical content. Products fulfil on SUCCEEDED (or AUTHORIZED with MANUAL capture), never on a redirect.
+  ...[
+    { type: "PaymentIntentStatusChanged", aggregateType: "PaymentIntent", desc: "A Kiorly Pay payment intent changed status. Ordered per intent (`sequence`); a consumer ignores a sequence it has already applied. UNKNOWN means the outcome is being resolved with the provider: never fulfil and never fail the order on it.",
+      props: { intentId: ID, status: { enum: ["REQUIRES_METHOD", "REQUIRES_ACTION", "PROCESSING", "AUTHORIZED", "SUCCEEDED", "PARTIALLY_REFUNDED", "REFUNDED", "CANCELED", "FAILED", "UNKNOWN"] }, previousStatus: { enum: ["REQUIRES_METHOD", "REQUIRES_ACTION", "PROCESSING", "AUTHORIZED", "SUCCEEDED", "PARTIALLY_REFUNDED", "REFUNDED", "CANCELED", "FAILED", "UNKNOWN"] }, captureMode: { enum: ["AUTO", "MANUAL"] }, capturedMinor: { type: "integer", minimum: 0 }, refundedMinor: { type: "integer", minimum: 0 }, methodFamily: { enum: ["card", "wallet", "cash_reference", "bank_transfer", "qr", "pos", "link", "instalments", "bnpl", "offline_cash", "corporate"] }, failureClass: { enum: ["DEFINITIVE", "RETRYABLE", "UNKNOWN", "PENDING", "CUSTOMER_CANCEL", "AUTH_REQUIRED", "PROVIDER_UNAVAILABLE", "BUSINESS_REJECTION"] } },
+      req: ["intentId", "status", "captureMode", "capturedMinor", "refundedMinor"],
+      ex: { intentId: "pi_01JF3ZP000", status: "SUCCEEDED", previousStatus: "PROCESSING", captureMode: "AUTO", capturedMinor: 15000, refundedMinor: 0, methodFamily: "card" } },
+    { type: "PaymentRefundStatusChanged", aggregateType: "PaymentRefund", desc: "A Kiorly Pay refund changed status. The refund always runs on the original provider and provider account. UNKNOWN means it is being resolved with the provider.",
+      props: { refundId: ID, intentId: ID, status: { enum: ["REQUESTED", "SUBMITTED", "PENDING", "SUCCEEDED", "FAILED", "UNKNOWN"] }, reason: { enum: ["REQUESTED_BY_CUSTOMER", "DUPLICATE", "CANCELLED_SERVICE", "PARTIAL_SERVICE", "OTHER"] }, failureClass: { enum: ["DEFINITIVE", "RETRYABLE", "UNKNOWN", "PENDING", "CUSTOMER_CANCEL", "AUTH_REQUIRED", "PROVIDER_UNAVAILABLE", "BUSINESS_REJECTION"] } },
+      req: ["refundId", "intentId", "status"],
+      ex: { refundId: "rf_01JF3ZR000", intentId: "pi_01JF3ZP000", status: "SUCCEEDED", reason: "CANCELLED_SERVICE" } },
+  ].map(({ type, aggregateType, desc, props, req, ex }) => ({
+    type, producer: "kiorex", aggregateType, status: "v2-draft", privacy: "NO_PATIENT_REFERENCE", scope: "CROSS_PRODUCT",
+    description: `${desc} Additive in 1.46.0 (Kiorly Pay WS1).`,
+    data: {
+      properties: {
+        ...props,
+        merchantRef: { type: "object", properties: { product: { enum: ["CLINIC", "PHARMACY", "LAB", "RADIOLOGY", "DENTAL", "NURSE", "KIOREX"] }, orgId: ID, merchantId: ID, branchId: ID }, required: ["product", "orgId"], additionalProperties: false },
+        subject: { type: "object", properties: { type: { type: "string", pattern: "^[a-z][a-z0-9_]{1,40}$" }, id: ID }, required: ["type", "id"], additionalProperties: false },
+        amountMinor: { type: "integer", minimum: 0, description: "Integer minor units of `currency` (ISO 4217 exponent: JPY 0, EGP 2, KWD 3)." },
+        currency: { type: "string", pattern: "^[A-Z]{3}$" },
+        sequence: { type: "integer", minimum: 1 }, occurredAt: TS, ...AGG,
+      },
+      required: [...req, "merchantRef", "subject", "amountMinor", "currency", "sequence", "occurredAt"], additionalProperties: false,
+    },
+    example: { aggregateId: ex.intentId && type === "PaymentIntentStatusChanged" ? ex.intentId : ex.refundId, data: { ...ex, merchantRef: { product: "CLINIC", orgId: "org_01JF3Z7AAA", branchId: "br_01JF3Z7BBB" }, subject: { type: "appointment", id: "apt_01JF3Z8Q0K" }, amountMinor: type === "PaymentIntentStatusChanged" ? 15000 : 5000, currency: "EGP", sequence: 3, occurredAt: "2027-03-04T09:12:44.000Z", aggregateType, aggregateId: ex.intentId && type === "PaymentIntentStatusChanged" ? ex.intentId : ex.refundId } },
+  })),
 ];
 
 export const ENVELOPE = {

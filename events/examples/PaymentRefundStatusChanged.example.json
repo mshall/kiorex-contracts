@@ -1,0 +1,28 @@
+{
+  "eventId": "01JF3ZEVTPAYMENTR",
+  "type": "PaymentRefundStatusChanged",
+  "aggregateType": "PaymentRefund",
+  "aggregateId": "rf_01JF3ZR000",
+  "occurredAt": "2027-03-04T09:12:44.000Z",
+  "data": {
+    "refundId": "rf_01JF3ZR000",
+    "intentId": "pi_01JF3ZP000",
+    "status": "SUCCEEDED",
+    "reason": "CANCELLED_SERVICE",
+    "merchantRef": {
+      "product": "CLINIC",
+      "orgId": "org_01JF3Z7AAA",
+      "branchId": "br_01JF3Z7BBB"
+    },
+    "subject": {
+      "type": "appointment",
+      "id": "apt_01JF3Z8Q0K"
+    },
+    "amountMinor": 5000,
+    "currency": "EGP",
+    "sequence": 3,
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "aggregateType": "PaymentRefund",
+    "aggregateId": "rf_01JF3ZR000"
+  }
+}

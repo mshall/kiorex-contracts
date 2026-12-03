@@ -15452,6 +15452,360 @@ export const EVENT_SCHEMAS = {
       "aggregateType",
       "data"
     ]
+  },
+  "PaymentIntentStatusChanged": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PaymentIntentStatusChanged.schema.json",
+    "title": "PaymentIntentStatusChanged",
+    "description": "A Kiorly Pay payment intent changed status. Ordered per intent (`sequence`); a consumer ignores a sequence it has already applied. UNKNOWN means the outcome is being resolved with the provider: never fulfil and never fail the order on it. Additive in 1.46.0 (Kiorly Pay WS1).",
+    "x-producer": "kiorex",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PaymentIntentStatusChanged"
+      },
+      "aggregateType": {
+        "const": "PaymentIntent"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "intentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "REQUIRES_METHOD",
+              "REQUIRES_ACTION",
+              "PROCESSING",
+              "AUTHORIZED",
+              "SUCCEEDED",
+              "PARTIALLY_REFUNDED",
+              "REFUNDED",
+              "CANCELED",
+              "FAILED",
+              "UNKNOWN"
+            ]
+          },
+          "previousStatus": {
+            "enum": [
+              "REQUIRES_METHOD",
+              "REQUIRES_ACTION",
+              "PROCESSING",
+              "AUTHORIZED",
+              "SUCCEEDED",
+              "PARTIALLY_REFUNDED",
+              "REFUNDED",
+              "CANCELED",
+              "FAILED",
+              "UNKNOWN"
+            ]
+          },
+          "captureMode": {
+            "enum": [
+              "AUTO",
+              "MANUAL"
+            ]
+          },
+          "capturedMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "refundedMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "methodFamily": {
+            "enum": [
+              "card",
+              "wallet",
+              "cash_reference",
+              "bank_transfer",
+              "qr",
+              "pos",
+              "link",
+              "instalments",
+              "bnpl",
+              "offline_cash",
+              "corporate"
+            ]
+          },
+          "failureClass": {
+            "enum": [
+              "DEFINITIVE",
+              "RETRYABLE",
+              "UNKNOWN",
+              "PENDING",
+              "CUSTOMER_CANCEL",
+              "AUTH_REQUIRED",
+              "PROVIDER_UNAVAILABLE",
+              "BUSINESS_REJECTION"
+            ]
+          },
+          "merchantRef": {
+            "type": "object",
+            "properties": {
+              "product": {
+                "enum": [
+                  "CLINIC",
+                  "PHARMACY",
+                  "LAB",
+                  "RADIOLOGY",
+                  "DENTAL",
+                  "NURSE",
+                  "KIOREX"
+                ]
+              },
+              "orgId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "merchantId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "branchId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "product",
+              "orgId"
+            ],
+            "additionalProperties": false
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{1,40}$"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Integer minor units of `currency` (ISO 4217 exponent: JPY 0, EGP 2, KWD 3)."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "intentId",
+          "status",
+          "captureMode",
+          "capturedMinor",
+          "refundedMinor",
+          "merchantRef",
+          "subject",
+          "amountMinor",
+          "currency",
+          "sequence",
+          "occurredAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "PaymentRefundStatusChanged": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/PaymentRefundStatusChanged.schema.json",
+    "title": "PaymentRefundStatusChanged",
+    "description": "A Kiorly Pay refund changed status. The refund always runs on the original provider and provider account. UNKNOWN means it is being resolved with the provider. Additive in 1.46.0 (Kiorly Pay WS1).",
+    "x-producer": "kiorex",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "PaymentRefundStatusChanged"
+      },
+      "aggregateType": {
+        "const": "PaymentRefund"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "refundId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "intentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "REQUESTED",
+              "SUBMITTED",
+              "PENDING",
+              "SUCCEEDED",
+              "FAILED",
+              "UNKNOWN"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "REQUESTED_BY_CUSTOMER",
+              "DUPLICATE",
+              "CANCELLED_SERVICE",
+              "PARTIAL_SERVICE",
+              "OTHER"
+            ]
+          },
+          "failureClass": {
+            "enum": [
+              "DEFINITIVE",
+              "RETRYABLE",
+              "UNKNOWN",
+              "PENDING",
+              "CUSTOMER_CANCEL",
+              "AUTH_REQUIRED",
+              "PROVIDER_UNAVAILABLE",
+              "BUSINESS_REJECTION"
+            ]
+          },
+          "merchantRef": {
+            "type": "object",
+            "properties": {
+              "product": {
+                "enum": [
+                  "CLINIC",
+                  "PHARMACY",
+                  "LAB",
+                  "RADIOLOGY",
+                  "DENTAL",
+                  "NURSE",
+                  "KIOREX"
+                ]
+              },
+              "orgId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "merchantId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "branchId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "product",
+              "orgId"
+            ],
+            "additionalProperties": false
+          },
+          "subject": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{1,40}$"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Integer minor units of `currency` (ISO 4217 exponent: JPY 0, EGP 2, KWD 3)."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "refundId",
+          "intentId",
+          "status",
+          "merchantRef",
+          "subject",
+          "amountMinor",
+          "currency",
+          "sequence",
+          "occurredAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
   }
 } as const;
 
@@ -18577,6 +18931,65 @@ export const EVENT_EXAMPLES = {
       "aggregateType": "TelehealthSession",
       "aggregateId": "ths_01JF3ZT000"
     }
+  },
+  "PaymentIntentStatusChanged": {
+    "eventId": "01JF3ZEVTPAYMENTI",
+    "type": "PaymentIntentStatusChanged",
+    "aggregateType": "PaymentIntent",
+    "aggregateId": "pi_01JF3ZP000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "intentId": "pi_01JF3ZP000",
+      "status": "SUCCEEDED",
+      "previousStatus": "PROCESSING",
+      "captureMode": "AUTO",
+      "capturedMinor": 15000,
+      "refundedMinor": 0,
+      "methodFamily": "card",
+      "merchantRef": {
+        "product": "CLINIC",
+        "orgId": "org_01JF3Z7AAA",
+        "branchId": "br_01JF3Z7BBB"
+      },
+      "subject": {
+        "type": "appointment",
+        "id": "apt_01JF3Z8Q0K"
+      },
+      "amountMinor": 15000,
+      "currency": "EGP",
+      "sequence": 3,
+      "occurredAt": "2027-03-04T09:12:44.000Z",
+      "aggregateType": "PaymentIntent",
+      "aggregateId": "pi_01JF3ZP000"
+    }
+  },
+  "PaymentRefundStatusChanged": {
+    "eventId": "01JF3ZEVTPAYMENTR",
+    "type": "PaymentRefundStatusChanged",
+    "aggregateType": "PaymentRefund",
+    "aggregateId": "rf_01JF3ZR000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "refundId": "rf_01JF3ZR000",
+      "intentId": "pi_01JF3ZP000",
+      "status": "SUCCEEDED",
+      "reason": "CANCELLED_SERVICE",
+      "merchantRef": {
+        "product": "CLINIC",
+        "orgId": "org_01JF3Z7AAA",
+        "branchId": "br_01JF3Z7BBB"
+      },
+      "subject": {
+        "type": "appointment",
+        "id": "apt_01JF3Z8Q0K"
+      },
+      "amountMinor": 5000,
+      "currency": "EGP",
+      "sequence": 3,
+      "occurredAt": "2027-03-04T09:12:44.000Z",
+      "aggregateType": "PaymentRefund",
+      "aggregateId": "rf_01JF3ZR000"
+    }
   }
 } as const;
 
@@ -19646,10 +20059,22 @@ export const EVENT_META = {
     "aggregateType": "TelehealthSession",
     "status": "v2-draft",
     "schemaFile": "telehealth.session.missed.schema.json"
+  },
+  "PaymentIntentStatusChanged": {
+    "producer": "kiorex",
+    "aggregateType": "PaymentIntent",
+    "status": "v2-draft",
+    "schemaFile": "PaymentIntentStatusChanged.schema.json"
+  },
+  "PaymentRefundStatusChanged": {
+    "producer": "kiorex",
+    "aggregateType": "PaymentRefund",
+    "status": "v2-draft",
+    "schemaFile": "PaymentRefundStatusChanged.schema.json"
   }
 } as const;
 
-export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabResultDeliveryHeld" | "LabResultDeliveryResolved" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed" | "CommunicationRequested" | "CommunicationDelivered" | "CommunicationRead" | "CommunicationFailed" | "CommunicationOptOutRecorded" | "telehealth.session.created" | "telehealth.session.started" | "telehealth.session.ended" | "telehealth.session.missed";
+export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabResultDeliveryHeld" | "LabResultDeliveryResolved" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed" | "CommunicationRequested" | "CommunicationDelivered" | "CommunicationRead" | "CommunicationFailed" | "CommunicationOptOutRecorded" | "telehealth.session.created" | "telehealth.session.started" | "telehealth.session.ended" | "telehealth.session.missed" | "PaymentIntentStatusChanged" | "PaymentRefundStatusChanged";
 
 export interface EventEnvelope<T extends string = string, D = Record<string, unknown>> {
   eventId: string;
@@ -20007,6 +20432,10 @@ export type TelehealthSessionEndedData = { "sessionId": string; "appointmentId":
 export type TelehealthSessionEndedEvent = EventEnvelope<"telehealth.session.ended", TelehealthSessionEndedData>;
 export type TelehealthSessionMissedData = { "sessionId": string; "appointmentId": string; "clinicId": string; "externalReference"?: string | null; "serviceLocation": "VIDEO"; "visitType": "TELEHEALTH"; "status": "MISSED"; "missedAt": string; "absentParty": "PATIENT" | "CLINICIAN"; "patientCharged": false; "needsStaffReview": boolean; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type TelehealthSessionMissedEvent = EventEnvelope<"telehealth.session.missed", TelehealthSessionMissedData>;
+export type PaymentIntentStatusChangedData = { "intentId": string; "status": "REQUIRES_METHOD" | "REQUIRES_ACTION" | "PROCESSING" | "AUTHORIZED" | "SUCCEEDED" | "PARTIALLY_REFUNDED" | "REFUNDED" | "CANCELED" | "FAILED" | "UNKNOWN"; "previousStatus"?: "REQUIRES_METHOD" | "REQUIRES_ACTION" | "PROCESSING" | "AUTHORIZED" | "SUCCEEDED" | "PARTIALLY_REFUNDED" | "REFUNDED" | "CANCELED" | "FAILED" | "UNKNOWN"; "captureMode": "AUTO" | "MANUAL"; "capturedMinor": number; "refundedMinor": number; "methodFamily"?: "card" | "wallet" | "cash_reference" | "bank_transfer" | "qr" | "pos" | "link" | "instalments" | "bnpl" | "offline_cash" | "corporate"; "failureClass"?: "DEFINITIVE" | "RETRYABLE" | "UNKNOWN" | "PENDING" | "CUSTOMER_CANCEL" | "AUTH_REQUIRED" | "PROVIDER_UNAVAILABLE" | "BUSINESS_REJECTION"; "merchantRef": { "product": "CLINIC" | "PHARMACY" | "LAB" | "RADIOLOGY" | "DENTAL" | "NURSE" | "KIOREX"; "orgId": string; "merchantId"?: string; "branchId"?: string; [k: string]: unknown }; "subject": { "type": string; "id": string; [k: string]: unknown }; "amountMinor": number; "currency": string; "sequence": number; "occurredAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PaymentIntentStatusChangedEvent = EventEnvelope<"PaymentIntentStatusChanged", PaymentIntentStatusChangedData>;
+export type PaymentRefundStatusChangedData = { "refundId": string; "intentId": string; "status": "REQUESTED" | "SUBMITTED" | "PENDING" | "SUCCEEDED" | "FAILED" | "UNKNOWN"; "reason"?: "REQUESTED_BY_CUSTOMER" | "DUPLICATE" | "CANCELLED_SERVICE" | "PARTIAL_SERVICE" | "OTHER"; "failureClass"?: "DEFINITIVE" | "RETRYABLE" | "UNKNOWN" | "PENDING" | "CUSTOMER_CANCEL" | "AUTH_REQUIRED" | "PROVIDER_UNAVAILABLE" | "BUSINESS_REJECTION"; "merchantRef": { "product": "CLINIC" | "PHARMACY" | "LAB" | "RADIOLOGY" | "DENTAL" | "NURSE" | "KIOREX"; "orgId": string; "merchantId"?: string; "branchId"?: string; [k: string]: unknown }; "subject": { "type": string; "id": string; [k: string]: unknown }; "amountMinor": number; "currency": string; "sequence": number; "occurredAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type PaymentRefundStatusChangedEvent = EventEnvelope<"PaymentRefundStatusChanged", PaymentRefundStatusChangedData>;
 
 export interface EventMap {
   "APPOINTMENT_CONFIRMED": AppointmentConfirmedEvent;
@@ -20182,4 +20611,6 @@ export interface EventMap {
   "telehealth.session.started": TelehealthSessionStartedEvent;
   "telehealth.session.ended": TelehealthSessionEndedEvent;
   "telehealth.session.missed": TelehealthSessionMissedEvent;
+  "PaymentIntentStatusChanged": PaymentIntentStatusChangedEvent;
+  "PaymentRefundStatusChanged": PaymentRefundStatusChangedEvent;
 }

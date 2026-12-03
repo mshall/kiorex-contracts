@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/PaymentRefundStatusChanged.schema.json",
+  "title": "PaymentRefundStatusChanged",
+  "description": "A Kiorly Pay refund changed status. The refund always runs on the original provider and provider account. UNKNOWN means it is being resolved with the provider. Additive in 1.46.0 (Kiorly Pay WS1).",
+  "x-producer": "kiorex",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "PaymentRefundStatusChanged"
+    },
+    "aggregateType": {
+      "const": "PaymentRefund"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "refundId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "REQUESTED",
+            "SUBMITTED",
+            "PENDING",
+            "SUCCEEDED",
+            "FAILED",
+            "UNKNOWN"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "REQUESTED_BY_CUSTOMER",
+            "DUPLICATE",
+            "CANCELLED_SERVICE",
+            "PARTIAL_SERVICE",
+            "OTHER"
+          ]
+        },
+        "failureClass": {
+          "enum": [
+            "DEFINITIVE",
+            "RETRYABLE",
+            "UNKNOWN",
+            "PENDING",
+            "CUSTOMER_CANCEL",
+            "AUTH_REQUIRED",
+            "PROVIDER_UNAVAILABLE",
+            "BUSINESS_REJECTION"
+          ]
+        },
+        "merchantRef": {
+          "type": "object",
+          "properties": {
+            "product": {
+              "enum": [
+                "CLINIC",
+                "PHARMACY",
+                "LAB",
+                "RADIOLOGY",
+                "DENTAL",
+                "NURSE",
+                "KIOREX"
+              ]
+            },
+            "orgId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "merchantId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "branchId": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "product",
+            "orgId"
+          ],
+          "additionalProperties": false
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,40}$"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "amountMinor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Integer minor units of `currency` (ISO 4217 exponent: JPY 0, EGP 2, KWD 3)."
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "refundId",
+        "intentId",
+        "status",
+        "merchantRef",
+        "subject",
+        "amountMinor",
+        "currency",
+        "sequence",
+        "occurredAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

@@ -112,6 +112,14 @@
     "telehealth.session.missed": {
       "privacy": "NO_PATIENT_REFERENCE",
       "scope": "CROSS_PRODUCT"
+    },
+    "PaymentIntentStatusChanged": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
+    },
+    "PaymentRefundStatusChanged": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
     }
   }
 }

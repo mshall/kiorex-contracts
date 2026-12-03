@@ -1413,6 +1413,22 @@
       "producer": "kiorly-clinic",
       "aggregateType": "TelehealthSession",
       "status": "v2-draft"
+    },
+    {
+      "type": "PaymentIntentStatusChanged",
+      "aliases": [],
+      "file": "PaymentIntentStatusChanged",
+      "producer": "kiorex",
+      "aggregateType": "PaymentIntent",
+      "status": "v2-draft"
+    },
+    {
+      "type": "PaymentRefundStatusChanged",
+      "aliases": [],
+      "file": "PaymentRefundStatusChanged",
+      "producer": "kiorex",
+      "aggregateType": "PaymentRefund",
+      "status": "v2-draft"
     }
   ]
 }
