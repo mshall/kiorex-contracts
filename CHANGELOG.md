@@ -2,6 +2,13 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.49.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Kiorly Pay WS5: Kiorly Lab becomes a client of the product payment API. Nothing removed or renamed; 1.48.0 payloads validate unchanged.
+
+### Added
+- Flag `lab.kiorly_pay` (kiorly-lab, Launch-locked, depends on `lab.module`). Off: no new Lab payment goes through Kiorly Pay (mock mode unchanged; real mode refuses with `KIORLY_PAY_DISABLED`); payments already made through Kiorly Pay stay serviceable (callbacks applied, refunds through Kiorly Pay).
+
 ## 1.48.0 (minor; registry publish deferred, consumers use the vendored tarball)
 
 Kiorly Pay WS1: `openapi/kiorly-pay.v1` create body confirmed by WS2 (kiorex-platform). Additive or widening only.

@@ -3,7 +3,7 @@
   "info": {
     "title": "Kiorly Pay product payment API",
     "version": "1.0.0",
-    "x-contracts-version": "1.48.0",
+    "x-contracts-version": "1.49.0",
     "description": "The only way products (Kiorex marketplace, Clinic, Nurse, Pharmacy, Lab, Radiology, Dental, staff app) take payments. Owned by the Kiorly Pay orchestration core in kiorex-platform. Products send a merchant reference, a subject, an amount in integer minor units and a method family; they never name a provider or hold provider credentials. Fulfil only on SUCCEEDED (or AUTHORIZED with MANUAL capture) as returned by this API or the PaymentIntentStatusChanged event; never on a redirect return. Typed client: @kiorex/pay-contract/client."
   },
   "servers": [
