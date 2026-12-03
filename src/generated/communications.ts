@@ -25,7 +25,8 @@ export const COMMS_PRODUCTS = [
   "kiorly-pharmacy",
   "kiorly-lab",
   "kiorly-radiology",
-  "kiorly-dental"
+  "kiorly-dental",
+  "kiorex-account"
 ] as const;
 
 export const COMMS_PURPOSES = [
@@ -46,11 +47,12 @@ export const COMMS_PURPOSES = [
       "kiorly-pharmacy",
       "kiorly-lab",
       "kiorly-radiology",
-      "kiorly-dental"
+      "kiorly-dental",
+      "kiorex-account"
     ],
     "safetyCritical": false,
     "localFallbackRequired": false,
-    "note": "One-time code. Products should use Passport sign-in instead of their own OTP; the code is a template variable of type `code`, purged when the provider accepts the message, never logged."
+    "note": "One-time code. Products should use Passport sign-in instead of their own OTP; the code is a template variable of type `code`, purged when the provider accepts the message, never logged. Send it ONLY by signed request through the durable outbox (commsClient), never as CommunicationRequested: an event would carry the code (1.44.0; the hub refuses OTP on the event path)."
   },
   {
     "code": "ACCOUNT_SECURITY",
@@ -69,7 +71,8 @@ export const COMMS_PURPOSES = [
       "kiorly-pharmacy",
       "kiorly-lab",
       "kiorly-radiology",
-      "kiorly-dental"
+      "kiorly-dental",
+      "kiorex-account"
     ],
     "safetyCritical": false,
     "localFallbackRequired": false,
@@ -714,7 +717,8 @@ export const COMMS_TEMPLATE_PREFIX = {
   "kiorly-pharmacy": "pharmacy",
   "kiorly-lab": "lab",
   "kiorly-radiology": "radiology",
-  "kiorly-dental": "dental"
+  "kiorly-dental": "dental",
+  "kiorex-account": "account"
 } as const;
 
 export const COMMS_VARIABLE_TYPES = {

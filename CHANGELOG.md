@@ -2,6 +2,17 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.44.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Single communication layer (ADR-101): Kiorex Passport sign-in codes through the hub (F4b). Nothing removed or renamed; 1.43.0 payloads validate unchanged.
+
+### Added
+- `kiorex-account` in `COMMS_PRODUCTS`, template prefix `account` (`account.otp`, `account.account_security`); OTP and ACCOUNT_SECURITY allow it, no other purpose does.
+- Launch-locked flag `account.otp_via_hub` (depends on `kiorex.comms_ingress`).
+
+### Clarified
+- OTP is sent ONLY by signed request from the product's durable outbox (`commsClient`), never as `CommunicationRequested`: an event would carry the code. The hub refuses OTP on the event path (ADR-101).
+
 ## 1.43.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Supplier order link: a buyer product sends its supplier, through the hub as purpose SUPPLIER_ORDER, a signed, expiring, single-use link to a read-only order page. Kiorly Pharmacy first; written product-agnostic so Lab and Dental can reuse it. Nothing removed or renamed; 1.42.0 payloads validate unchanged.

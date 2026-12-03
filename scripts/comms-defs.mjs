@@ -12,9 +12,11 @@ export const COMMS_BASE_PATH = "/api/v1/comms/v1";
 export const COMMS_CHANNELS = ["WHATSAPP", "SMS", "EMAIL", "PUSH", "WEB_PUSH"];
 /** Message classes. SAFETY is new (additive) next to the four failover classes the platform hub already knows. */
 export const COMMS_CLASSES = ["TRANSACTIONAL", "REMINDER", "SECURITY", "SAFETY", "MARKETING"];
-export const COMMS_PRODUCTS = ["kiorex", "kiorly-clinic", "kiorly-pharmacy", "kiorly-lab", "kiorly-radiology", "kiorly-dental"];
-const ALL = COMMS_PRODUCTS;
-const KIORLY = COMMS_PRODUCTS.filter((p) => p !== "kiorex");
+/** kiorex-account (Kiorex Passport, 1.44.0): sign-in codes and account security only. */
+export const COMMS_PRODUCTS = ["kiorex", "kiorly-clinic", "kiorly-pharmacy", "kiorly-lab", "kiorly-radiology", "kiorly-dental", "kiorex-account"];
+const ALL = COMMS_PRODUCTS.filter((p) => p !== "kiorex-account");
+const WITH_PASSPORT = COMMS_PRODUCTS;
+const KIORLY = COMMS_PRODUCTS.filter((p) => p !== "kiorex" && p !== "kiorex-account");
 
 /**
  * Purpose catalogue. A purpose decides the class (consent basis, failover), the default fallback chain, quiet-hours behaviour, the default expiry and whether
@@ -22,8 +24,8 @@ const KIORLY = COMMS_PRODUCTS.filter((p) => p !== "kiorex");
  *  consent: TRANSACTIONAL_BASIS (no opt-in needed, opt-out honoured where the law allows) | OPT_IN_REQUIRED | SECURITY_BASIS | SAFETY_BASIS
  */
 export const COMMS_PURPOSES = [
-  { code: "OTP", class: "SECURITY", chain: ["WHATSAPP", "SMS"], quietHours: "BYPASS", ttlSeconds: 300, audience: "ANY", consent: "SECURITY_BASIS", products: ALL, safetyCritical: false, localFallbackRequired: false, note: "One-time code. Products should use Passport sign-in instead of their own OTP; the code is a template variable of type `code`, purged when the provider accepts the message, never logged." },
-  { code: "ACCOUNT_SECURITY", class: "SECURITY", chain: ["EMAIL", "SMS"], quietHours: "BYPASS", ttlSeconds: 3600, audience: "ANY", consent: "SECURITY_BASIS", products: ALL, safetyCritical: false, localFallbackRequired: false, note: "Password reset, new device, e-mail verification." },
+  { code: "OTP", class: "SECURITY", chain: ["WHATSAPP", "SMS"], quietHours: "BYPASS", ttlSeconds: 300, audience: "ANY", consent: "SECURITY_BASIS", products: WITH_PASSPORT, safetyCritical: false, localFallbackRequired: false, note: "One-time code. Products should use Passport sign-in instead of their own OTP; the code is a template variable of type `code`, purged when the provider accepts the message, never logged. Send it ONLY by signed request through the durable outbox (commsClient), never as CommunicationRequested: an event would carry the code (1.44.0; the hub refuses OTP on the event path)." },
+  { code: "ACCOUNT_SECURITY", class: "SECURITY", chain: ["EMAIL", "SMS"], quietHours: "BYPASS", ttlSeconds: 3600, audience: "ANY", consent: "SECURITY_BASIS", products: WITH_PASSPORT, safetyCritical: false, localFallbackRequired: false, note: "Password reset, new device, e-mail verification." },
   { code: "APPOINTMENT_CONFIRMATION", class: "TRANSACTIONAL", chain: ["WHATSAPP", "SMS", "EMAIL"], quietHours: "BYPASS", ttlSeconds: 86400, audience: "PATIENT", consent: "TRANSACTIONAL_BASIS", products: ["kiorex", "kiorly-clinic", "kiorly-lab", "kiorly-radiology", "kiorly-dental"], safetyCritical: false, localFallbackRequired: false, note: "Sent right after the patient or front desk booked, so quiet hours do not defer it." },
   { code: "APPOINTMENT_REMINDER", class: "REMINDER", chain: ["WHATSAPP", "SMS"], quietHours: "RESPECT", ttlSeconds: 86400, audience: "PATIENT", consent: "TRANSACTIONAL_BASIS", products: ["kiorex", "kiorly-clinic", "kiorly-lab", "kiorly-radiology", "kiorly-dental"], safetyCritical: false, localFallbackRequired: false, note: "Set expiresAt to the appointment start; a reminder after the start is never sent." },
   { code: "APPOINTMENT_CHANGE", class: "TRANSACTIONAL", chain: ["WHATSAPP", "SMS", "EMAIL"], quietHours: "RESPECT", ttlSeconds: 86400, audience: "PATIENT", consent: "TRANSACTIONAL_BASIS", products: ["kiorex", "kiorly-clinic", "kiorly-lab", "kiorly-radiology", "kiorly-dental"], safetyCritical: false, localFallbackRequired: false, note: "Cancelled or rescheduled by either side; reschedule links are opaque tokens." },
@@ -103,7 +105,7 @@ export const COMMS_HEADERS = {
  * maker-checker table may add versions and wording, never other variable names. Internal ids (appointment, order, report) go in `deepLink.ref`, never in variables.
  * MARKETING and CONVERSATIONAL_REPLY templates are registered per campaign or flow by ops (COMMS_OPS_REGISTERED_PURPOSES), so they are not listed here.
  */
-export const COMMS_TEMPLATE_PREFIX = { kiorex: "kiorex", "kiorly-clinic": "clinic", "kiorly-pharmacy": "pharmacy", "kiorly-lab": "lab", "kiorly-radiology": "radiology", "kiorly-dental": "dental" };
+export const COMMS_TEMPLATE_PREFIX = { kiorex: "kiorex", "kiorly-clinic": "clinic", "kiorly-pharmacy": "pharmacy", "kiorly-lab": "lab", "kiorly-radiology": "radiology", "kiorly-dental": "dental", "kiorex-account": "account" };
 export const COMMS_VARIABLE_TYPES = {
   date: { pattern: "^.{1,40}$", note: "Display date as the product formats it for the recipient's locale (e.g. 4 March 2027)." },
   time: { pattern: "^.{1,20}$", note: "Display time (e.g. 10:30)." },

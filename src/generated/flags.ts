@@ -2272,6 +2272,25 @@ export const FLAG_CATALOGUE = [
     "gateIds": [],
     "keyPattern": false,
     "note": "G-P1-07 (contracts 1.42.0). Kiorex records Lab merges (opaque ids), resolves a merged Lab patient id to its survivor, and never places a lab result in an account other than the one that placed the order: such a result is held for ops review and the Lab is told (LabResultDeliveryHeld, LabResultDeliveryResolved)."
+  },
+  {
+    "key": "account.otp_via_hub",
+    "product": "kiorex-account",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Passport sends sign-in codes through its own OTP channel (unchanged)",
+    "dependsOn": [
+      "kiorex.comms_ingress"
+    ],
+    "launchLocked": true,
+    "gate": "ADR-101 cut-over: shadow-mode parity report for the product, provider go-live of the routed channels in the hub, founder approval (NEEDS_HUMAN)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "ADR-101, contracts 1.44.0: Passport sign-in codes through the Kiorex hub (purpose OTP, WhatsApp then SMS) by signed request from a durable outbox; the code never travels in an event and is purged once the message is final."
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -2408,7 +2427,8 @@ export const FLAG_KEYS = [
   "radiology.partner_api",
   "dental.comms_via_hub",
   "kiorex.comms_web_push",
-  "kiorex.lab_identity_events"
+  "kiorex.lab_identity_events",
+  "account.otp_via_hub"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -2546,6 +2566,7 @@ export const FLAGS = {
   DENTAL_COMMS_VIA_HUB: "dental.comms_via_hub",
   KIOREX_COMMS_WEB_PUSH: "kiorex.comms_web_push",
   KIOREX_LAB_IDENTITY_EVENTS: "kiorex.lab_identity_events",
+  ACCOUNT_OTP_VIA_HUB: "account.otp_via_hub",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */

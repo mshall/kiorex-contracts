@@ -61,7 +61,7 @@ describe("flag catalogue (KX-08 §09)", () => {
       // 1.21.0 patient identity programme
       "patients.identity_match", "patients.self_registration", "patients.voice_draft", "patients.id_ocr_draft", "patients.kiosk", "patients.whatsapp_onboarding", "patients.offline_drafts", "patients.onboarding_analytics", "kiorex.health_passport",
       // 1.28.0 single communication layer (ADR-101), launch-locked
-      "kiorex.comms_ingress", "kiorex.comms_web_push", "kiorex.lab_identity_events", "clinic.comms_via_hub", "pharmacy.comms_via_hub", "lab.comms_via_hub", "radiology.comms_via_hub", "dental.comms_via_hub", "radiology.partner_api",
+      "kiorex.comms_ingress", "kiorex.comms_web_push", "account.otp_via_hub", "kiorex.lab_identity_events", "clinic.comms_via_hub", "pharmacy.comms_via_hub", "lab.comms_via_hub", "radiology.comms_via_hub", "dental.comms_via_hub", "radiology.partner_api",
       // 1.37.0 (G-P1-07)
       "lab.identity_events",
       // 1.41.0 (real analyzer integration)
@@ -103,7 +103,7 @@ describe("flag catalogue (KX-08 §09)", () => {
       // 1.13.0
       "growth.ai_recommendations",
       // 1.28.0 single communication layer (ADR-101)
-      "kiorex.comms_ingress", "kiorex.comms_web_push", "kiorex.lab_identity_events", "clinic.comms_via_hub", "pharmacy.comms_via_hub", "lab.comms_via_hub", "radiology.comms_via_hub", "dental.comms_via_hub", "radiology.partner_api",
+      "kiorex.comms_ingress", "kiorex.comms_web_push", "account.otp_via_hub", "kiorex.lab_identity_events", "clinic.comms_via_hub", "pharmacy.comms_via_hub", "lab.comms_via_hub", "radiology.comms_via_hub", "dental.comms_via_hub", "radiology.partner_api",
       // 1.37.0 (G-P1-07)
       "lab.identity_events",
       // 1.41.0 (real analyzer integration)

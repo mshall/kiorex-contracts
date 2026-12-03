@@ -13,7 +13,7 @@ const base = () => ({
 });
 
 describe("single communication layer 1.28.0 (ADR-101, additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43)\./); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44)\./); });
 
   it("purpose catalogue: unique codes, chains inside the channel list, SAFETY needs a local fallback, MARKETING never fails over", () => {
     const codes = COMMS_PURPOSES.map((p) => p.code);
@@ -181,5 +181,19 @@ describe("1.40.0 WEB_PUSH channel (additive): subscriptions in the signed reques
     const f = FLAG_CATALOGUE.find((x) => x.key === "kiorex.comms_web_push")!;
     expect(f.launchLocked).toBe(true);
     expect(f.dependsOn as readonly string[]).toContain("kiorex.comms_ingress");
+  });
+});
+
+describe("1.44.0 Passport (kiorex-account) as a comms product: sign-in codes only", () => {
+  it("kiorex-account may send OTP and ACCOUNT_SECURITY with the account. prefix, nothing else", () => {
+    expect(templateKeyFor("kiorex-account", "OTP")).toBe("account.otp");
+    expect(templateKeyFor("kiorex-account", "ACCOUNT_SECURITY")).toBe("account.account_security");
+    for (const p of COMMS_PURPOSES) if (!["OTP", "ACCOUNT_SECURITY"].includes(p.code)) expect(templateKeyFor("kiorex-account", p.code), p.code).toBeUndefined();
+    const otp = { idempotencyKey: "otp_01JF9B0001:send", orgId: "passport", purpose: "OTP", templateKey: "account.otp", recipient: { ref: "otp_01JF9B0001", kind: "PATIENT", phone: "+201001234567" }, variables: { code: "482913" }, consent: { basis: "SECURITY" } };
+    expect(validateCommunicationRequest(otp, { product: "kiorex-account", now: NOW })).toEqual({ valid: true, errors: [] });
+    expect(validateCommunicationRequest({ ...otp, purpose: "APPOINTMENT_REMINDER", templateKey: "account.appointment_reminder", consent: { basis: "TRANSACTIONAL" } }, { product: "kiorex-account", now: NOW }).code).toBe("PURPOSE_NOT_ALLOWED");
+    expect(checkTemplateVariables("account.otp", "OTP", { code: "482913" })).toBeNull();
+    const f = FLAG_CATALOGUE.find((x) => x.key === "account.otp_via_hub")!;
+    expect(f.launchLocked).toBe(true); expect(f.product).toBe("kiorex-account");
   });
 });
