@@ -2,6 +2,15 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.50.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Kiorly Pay WS5 for Kiorly Radiology and Kiorly Dental. Nothing removed or renamed.
+
+### Added
+- Flag `radiology.kiorly_pay` (kiorly-radiology, Launch-locked): booking deposits, full payments and refunds through the Kiorly Pay product API; state only from signed callbacks; model A and model B on separate merchants and ledger accounts.
+- Flag `dental.kiorly_pay` (kiorly-dental, Launch-locked): invoice payments in full, in part or in instalments, and refunds, through the product API; model A only until Dental takes Kiorex bookings.
+- Both: with the flag off, payments already made stay serviceable (callbacks applied, refunds through Kiorly Pay).
+
 ## 1.49.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Kiorly Pay WS5: Kiorly Lab becomes a client of the product payment API. Nothing removed or renamed; 1.48.0 payloads validate unchanged.

@@ -2329,6 +2329,40 @@ export const FLAG_CATALOGUE = [
     "gateIds": [],
     "keyPattern": false,
     "note": "ADR-101, contracts 1.44.0: Passport sign-in codes through the Kiorex hub (purpose OTP, WhatsApp then SMS) by signed request from a durable outbox; the code never travels in an event and is purged once the message is final."
+  },
+  {
+    "key": "radiology.kiorly_pay",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "No new online deposit or payment is started for the centre (FEATURE_DISABLED); payments already made through Kiorly Pay stay serviceable: their signed callbacks are applied and their refunds go through Kiorly Pay",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder enables per organisation once kiorex-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has ACTIVE merchants for the centre (STANDALONE, and MARKETPLACE for Kiorex bookings), the Radiology product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Kiorly Pay WS5 (contracts 1.50.0). Booking deposits, full payments and refunds through the product API (@kiorex/pay-contract client); state only from signed PaymentIntentStatusChanged / PaymentRefundStatusChanged callbacks; model A (direct booking) and model B (Kiorex booking) use separate merchants and separate ledger accounts."
+  },
+  {
+    "key": "dental.kiorly_pay",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "No new online invoice payment is started for the practice (FEATURE_DISABLED); payments already made through Kiorly Pay stay serviceable: their signed callbacks are applied and their refunds go through Kiorly Pay",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder enables per organisation once kiorex-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE STANDALONE merchant for the practice, the Dental product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Kiorly Pay WS5 (contracts 1.50.0). Invoice payments in full, in part or in instalments, and refunds, through the product API; state only from signed callbacks; model A only until Kiorly Dental takes Kiorex bookings (model B kept apart in configuration and ledger)."
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -2468,7 +2502,9 @@ export const FLAG_KEYS = [
   "dental.comms_via_hub",
   "kiorex.comms_web_push",
   "kiorex.lab_identity_events",
-  "account.otp_via_hub"
+  "account.otp_via_hub",
+  "radiology.kiorly_pay",
+  "dental.kiorly_pay"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -2609,6 +2645,8 @@ export const FLAGS = {
   KIOREX_COMMS_WEB_PUSH: "kiorex.comms_web_push",
   KIOREX_LAB_IDENTITY_EVENTS: "kiorex.lab_identity_events",
   ACCOUNT_OTP_VIA_HUB: "account.otp_via_hub",
+  RADIOLOGY_KIORLY_PAY: "radiology.kiorly_pay",
+  DENTAL_KIORLY_PAY: "dental.kiorly_pay",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */
