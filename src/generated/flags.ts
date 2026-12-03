@@ -2236,6 +2236,23 @@ export const FLAG_CATALOGUE = [
     "gateIds": [],
     "keyPattern": false,
     "note": "ADR-101, contracts 1.40.0: browser Web Push through the hub. Simulated only until a VAPID key exists; endpoints and keys never appear in events or logs."
+  },
+  {
+    "key": "kiorex.lab_identity_events",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Kiorex acknowledges Lab PatientIdentityMerged without acting on it and places Lab results as today",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "G-P1-07: PDPL counsel on cross-product identity events, lab.identity_events on at the Lab, ops review of held results staffed (NEEDS_HUMAN)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "G-P1-07 (contracts 1.42.0). Kiorex records Lab merges (opaque ids), resolves a merged Lab patient id to its survivor, and never places a lab result in an account other than the one that placed the order: such a result is held for ops review and the Lab is told (LabResultDeliveryHeld, LabResultDeliveryResolved)."
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -2370,7 +2387,8 @@ export const FLAG_KEYS = [
   "radiology.comms_via_hub",
   "radiology.partner_api",
   "dental.comms_via_hub",
-  "kiorex.comms_web_push"
+  "kiorex.comms_web_push",
+  "kiorex.lab_identity_events"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -2506,6 +2524,7 @@ export const FLAGS = {
   RADIOLOGY_PARTNER_API: "radiology.partner_api",
   DENTAL_COMMS_VIA_HUB: "dental.comms_via_hub",
   KIOREX_COMMS_WEB_PUSH: "kiorex.comms_web_push",
+  KIOREX_LAB_IDENTITY_EVENTS: "kiorex.lab_identity_events",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */

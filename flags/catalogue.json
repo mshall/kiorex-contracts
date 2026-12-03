@@ -2218,6 +2218,23 @@
       "gateIds": [],
       "note": "ADR-101, contracts 1.40.0: browser Web Push through the hub. Simulated only until a VAPID key exists; endpoints and keys never appear in events or logs.",
       "keyPattern": false
+    },
+    {
+      "key": "kiorex.lab_identity_events",
+      "product": "kiorex",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Kiorex acknowledges Lab PatientIdentityMerged without acting on it and places Lab results as today",
+      "dependsOn": [],
+      "launchLocked": true,
+      "gate": "G-P1-07: PDPL counsel on cross-product identity events, lab.identity_events on at the Lab, ops review of held results staffed (NEEDS_HUMAN)",
+      "gateIds": [],
+      "note": "G-P1-07 (contracts 1.42.0). Kiorex records Lab merges (opaque ids), resolves a merged Lab patient id to its survivor, and never places a lab result in an account other than the one that placed the order: such a result is held for ops review and the Lab is told (LabResultDeliveryHeld, LabResultDeliveryResolved).",
+      "keyPattern": false
     }
   ]
 }

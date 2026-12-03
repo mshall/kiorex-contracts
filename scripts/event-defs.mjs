@@ -759,6 +759,37 @@ export const EVENTS = [
     example: { aggregateId: "calert_01JF3ZH000", data: { alertId: "calert_01JF3ZH000", orderId: "lord_01JF3ZF000", labOrderId: "lo_01JF3ZK000", reportId: "rep_01JF3ZE000", clinicId: "clinic_01JF3Z7ZZZ", acknowledgedBy: { id: "usr_01JF3Z8AAA", role: "DOCTOR" }, acknowledgedAt: "2027-03-04T14:20:00.000Z", channel: "CLINIC_UI" } },
   },
   {
+    type: "LabResultDeliveryHeld", producer: "kiorex", aggregateType: "LabResultDelivery", status: "v2-draft",
+    description: "Kiorex held a lab result instead of placing it in a patient's account (1.42.0, additive; G-P1-07 Lab merges). Sent to the laboratory that released it, so its own merge review can act. Reason ACCOUNT_MISMATCH: the order belongs to one Kiorex account but the result names another (for example after the laboratory merged two patients). Nothing was stored for either account. Ids and closed codes only: never a patient reference, a value or a person.",
+    data: {
+      properties: {
+        holdId: ID, labId: ID, orderId: ID, reportId: ID,
+        reportVersion: { type: "integer", minimum: 1 },
+        reasonCode: { enum: ["ACCOUNT_MISMATCH"], description: "Closed list." },
+        mergeId: { type: "string", minLength: 1, maxLength: 128, description: "The laboratory's mergeId (PatientIdentityMerged) when a recorded merge explains the mismatch; absent otherwise." },
+        heldAt: TS,
+        patientRef: false, values: false, results: false,
+      },
+      required: ["holdId", "labId", "orderId", "reportId", "reportVersion", "reasonCode", "heldAt"],
+    },
+    example: { aggregateId: "lrh_01JF7A0000", data: { holdId: "lrh_01JF7A0000", labId: "lab_01", orderId: "lab_ord_01", reportId: "rep_01JF3ZE000", reportVersion: 1, reasonCode: "ACCOUNT_MISMATCH", mergeId: "mrg_pat_01", heldAt: "2027-03-06T08:00:00.000Z" } },
+  },
+  {
+    type: "LabResultDeliveryResolved", producer: "kiorex", aggregateType: "LabResultDelivery", status: "v2-draft",
+    description: "Kiorex operations decided a held lab result (1.42.0, additive): DELIVERED_TO_ORDER_ACCOUNT (placed in the account that placed the order) or REJECTED (not placed in any account; the laboratory corrects and releases again). Sent to the laboratory. Ids and closed codes only.",
+    data: {
+      properties: {
+        holdId: ID, labId: ID, orderId: ID, reportId: ID,
+        reportVersion: { type: "integer", minimum: 1 },
+        resolution: { enum: ["DELIVERED_TO_ORDER_ACCOUNT", "REJECTED"] },
+        resolvedAt: TS,
+        patientRef: false, values: false, results: false,
+      },
+      required: ["holdId", "labId", "orderId", "reportId", "reportVersion", "resolution", "resolvedAt"],
+    },
+    example: { aggregateId: "lrh_01JF7A0000", data: { holdId: "lrh_01JF7A0000", labId: "lab_01", orderId: "lab_ord_01", reportId: "rep_01JF3ZE000", reportVersion: 1, resolution: "REJECTED", resolvedAt: "2027-03-06T09:00:00.000Z" } },
+  },
+  {
     type: "LabReportCorrected", producer: "kiorly-lab", aggregateType: "LabReport", status: "v2-draft",
     description: "A corrected report (version > 1) was released. Ids and version only; the patient fetches the new version via the secure link / vault. Never raw result values.",
     data: { properties: { reportId: ID, orderId: ID, reportVersion: { type: "integer", minimum: 2 }, values: false, results: false }, required: ["reportId", "orderId", "reportVersion"] },

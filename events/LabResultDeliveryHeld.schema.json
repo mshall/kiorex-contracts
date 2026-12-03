@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/LabResultDeliveryHeld.schema.json",
+  "title": "LabResultDeliveryHeld",
+  "description": "Kiorex held a lab result instead of placing it in a patient's account (1.42.0, additive; G-P1-07 Lab merges). Sent to the laboratory that released it, so its own merge review can act. Reason ACCOUNT_MISMATCH: the order belongs to one Kiorex account but the result names another (for example after the laboratory merged two patients). Nothing was stored for either account. Ids and closed codes only: never a patient reference, a value or a person.",
+  "x-producer": "kiorex",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "LabResultDeliveryHeld"
+    },
+    "aggregateType": {
+      "const": "LabResultDelivery"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "holdId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "labId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "orderId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reportId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reportVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reasonCode": {
+          "enum": [
+            "ACCOUNT_MISMATCH"
+          ],
+          "description": "Closed list."
+        },
+        "mergeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "The laboratory's mergeId (PatientIdentityMerged) when a recorded merge explains the mismatch; absent otherwise."
+        },
+        "heldAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "patientRef": false,
+        "values": false,
+        "results": false
+      },
+      "required": [
+        "holdId",
+        "labId",
+        "orderId",
+        "reportId",
+        "reportVersion",
+        "reasonCode",
+        "heldAt"
+      ]
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

@@ -324,6 +324,22 @@
       "status": "v2-draft"
     },
     {
+      "type": "LabResultDeliveryHeld",
+      "aliases": [],
+      "file": "LabResultDeliveryHeld",
+      "producer": "kiorex",
+      "aggregateType": "LabResultDelivery",
+      "status": "v2-draft"
+    },
+    {
+      "type": "LabResultDeliveryResolved",
+      "aliases": [],
+      "file": "LabResultDeliveryResolved",
+      "producer": "kiorex",
+      "aggregateType": "LabResultDelivery",
+      "status": "v2-draft"
+    },
+    {
       "type": "LabReportCorrected",
       "aliases": [],
       "file": "LabReportCorrected",

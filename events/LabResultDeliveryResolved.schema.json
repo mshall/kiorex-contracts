@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/LabResultDeliveryResolved.schema.json",
+  "title": "LabResultDeliveryResolved",
+  "description": "Kiorex operations decided a held lab result (1.42.0, additive): DELIVERED_TO_ORDER_ACCOUNT (placed in the account that placed the order) or REJECTED (not placed in any account; the laboratory corrects and releases again). Sent to the laboratory. Ids and closed codes only.",
+  "x-producer": "kiorex",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "LabResultDeliveryResolved"
+    },
+    "aggregateType": {
+      "const": "LabResultDelivery"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "holdId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "labId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "orderId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reportId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reportVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "resolution": {
+          "enum": [
+            "DELIVERED_TO_ORDER_ACCOUNT",
+            "REJECTED"
+          ]
+        },
+        "resolvedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "patientRef": false,
+        "values": false,
+        "results": false
+      },
+      "required": [
+        "holdId",
+        "labId",
+        "orderId",
+        "reportId",
+        "reportVersion",
+        "resolution",
+        "resolvedAt"
+      ]
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

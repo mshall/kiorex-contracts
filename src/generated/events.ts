@@ -4516,6 +4516,160 @@ export const EVENT_SCHEMAS = {
       "data"
     ]
   },
+  "LabResultDeliveryHeld": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/LabResultDeliveryHeld.schema.json",
+    "title": "LabResultDeliveryHeld",
+    "description": "Kiorex held a lab result instead of placing it in a patient's account (1.42.0, additive; G-P1-07 Lab merges). Sent to the laboratory that released it, so its own merge review can act. Reason ACCOUNT_MISMATCH: the order belongs to one Kiorex account but the result names another (for example after the laboratory merged two patients). Nothing was stored for either account. Ids and closed codes only: never a patient reference, a value or a person.",
+    "x-producer": "kiorex",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "LabResultDeliveryHeld"
+      },
+      "aggregateType": {
+        "const": "LabResultDelivery"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "holdId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "labId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "orderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reportId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reportVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reasonCode": {
+            "enum": [
+              "ACCOUNT_MISMATCH"
+            ],
+            "description": "Closed list."
+          },
+          "mergeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "The laboratory's mergeId (PatientIdentityMerged) when a recorded merge explains the mismatch; absent otherwise."
+          },
+          "heldAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "patientRef": false,
+          "values": false,
+          "results": false
+        },
+        "required": [
+          "holdId",
+          "labId",
+          "orderId",
+          "reportId",
+          "reportVersion",
+          "reasonCode",
+          "heldAt"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "LabResultDeliveryResolved": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/LabResultDeliveryResolved.schema.json",
+    "title": "LabResultDeliveryResolved",
+    "description": "Kiorex operations decided a held lab result (1.42.0, additive): DELIVERED_TO_ORDER_ACCOUNT (placed in the account that placed the order) or REJECTED (not placed in any account; the laboratory corrects and releases again). Sent to the laboratory. Ids and closed codes only.",
+    "x-producer": "kiorex",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "LabResultDeliveryResolved"
+      },
+      "aggregateType": {
+        "const": "LabResultDelivery"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "holdId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "labId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "orderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reportId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reportVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "resolution": {
+            "enum": [
+              "DELIVERED_TO_ORDER_ACCOUNT",
+              "REJECTED"
+            ]
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "patientRef": false,
+          "values": false,
+          "results": false
+        },
+        "required": [
+          "holdId",
+          "labId",
+          "orderId",
+          "reportId",
+          "reportVersion",
+          "resolution",
+          "resolvedAt"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
   "LabReportCorrected": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://contracts.kiorex.com/events/LabReportCorrected.schema.json",
@@ -16080,6 +16234,39 @@ export const EVENT_EXAMPLES = {
       "channel": "CLINIC_UI"
     }
   },
+  "LabResultDeliveryHeld": {
+    "eventId": "01JF3ZEVTLABRESUL",
+    "type": "LabResultDeliveryHeld",
+    "aggregateType": "LabResultDelivery",
+    "aggregateId": "lrh_01JF7A0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "holdId": "lrh_01JF7A0000",
+      "labId": "lab_01",
+      "orderId": "lab_ord_01",
+      "reportId": "rep_01JF3ZE000",
+      "reportVersion": 1,
+      "reasonCode": "ACCOUNT_MISMATCH",
+      "mergeId": "mrg_pat_01",
+      "heldAt": "2027-03-06T08:00:00.000Z"
+    }
+  },
+  "LabResultDeliveryResolved": {
+    "eventId": "01JF3ZEVTLABRESUL",
+    "type": "LabResultDeliveryResolved",
+    "aggregateType": "LabResultDelivery",
+    "aggregateId": "lrh_01JF7A0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "holdId": "lrh_01JF7A0000",
+      "labId": "lab_01",
+      "orderId": "lab_ord_01",
+      "reportId": "rep_01JF3ZE000",
+      "reportVersion": 1,
+      "resolution": "REJECTED",
+      "resolvedAt": "2027-03-06T09:00:00.000Z"
+    }
+  },
   "LabReportCorrected": {
     "eventId": "01JF3ZEVTLABREPOR",
     "type": "LabReportCorrected",
@@ -18643,6 +18830,18 @@ export const EVENT_META = {
     "status": "v2-draft",
     "schemaFile": "LabCriticalAcknowledged.schema.json"
   },
+  "LabResultDeliveryHeld": {
+    "producer": "kiorex",
+    "aggregateType": "LabResultDelivery",
+    "status": "v2-draft",
+    "schemaFile": "LabResultDeliveryHeld.schema.json"
+  },
+  "LabResultDeliveryResolved": {
+    "producer": "kiorex",
+    "aggregateType": "LabResultDelivery",
+    "status": "v2-draft",
+    "schemaFile": "LabResultDeliveryResolved.schema.json"
+  },
   "LabReportCorrected": {
     "producer": "kiorly-lab",
     "aggregateType": "LabReport",
@@ -19450,7 +19649,7 @@ export const EVENT_META = {
   }
 } as const;
 
-export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed" | "CommunicationRequested" | "CommunicationDelivered" | "CommunicationRead" | "CommunicationFailed" | "CommunicationOptOutRecorded" | "telehealth.session.created" | "telehealth.session.started" | "telehealth.session.ended" | "telehealth.session.missed";
+export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabResultDeliveryHeld" | "LabResultDeliveryResolved" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed" | "CommunicationRequested" | "CommunicationDelivered" | "CommunicationRead" | "CommunicationFailed" | "CommunicationOptOutRecorded" | "telehealth.session.created" | "telehealth.session.started" | "telehealth.session.ended" | "telehealth.session.missed";
 
 export interface EventEnvelope<T extends string = string, D = Record<string, unknown>> {
   eventId: string;
@@ -19542,6 +19741,10 @@ export type LabCriticalEscalatedData = { "alertId": string; "orderId"?: string |
 export type LabCriticalEscalatedEvent = EventEnvelope<"LabCriticalEscalated", LabCriticalEscalatedData>;
 export type LabCriticalAcknowledgedData = { "alertId": string; "orderId"?: string | null; "labOrderId"?: string | null; "reportId"?: string | null; "clinicId": string; "acknowledgedBy": { "id": string; "role"?: "DOCTOR" | "NURSE" | "OTHER"; [k: string]: unknown }; "acknowledgedAt": string; "channel": "CLINIC_UI" | "PHONE" | "KIOREX_APP" | "OTHER"; "values"?: never; "results"?: never; [k: string]: unknown };
 export type LabCriticalAcknowledgedEvent = EventEnvelope<"LabCriticalAcknowledged", LabCriticalAcknowledgedData>;
+export type LabResultDeliveryHeldData = { "holdId": string; "labId": string; "orderId": string; "reportId": string; "reportVersion": number; "reasonCode": "ACCOUNT_MISMATCH"; "mergeId"?: string; "heldAt": string; "patientRef"?: never; "values"?: never; "results"?: never; [k: string]: unknown };
+export type LabResultDeliveryHeldEvent = EventEnvelope<"LabResultDeliveryHeld", LabResultDeliveryHeldData>;
+export type LabResultDeliveryResolvedData = { "holdId": string; "labId": string; "orderId": string; "reportId": string; "reportVersion": number; "resolution": "DELIVERED_TO_ORDER_ACCOUNT" | "REJECTED"; "resolvedAt": string; "patientRef"?: never; "values"?: never; "results"?: never; [k: string]: unknown };
+export type LabResultDeliveryResolvedEvent = EventEnvelope<"LabResultDeliveryResolved", LabResultDeliveryResolvedData>;
 export type LabReportCorrectedData = { "reportId": string; "orderId": string; "reportVersion": number; "values"?: never; "results"?: never; [k: string]: unknown };
 export type LabReportCorrectedEvent = EventEnvelope<"LabReportCorrected", LabReportCorrectedData>;
 export type LabInvoiceIssuedData = { "invoiceId": string; "orderId": string; "sourceRef"?: string | null; "currency": string; "total": number; [k: string]: unknown };
@@ -19846,6 +20049,8 @@ export interface EventMap {
   "LabOrderStatusChanged": LabOrderStatusChangedEvent;
   "LabCriticalEscalated": LabCriticalEscalatedEvent;
   "LabCriticalAcknowledged": LabCriticalAcknowledgedEvent;
+  "LabResultDeliveryHeld": LabResultDeliveryHeldEvent;
+  "LabResultDeliveryResolved": LabResultDeliveryResolvedEvent;
   "LabReportCorrected": LabReportCorrectedEvent;
   "LabInvoiceIssued": LabInvoiceIssuedEvent;
   "LabPaymentRecorded": LabPaymentRecordedEvent;

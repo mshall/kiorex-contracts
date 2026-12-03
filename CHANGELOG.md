@@ -2,6 +2,13 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.42.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+G-P1-07, Lab merges (3 Dec 2026): Kiorex acts on Lab PatientIdentityMerged without ever placing a lab result in an account other than the one that placed the order.
+- New events `LabResultDeliveryHeld` and `LabResultDeliveryResolved` (producer kiorex, aggregate LabResultDelivery): Kiorex tells the laboratory that it held a result (reason ACCOUNT_MISMATCH, optional mergeId) and how operations decided it (DELIVERED_TO_ORDER_ACCOUNT or REJECTED). Ids and closed codes only; a patient reference, values or results are refused by the schema.
+- New launch-locked flag `kiorex.lab_identity_events` (Kiorex).
+- No existing event, schema, path or flag changed. Test `test/lab-hold-1.42.test.ts`.
+
 ## 1.41.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Real analyzer integration (founder decision, 3 Dec 2026). Nothing removed or renamed; 1.40.0 payloads validate unchanged.
