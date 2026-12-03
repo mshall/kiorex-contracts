@@ -2182,6 +2182,25 @@ export const FLAG_CATALOGUE = [
     "note": "Contracts 1.43.0 (openapi/kiorly-supplier-order-link.v1.openapi.json, src/supplier-link.ts). Signed, expiring, single-use order link to a read-only page with no patient data; accept, decline with a reason, or propose quantity and date changes for the buyer's approval."
   },
   {
+    "key": "lab.supplier_order_link",
+    "product": "kiorly-lab",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Purchase orders are marked sent as today and the supplier is contacted outside Kiorly; no link is issued and the public order page answers FEATURE_DISABLED",
+    "dependsOn": [
+      "lab.module"
+    ],
+    "launchLocked": true,
+    "gate": "Founder enables per organisation once the hub's lab.supplier_order template renders the link variable and the Lab public page host is set (NEEDS_HUMAN)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Contracts 1.45.0, same link contract as 1.43.0 (src/supplier-link.ts). Lab order quantities are decimals: a link is issued only when every line is a whole number of units; otherwise the Lab refuses with SUPPLIER_LINK_FRACTIONAL_QUANTITY."
+  },
+  {
     "key": "radiology.comms_via_hub",
     "product": "kiorly-radiology",
     "scopes": [
@@ -2423,6 +2442,7 @@ export const FLAG_KEYS = [
   "lab.device_gateway",
   "pharmacy.identity_events",
   "pharmacy.supplier_order_link",
+  "lab.supplier_order_link",
   "radiology.comms_via_hub",
   "radiology.partner_api",
   "dental.comms_via_hub",
@@ -2561,6 +2581,7 @@ export const FLAGS = {
   LAB_DEVICE_GATEWAY: "lab.device_gateway",
   PHARMACY_IDENTITY_EVENTS: "pharmacy.identity_events",
   PHARMACY_SUPPLIER_ORDER_LINK: "pharmacy.supplier_order_link",
+  LAB_SUPPLIER_ORDER_LINK: "lab.supplier_order_link",
   RADIOLOGY_COMMS_VIA_HUB: "radiology.comms_via_hub",
   RADIOLOGY_PARTNER_API: "radiology.partner_api",
   DENTAL_COMMS_VIA_HUB: "dental.comms_via_hub",

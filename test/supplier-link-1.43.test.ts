@@ -93,3 +93,10 @@ describe("1.43.0 (additive): supplier order link", () => {
     expect([f.product, f.launchLocked, f.class, f.dependsOn]).toEqual(["kiorly-pharmacy", true, "Launch-locked", ["pharmacy.module"]]);
   });
 });
+
+describe("1.45.0 (additive): the Lab adopts the same supplier order link", () => {
+  it("lab.supplier_order_link is catalogued for kiorly-lab, launch-locked, depending on lab.module", () => {
+    const f = json("flags/catalogue.json").flags.find((x: { key: string }) => x.key === "lab.supplier_order_link");
+    expect([f.product, f.launchLocked, f.class, f.dependsOn]).toEqual(["kiorly-lab", true, "Launch-locked", ["lab.module"]]);
+  });
+});

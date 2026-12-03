@@ -2,6 +2,13 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.45.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Kiorly Lab adopts the supplier order link of 1.43.0. Nothing removed or renamed; 1.44.0 payloads validate unchanged.
+
+### Added
+- Flag `lab.supplier_order_link` (kiorly-lab, Launch-locked, depends on `lab.module`). The link, view and response contract is unchanged. Lab order quantities are decimals, so the Lab issues a link only when every line is a whole number of units (refusal code `SUPPLIER_LINK_FRACTIONAL_QUANTITY` on the Lab API); the view's integer `quantity` stays as it is.
+
 ## 1.44.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Single communication layer (ADR-101): Kiorex Passport sign-in codes through the hub (F4b). Nothing removed or renamed; 1.43.0 payloads validate unchanged.

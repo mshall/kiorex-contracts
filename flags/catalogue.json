@@ -2164,6 +2164,25 @@
       "keyPattern": false
     },
     {
+      "key": "lab.supplier_order_link",
+      "product": "kiorly-lab",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Purchase orders are marked sent as today and the supplier is contacted outside Kiorly; no link is issued and the public order page answers FEATURE_DISABLED",
+      "dependsOn": [
+        "lab.module"
+      ],
+      "launchLocked": true,
+      "gate": "Founder enables per organisation once the hub's lab.supplier_order template renders the link variable and the Lab public page host is set (NEEDS_HUMAN)",
+      "gateIds": [],
+      "note": "Contracts 1.45.0, same link contract as 1.43.0 (src/supplier-link.ts). Lab order quantities are decimals: a link is issued only when every line is a whole number of units; otherwise the Lab refuses with SUPPLIER_LINK_FRACTIONAL_QUANTITY.",
+      "keyPattern": false
+    },
+    {
       "key": "radiology.comms_via_hub",
       "product": "kiorly-radiology",
       "scopes": [

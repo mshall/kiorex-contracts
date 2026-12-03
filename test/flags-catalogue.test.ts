@@ -70,6 +70,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "pharmacy.identity_events",
       // 1.43.0 (supplier order link)
       "pharmacy.supplier_order_link",
+      // 1.45.0
+      "lab.supplier_order_link",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -112,6 +114,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "pharmacy.identity_events",
       // 1.43.0 (supplier order link)
       "pharmacy.supplier_order_link",
+      // 1.45.0
+      "lab.supplier_order_link",
       // 1.13.2 (Kiorly Pay screens, funds-flow sign-off)
       "clinic.pay_collections",
       // 1.20.0 Kiorly Dental
