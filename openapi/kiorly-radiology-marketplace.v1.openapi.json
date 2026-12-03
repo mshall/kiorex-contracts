@@ -943,12 +943,19 @@
         "additionalProperties": false,
         "required": [
           "facilityId",
+          "orgId",
           "name",
           "modalities"
         ],
         "properties": {
           "facilityId": {
             "type": "string"
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "The Radiology organisation that runs the facility. Kiorex derives the patient pseudonym with it: kiorexPatientRef(sub, dependantId, orgId, \"RADIOLOGY\"), the same value Radiology already receives from Passport."
           },
           "name": {
             "type": "string"
