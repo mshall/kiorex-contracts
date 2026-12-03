@@ -1,0 +1,960 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kiorly Radiology partner API (Kiorex marketplace)",
+    "version": "1.0.0",
+    "x-status": "draft",
+    "description": "G-XP-01 decision 2a-A (contracts 1.35.0). Kiorly Radiology publishes this API for Kiorex only: facilities and modalities, services, available slots, book, cancel and booking status. It mirrors the Kiorex ImagingPort. Authentication (decision 2b-A): a Kiorex Passport client-credentials access token (RS256 JWT) checked against the Passport JWKS for issuer, audience `kiorly-radiology`, grant, allow-listed client and scope; no other credential is accepted and an unconfigured centre answers 503 (fail closed). Behind the launch-locked flag `radiology.partner_api` (default off) per organisation. Ids and closed codes only: no patient names, contacts or clinical text in either direction; the patient is the per-centre Kiorex reference (Passport link), never the Passport subject. Booking needs a referral the centre received through its inbox (RadiologyReferralIssued relayed by Kiorex) and the patient's consent token."
+  },
+  "servers": [
+    {
+      "url": "https://radiology.example/partner/v1",
+      "description": "per-centre host; registered in Kiorex partner registration, never typed in code"
+    }
+  ],
+  "paths": {
+    "/partner/v1/facilities": {
+      "get": {
+        "operationId": "partnerListFacilities",
+        "summary": "Facilities (branches) open to the marketplace with their modalities",
+        "security": [
+          {
+            "passportClientCredentials": [
+              "radiology.partner.read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Facilities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Facility"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: missing, expired or invalid Passport client-credentials token (issuer, audience, signature, grant)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_SCOPE (missing scope or client not allowed) or FEATURE_DISABLED (radiology.partner_api off)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PARTNER_API_NOT_CONFIGURED: the centre has no Passport issuer, audience or JWKS configured; fails closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/partner/v1/facilities/{facilityId}/services": {
+      "get": {
+        "operationId": "partnerListServices",
+        "summary": "Bookable services of a facility with the four marketplace switches",
+        "security": [
+          {
+            "passportClientCredentials": [
+              "radiology.partner.read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Services",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Service"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: missing, expired or invalid Passport client-credentials token (issuer, audience, signature, grant)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_SCOPE (missing scope or client not allowed) or FEATURE_DISABLED (radiology.partner_api off)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PARTNER_API_NOT_CONFIGURED: the centre has no Passport issuer, audience or JWKS configured; fails closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/facilityId"
+          }
+        ]
+      }
+    },
+    "/partner/v1/facilities/{facilityId}/slots": {
+      "get": {
+        "operationId": "partnerListSlots",
+        "summary": "Free 30-minute slots for a service (window at most 14 days)",
+        "security": [
+          {
+            "passportClientCredentials": [
+              "radiology.partner.read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Slots",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Slot"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: missing, expired or invalid Passport client-credentials token (issuer, audience, signature, grant)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_SCOPE (missing scope or client not allowed) or FEATURE_DISABLED (radiology.partner_api off)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PARTNER_API_NOT_CONFIGURED: the centre has no Passport issuer, audience or JWKS configured; fails closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/facilityId"
+          },
+          {
+            "name": "serviceId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ]
+      }
+    },
+    "/partner/v1/bookings": {
+      "post": {
+        "operationId": "partnerBook",
+        "summary": "Book a slot for a linked patient with a received referral. Idempotent on sourceRef (200 with created false on a replay).",
+        "security": [
+          {
+            "passportClientCredentials": [
+              "radiology.partner.book"
+            ]
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingAccepted"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Replay of the same sourceRef",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingAccepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SLOT_UNAVAILABLE, REFERRAL_WITHDRAWN, PATIENT_NOT_LINKED, MARKETPLACE_CLOSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "REFERRAL_NOT_VALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: missing, expired or invalid Passport client-credentials token (issuer, audience, signature, grant)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_SCOPE (missing scope or client not allowed) or FEATURE_DISABLED (radiology.partner_api off)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PARTNER_API_NOT_CONFIGURED: the centre has no Passport issuer, audience or JWKS configured; fails closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/partner/v1/bookings/{sourceRef}": {
+      "get": {
+        "operationId": "partnerBookingStatus",
+        "summary": "Booking status by the Kiorex reference",
+        "security": [
+          {
+            "passportClientCredentials": [
+              "radiology.partner.read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Booking",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: missing, expired or invalid Passport client-credentials token (issuer, audience, signature, grant)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_SCOPE (missing scope or client not allowed) or FEATURE_DISABLED (radiology.partner_api off)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PARTNER_API_NOT_CONFIGURED: the centre has no Passport issuer, audience or JWKS configured; fails closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/sourceRef"
+          }
+        ]
+      }
+    },
+    "/partner/v1/bookings/{sourceRef}/cancel": {
+      "post": {
+        "operationId": "partnerCancel",
+        "summary": "Cancel before the examination starts (idempotent)",
+        "security": [
+          {
+            "passportClientCredentials": [
+              "radiology.partner.book"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "CANCELLED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_CANCELLABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: missing, expired or invalid Passport client-credentials token (issuer, audience, signature, grant)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_SCOPE (missing scope or client not allowed) or FEATURE_DISABLED (radiology.partner_api off)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PARTNER_API_NOT_CONFIGURED: the centre has no Passport issuer, audience or JWKS configured; fails closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/sourceRef"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "passportClientCredentials": {
+        "type": "oauth2",
+        "description": "Kiorex Passport client-credentials grant. Access token: RS256 JWT, iss = the configured Passport issuer, aud contains `kiorly-radiology`, client_id on the centre's allow-list, `scope` a space-separated string. Verified against `<issuer>/jwks`.",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://passport.example/token",
+            "scopes": {
+              "radiology.partner.read": "List facilities, services, slots and booking status",
+              "radiology.partner.book": "Book and cancel"
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "facilityId": {
+        "name": "facilityId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "sourceRef": {
+        "name": "sourceRef",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,80}$"
+        }
+      }
+    },
+    "schemas": {
+      "Facility": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "A branch of a connected centre with every marketplace switch on",
+        "required": [
+          "facilityId",
+          "organizationId",
+          "name",
+          "timezone",
+          "modalities"
+        ],
+        "properties": {
+          "facilityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "nameAr": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "modalities": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "XR",
+                "US",
+                "CT",
+                "MR",
+                "MG",
+                "DX",
+                "NM",
+                "PT",
+                "FL",
+                "BMD",
+                "OPG",
+                "CBCT",
+                "CEPH",
+                "OTHER"
+              ]
+            }
+          }
+        }
+      },
+      "Service": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "A bookable service",
+        "required": [
+          "serviceId",
+          "facilityId",
+          "modality",
+          "code",
+          "nameEn",
+          "currency",
+          "switches"
+        ],
+        "properties": {
+          "serviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "facilityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "modality": {
+            "enum": [
+              "XR",
+              "US",
+              "CT",
+              "MR",
+              "MG",
+              "DX",
+              "NM",
+              "PT",
+              "FL",
+              "BMD",
+              "OPG",
+              "CBCT",
+              "CEPH",
+              "OTHER"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "nameAr": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "priceMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "switches": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The four marketplace switches (most restrictive wins)",
+            "required": [
+              "organization",
+              "branch",
+              "department",
+              "service"
+            ],
+            "properties": {
+              "organization": {
+                "type": "boolean"
+              },
+              "branch": {
+                "type": "boolean"
+              },
+              "department": {
+                "type": "boolean"
+              },
+              "service": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "Slot": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "A free slot",
+        "required": [
+          "startsAt",
+          "endsAt"
+        ],
+        "properties": {
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "BookingRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Booking request from Kiorex",
+        "required": [
+          "sourceRef",
+          "facilityId",
+          "serviceId",
+          "slotStartsAt",
+          "patient",
+          "referral"
+        ],
+        "properties": {
+          "sourceRef": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,80}$",
+            "description": "Kiorex booking id; idempotency key"
+          },
+          "facilityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "serviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "slotStartsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "patient": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The patient as the centre knows them",
+            "required": [
+              "kiorexPatientRef"
+            ],
+            "properties": {
+              "kiorexPatientRef": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "description": "Per-centre Kiorex patient reference (Passport link). Never the Passport subject."
+              }
+            }
+          },
+          "referral": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The referral the centre received through its inbox",
+            "required": [
+              "referralId",
+              "version",
+              "digestSha256",
+              "consentToken"
+            ],
+            "properties": {
+              "referralId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "digestSha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "consentToken": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000,
+                "description": "The patient's consent token from RadiologyReferralIssued; checked by hash, never stored"
+              }
+            }
+          }
+        }
+      },
+      "BookingAccepted": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Result of a booking",
+        "required": [
+          "bookingRef",
+          "sourceRef",
+          "status",
+          "created"
+        ],
+        "properties": {
+          "bookingRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "sourceRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "status": {
+            "enum": [
+              "CONFIRMED",
+              "REQUESTED"
+            ]
+          },
+          "created": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Booking": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Booking status",
+        "required": [
+          "bookingRef",
+          "sourceRef",
+          "facilityId",
+          "serviceId",
+          "modality",
+          "status",
+          "startsAt",
+          "endsAt"
+        ],
+        "properties": {
+          "bookingRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "sourceRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "facilityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "serviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "modality": {
+            "enum": [
+              "XR",
+              "US",
+              "CT",
+              "MR",
+              "MG",
+              "DX",
+              "NM",
+              "PT",
+              "FL",
+              "BMD",
+              "OPG",
+              "CBCT",
+              "CEPH",
+              "OTHER"
+            ]
+          },
+          "status": {
+            "enum": [
+              "REQUESTED",
+              "CONFIRMED",
+              "CHECKED_IN",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "CANCELLED",
+              "NO_SHOW",
+              "REPORT_RELEASED"
+            ]
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Closed error codes; messages carry no patient data",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "UNAUTHENTICATED",
+              "FORBIDDEN_SCOPE",
+              "PARTNER_API_NOT_CONFIGURED",
+              "FEATURE_DISABLED",
+              "NOT_FOUND",
+              "SLOT_UNAVAILABLE",
+              "REFERRAL_REQUIRED",
+              "REFERRAL_NOT_VALID",
+              "REFERRAL_WITHDRAWN",
+              "PATIENT_NOT_LINKED",
+              "MARKETPLACE_CLOSED",
+              "NOT_CANCELLABLE",
+              "INVALID_INPUT",
+              "RATE_LIMITED"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    }
+  }
+}

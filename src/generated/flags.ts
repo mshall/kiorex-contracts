@@ -2125,6 +2125,23 @@ export const FLAG_CATALOGUE = [
     "note": "ADR-101. shadow or primary per organisation. Critical findings stay on the local worklist and escalation."
   },
   {
+    "key": "radiology.partner_api",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "The partner API answers 403 FEATURE_DISABLED for the organisation; Kiorex keeps its mocked imaging adapter",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "G-XP-01: Passport client-credentials issuance for Kiorex, partner registration of the centre, joint test of booking and cancel, founder approval (NEEDS_HUMAN)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "G-XP-01 decision 2a-A/2b-A. openapi/kiorly-radiology-partner.v1.openapi.json. Passport client-credentials token only; fails closed when not configured."
+  },
+  {
     "key": "dental.comms_via_hub",
     "product": "kiorly-dental",
     "scopes": [
@@ -2272,6 +2289,7 @@ export const FLAG_KEYS = [
   "pharmacy.comms_via_hub",
   "lab.comms_via_hub",
   "radiology.comms_via_hub",
+  "radiology.partner_api",
   "dental.comms_via_hub"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
@@ -2402,6 +2420,7 @@ export const FLAGS = {
   PHARMACY_COMMS_VIA_HUB: "pharmacy.comms_via_hub",
   LAB_COMMS_VIA_HUB: "lab.comms_via_hub",
   RADIOLOGY_COMMS_VIA_HUB: "radiology.comms_via_hub",
+  RADIOLOGY_PARTNER_API: "radiology.partner_api",
   DENTAL_COMMS_VIA_HUB: "dental.comms_via_hub",
 } as const;
 

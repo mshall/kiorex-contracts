@@ -2107,6 +2107,23 @@
       "keyPattern": false
     },
     {
+      "key": "radiology.partner_api",
+      "product": "kiorly-radiology",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "The partner API answers 403 FEATURE_DISABLED for the organisation; Kiorex keeps its mocked imaging adapter",
+      "dependsOn": [],
+      "launchLocked": true,
+      "gate": "G-XP-01: Passport client-credentials issuance for Kiorex, partner registration of the centre, joint test of booking and cancel, founder approval (NEEDS_HUMAN)",
+      "gateIds": [],
+      "note": "G-XP-01 decision 2a-A/2b-A. openapi/kiorly-radiology-partner.v1.openapi.json. Passport client-credentials token only; fails closed when not configured.",
+      "keyPattern": false
+    },
+    {
       "key": "dental.comms_via_hub",
       "product": "kiorly-dental",
       "scopes": [

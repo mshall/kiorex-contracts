@@ -61,7 +61,7 @@ describe("flag catalogue (KX-08 §09)", () => {
       // 1.21.0 patient identity programme
       "patients.identity_match", "patients.self_registration", "patients.voice_draft", "patients.id_ocr_draft", "patients.kiosk", "patients.whatsapp_onboarding", "patients.offline_drafts", "patients.onboarding_analytics", "kiorex.health_passport",
       // 1.28.0 single communication layer (ADR-101), launch-locked
-      "kiorex.comms_ingress", "clinic.comms_via_hub", "pharmacy.comms_via_hub", "lab.comms_via_hub", "radiology.comms_via_hub", "dental.comms_via_hub",
+      "kiorex.comms_ingress", "clinic.comms_via_hub", "pharmacy.comms_via_hub", "lab.comms_via_hub", "radiology.comms_via_hub", "dental.comms_via_hub", "radiology.partner_api",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -95,7 +95,7 @@ describe("flag catalogue (KX-08 §09)", () => {
       // 1.13.0
       "growth.ai_recommendations",
       // 1.28.0 single communication layer (ADR-101)
-      "kiorex.comms_ingress", "clinic.comms_via_hub", "pharmacy.comms_via_hub", "lab.comms_via_hub", "radiology.comms_via_hub", "dental.comms_via_hub",
+      "kiorex.comms_ingress", "clinic.comms_via_hub", "pharmacy.comms_via_hub", "lab.comms_via_hub", "radiology.comms_via_hub", "dental.comms_via_hub", "radiology.partner_api",
       // 1.13.2 (Kiorly Pay screens, funds-flow sign-off)
       "clinic.pay_collections",
       // 1.20.0 Kiorly Dental

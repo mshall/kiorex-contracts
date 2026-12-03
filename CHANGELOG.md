@@ -2,6 +2,13 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.35.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+G-XP-01 (founder decisions 2a-A and 2b-A, 3 Dec 2026): the Radiology partner API that Kiorex calls.
+- New `openapi/kiorly-radiology-partner.v1.openapi.json` (draft): facilities and modalities, services, slots, book (idempotent on `sourceRef`), cancel, booking status. It mirrors the Kiorex ImagingPort. Security is a Passport client-credentials access token only (issuer, audience `kiorly-radiology`, allow-listed client, scopes `radiology.partner.read` and `radiology.partner.book`). An unconfigured centre answers 503 (fail closed). The patient is the per-centre Kiorex reference; the booking carries the received referral with its consent token.
+- New launch-locked flag `radiology.partner_api` (Kiorly Radiology).
+- No existing event, schema, path or flag changed. Test `test/radiology-partner-1.35.test.ts`.
+
 ## 1.34.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Founder decision G-XP-05 (3 Dec 2026, ADR-080 amendment): a Kiorly Clinic (or Nurse) that ordered directly from the Lab receives the same structured values as on the Kiorex relay path, under its own release consent. Nothing removed or renamed; 1.33.0 payloads validate unchanged.
