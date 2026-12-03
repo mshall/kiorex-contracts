@@ -2125,6 +2125,25 @@ export const FLAG_CATALOGUE = [
     "note": "G-P1-07 (contracts 1.37.0). PatientIdentityMerged from a merge a person decided in the Lab registry; opaque ids only."
   },
   {
+    "key": "lab.device_gateway",
+    "product": "kiorly-lab",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "The Lab Device Gateway endpoints answer 403 FEATURE_DISABLED; results are entered by hand or through the per-instrument bridge (lab.analyzer_interfaces) as today",
+    "dependsOn": [
+      "lab.analyzer_interfaces"
+    ],
+    "launchLocked": true,
+    "gate": "Analyzer go-live: hardware validation of each device model at a pilot lab (HARDWARE_VALIDATED evidence), vendor interface specification on file, founder approval (NEEDS_HUMAN)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Founder decision 3 Dec 2026 (real analyzer integration). Outbound-only Lab Device Gateway: ASTM E1381/E1394, HL7 v2.5.1 ORU^R01/OML^O21 over MLLP, file drop (CSV/XML), optional POCT1-A; signed requests; results arrive preliminary and a technologist validates them."
+  },
+  {
     "key": "pharmacy.identity_events",
     "product": "kiorly-pharmacy",
     "scopes": [
@@ -2346,6 +2365,7 @@ export const FLAG_KEYS = [
   "pharmacy.comms_via_hub",
   "lab.comms_via_hub",
   "lab.identity_events",
+  "lab.device_gateway",
   "pharmacy.identity_events",
   "radiology.comms_via_hub",
   "radiology.partner_api",
@@ -2480,6 +2500,7 @@ export const FLAGS = {
   PHARMACY_COMMS_VIA_HUB: "pharmacy.comms_via_hub",
   LAB_COMMS_VIA_HUB: "lab.comms_via_hub",
   LAB_IDENTITY_EVENTS: "lab.identity_events",
+  LAB_DEVICE_GATEWAY: "lab.device_gateway",
   PHARMACY_IDENTITY_EVENTS: "pharmacy.identity_events",
   RADIOLOGY_COMMS_VIA_HUB: "radiology.comms_via_hub",
   RADIOLOGY_PARTNER_API: "radiology.partner_api",

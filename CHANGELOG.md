@@ -2,6 +2,13 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.41.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Real analyzer integration (founder decision, 3 Dec 2026). Nothing removed or renamed; 1.40.0 payloads validate unchanged.
+
+### Added
+- Flag `lab.device_gateway` (kiorly-lab, Launch-locked, depends on `lab.analyzer_interfaces`): the outbound-only Lab Device Gateway (ASTM, HL7 v2.5.1 over MLLP, file drop, optional POCT1-A). Gate: per-model hardware validation at a pilot lab, the vendor interface specification, founder approval.
+
 ## 1.40.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Single communication layer (ADR-101): browser Web Push through the hub, so the Clinic (and later others) can drop their own Web Push sender. Nothing removed or renamed; 1.39.0 payloads validate unchanged. Communications API 1.1.0.

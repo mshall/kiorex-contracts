@@ -2107,6 +2107,25 @@
       "keyPattern": false
     },
     {
+      "key": "lab.device_gateway",
+      "product": "kiorly-lab",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "The Lab Device Gateway endpoints answer 403 FEATURE_DISABLED; results are entered by hand or through the per-instrument bridge (lab.analyzer_interfaces) as today",
+      "dependsOn": [
+        "lab.analyzer_interfaces"
+      ],
+      "launchLocked": true,
+      "gate": "Analyzer go-live: hardware validation of each device model at a pilot lab (HARDWARE_VALIDATED evidence), vendor interface specification on file, founder approval (NEEDS_HUMAN)",
+      "gateIds": [],
+      "note": "Founder decision 3 Dec 2026 (real analyzer integration). Outbound-only Lab Device Gateway: ASTM E1381/E1394, HL7 v2.5.1 ORU^R01/OML^O21 over MLLP, file drop (CSV/XML), optional POCT1-A; signed requests; results arrive preliminary and a technologist validates them.",
+      "keyPattern": false
+    },
+    {
       "key": "pharmacy.identity_events",
       "product": "kiorly-pharmacy",
       "scopes": [
