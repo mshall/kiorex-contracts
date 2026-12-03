@@ -4038,9 +4038,12 @@ export const EVENT_SCHEMAS = {
               },
               "scope": {
                 "type": "array",
+                "description": "1.34.0 (additive): KIORLY_CLINIC_IMPORT and KIORLY_NURSE_IMPORT for a copy sent directly to the ordering Kiorly Clinic or Nurse under that release consent (ADR-080 amendment, G-XP-05). A consumer accepts only the scope that names itself.",
                 "items": {
                   "enum": [
-                    "KIOREX_VAULT"
+                    "KIOREX_VAULT",
+                    "KIORLY_CLINIC_IMPORT",
+                    "KIORLY_NURSE_IMPORT"
                   ]
                 },
                 "minItems": 1
@@ -19504,7 +19507,7 @@ export type LabOrderCancelledData = { "labOrderId": string; "clinicId": string; 
 export type LabOrderCancelledEvent = EventEnvelope<"LabOrderCancelled", LabOrderCancelledData>;
 export type LabOrderSupersededData = { "labOrderId": string; "supersededBy": string; "clinicId": string; "patientRef": string; "version": number; "supersededByVersion": number; "reasonCode"?: "AMENDED" | "TESTS_ADDED" | "TESTS_REMOVED" | "CORRECTED" | "OTHER"; "supersededAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type LabOrderSupersededEvent = EventEnvelope<"LabOrderSuperseded", LabOrderSupersededData>;
-export type LabStructuredResultsSharedData = { "reportId": string; "orderId": string; "reportVersion": number; "patientRef": string; "consentToken": string; "consentEvidence"?: { "capturedAt": string; "channel": "PRINTED" | "PATIENT_LINK_OTP" | "KIORLY_CLINIC_IMPORT" | "KIORLY_NURSE_IMPORT" | "KIOREX_VAULT"; "scope": Array<"KIOREX_VAULT">; "expiresAt"?: string; "revoked"?: boolean; [k: string]: unknown }; "verifyRef"?: string; "performingLab": { "labId": string; "name": string; "branch"?: string; [k: string]: unknown }; "collectedAt"?: string; "releasedAt"?: string; "items": Array<{ "testCode"?: string; "loincNum"?: string; "analyteName": string; "valueType": "NUMERIC" | "TEXT" | "QUALITATIVE"; "value": unknown; "unit"?: string; "ucumUnit"?: string; "refLow"?: number | null; "refHigh"?: number | null; "refText"?: string; "flag"?: "NORMAL" | "LOW" | "HIGH" | "CRITICAL_LOW" | "CRITICAL_HIGH" | "ABNORMAL"; "method"?: string; [k: string]: unknown }>; [k: string]: unknown };
+export type LabStructuredResultsSharedData = { "reportId": string; "orderId": string; "reportVersion": number; "patientRef": string; "consentToken": string; "consentEvidence"?: { "capturedAt": string; "channel": "PRINTED" | "PATIENT_LINK_OTP" | "KIORLY_CLINIC_IMPORT" | "KIORLY_NURSE_IMPORT" | "KIOREX_VAULT"; "scope": Array<"KIOREX_VAULT" | "KIORLY_CLINIC_IMPORT" | "KIORLY_NURSE_IMPORT">; "expiresAt"?: string; "revoked"?: boolean; [k: string]: unknown }; "verifyRef"?: string; "performingLab": { "labId": string; "name": string; "branch"?: string; [k: string]: unknown }; "collectedAt"?: string; "releasedAt"?: string; "items": Array<{ "testCode"?: string; "loincNum"?: string; "analyteName": string; "valueType": "NUMERIC" | "TEXT" | "QUALITATIVE"; "value": unknown; "unit"?: string; "ucumUnit"?: string; "refLow"?: number | null; "refHigh"?: number | null; "refText"?: string; "flag"?: "NORMAL" | "LOW" | "HIGH" | "CRITICAL_LOW" | "CRITICAL_HIGH" | "ABNORMAL"; "method"?: string; [k: string]: unknown }>; [k: string]: unknown };
 export type LabStructuredResultsSharedEvent = EventEnvelope<"LabStructuredResultsShared", LabStructuredResultsSharedData>;
 export type LabOrderCreatedData = { "orderId": string; "orderNumber": string; "source": "KIOREX_BOOKING" | "KIORLY_CLINIC"; "originEdition"?: "NURSE"; "sourceRef"?: string | null; "labId": string; [k: string]: unknown };
 export type LabOrderCreatedEvent = EventEnvelope<"LabOrderCreated", LabOrderCreatedData>;

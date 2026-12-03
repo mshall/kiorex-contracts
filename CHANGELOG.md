@@ -2,6 +2,13 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.34.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Founder decision G-XP-05 (3 Dec 2026, ADR-080 amendment): a Kiorly Clinic (or Nurse) that ordered directly from the Lab receives the same structured values as on the Kiorex relay path, under its own release consent. Nothing removed or renamed; 1.33.0 payloads validate unchanged.
+
+### Changed (additive)
+- `LabStructuredResultsShared.data.consentEvidence.scope` items: `KIORLY_CLINIC_IMPORT` and `KIORLY_NURSE_IMPORT` added beside `KIOREX_VAULT`. A copy sent to the ordering clinic carries `channel` and `scope` = that import channel; a consumer accepts only the scope that names itself. Test `test/lab-1.34.test.ts`.
+
 ## 1.33.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Single communication layer (ADR-101): template catalogue. Cross-product runs showed products building their own keys (`clinic.appointment_reminder_whatsapp`, `lab.push_<id>`) and sending internal ids as variables, which the hub answers with TEMPLATE_UNKNOWN. Decision: ONE template per purpose per product, key `<prefix>.<template>`, the hub chooses the channel rendition; internal ids go in `deepLink.ref`. Nothing removed or renamed; 1.32.0 payloads validate unchanged.
