@@ -4,7 +4,7 @@
     "title": "Kiorly Radiology partner API (Kiorex marketplace)",
     "version": "1.0.0",
     "x-status": "draft",
-    "description": "G-XP-01 decision 2a-A (contracts 1.35.0). Kiorly Radiology publishes this API for Kiorex only: facilities and modalities, services, available slots, book, cancel and booking status. It mirrors the Kiorex ImagingPort. Authentication (decision 2b-A): a Kiorex Passport client-credentials access token (RS256 JWT) checked against the Passport JWKS for issuer, audience `kiorly-radiology`, grant, allow-listed client and scope; no other credential is accepted and an unconfigured centre answers 503 (fail closed). Behind the launch-locked flag `radiology.partner_api` (default off) per organisation. Ids and closed codes only: no patient names, contacts or clinical text in either direction; the patient is the per-centre Kiorex reference (Passport link), never the Passport subject. Booking needs a referral the centre received through its inbox (RadiologyReferralIssued relayed by Kiorex) and the patient's consent token. 1.36.0 (additive): referral relay into the centre's inbox (scope radiology.partner.inbox) and read-through of released reports for a linked patient (scope radiology.partner.reports)."
+    "description": "G-XP-01 decision 2a-A (contracts 1.35.0). Kiorly Radiology publishes this API for Kiorex only: facilities and modalities, services, available slots, book, cancel and booking status. It mirrors the Kiorex ImagingPort. Authentication (decision 2b-A): a Kiorex Passport client-credentials access token (RS256 JWT) checked against the Passport JWKS for issuer, audience `kiorly-radiology`, grant, allow-listed client and scope; no other credential is accepted and an unconfigured centre answers 503 (fail closed). Behind the launch-locked flag `radiology.partner_api` (default off) per organisation. Ids and closed codes only: no patient names, contacts or clinical text in either direction; the patient is the per-centre Kiorex reference (Passport link), never the Passport subject. Booking needs a referral the centre received through its inbox (RadiologyReferralIssued relayed by Kiorex) and the patient's consent token. 1.36.0 (additive): referral relay into the centre's inbox (scope radiology.partner.inbox) and read-through of released reports for a linked patient (scope radiology.partner.reports). 1.39.0 (additive): optional facility licence evidence on Facility (facility licence and radiation licence numbers and their validity dates), exactly as the centre recorded it; Kiorly does not verify it with a regulator. Absent when not recorded."
   },
   "servers": [
     {
@@ -896,6 +896,30 @@
                 "OTHER"
               ]
             }
+          },
+          "licenceNo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9 ./_-]{1,64}$",
+            "description": "Facility (operating) licence number as recorded by the centre (1.39.0)"
+          },
+          "licenceValidUntil": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day the facility licence is valid, as recorded by the centre (1.39.0)"
+          },
+          "radiationLicenceNo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9 ./_-]{1,64}$",
+            "description": "Radiation (ionizing equipment) licence number as recorded by the centre (1.39.0)"
+          },
+          "radiationLicenceValidUntil": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day the radiation licence is valid, as recorded by the centre (1.39.0)"
           }
         }
       },

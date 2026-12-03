@@ -13,7 +13,7 @@ const base = () => ({
 });
 
 describe("single communication layer 1.28.0 (ADR-101, additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38)\./); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38|39)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38|39)\./); });
 
   it("purpose catalogue: unique codes, chains inside the channel list, SAFETY needs a local fallback, MARKETING never fails over", () => {
     const codes = COMMS_PURPOSES.map((p) => p.code);

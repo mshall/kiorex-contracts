@@ -2,6 +2,13 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.39.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Radiology partner API: facility licence evidence for Kiorex ops approval (G-XP-01 follow-up). Nothing removed or renamed; 1.38.0 payloads validate unchanged.
+
+### Added
+- `Facility` (openapi/kiorly-radiology-partner.v1.openapi.json): optional `licenceNo`, `licenceValidUntil` (date), `radiationLicenceNo`, `radiationLicenceValidUntil` (date). Values are what the centre recorded in Kiorly Radiology, never verified with a regulator by Kiorly; each is absent when not recorded. Test `test/radiology-partner-1.39.test.ts`.
+
 ## 1.38.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Patient identity adoption by Kiorly Pharmacy (gap G-P1-07). Nothing removed or renamed; 1.37.0 payloads validate unchanged.
