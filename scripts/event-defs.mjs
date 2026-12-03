@@ -1436,7 +1436,7 @@ export const EVENTS = [
         subject: { type: "object", properties: { type: { type: "string", pattern: "^[A-Za-z_]{2,40}$" }, id: ID }, required: ["type", "id"], additionalProperties: false },
         amountMinor: { type: "integer", minimum: 0, description: "Integer minor units of `currency` (ISO 4217 exponent: JPY 0, EGP 2, KWD 3)." },
         currency: { type: "string", pattern: "^[A-Z]{3}$" },
-        sequence: { type: "integer", minimum: 1 }, occurredAt: TS, ...AGG,
+        sequence: { type: "integer", minimum: 1, description: "One counter per payment across PaymentIntentStatusChanged and PaymentRefundStatusChanged (1.52.0 clarification): apply events in sequence order and ignore one already applied." }, occurredAt: TS, ...AGG,
       },
       required: [...req, "merchantRef", "subject", "amountMinor", "currency", "sequence", "occurredAt"], additionalProperties: false,
     },

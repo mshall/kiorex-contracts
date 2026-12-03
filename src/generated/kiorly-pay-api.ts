@@ -143,10 +143,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Saved methods of a customer for this product scope
-         * @description Planned: not served yet by kiorex-platform (404). Shape reserved so clients and the server converge.
-         */
+        /** Saved methods of one customer (a patient or the billed organisation) in this organisation */
         get: operations["listSavedMethods"];
         put?: never;
         post?: never;
@@ -156,7 +153,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/saved-methods/{savedMethodId}": {
+    "/saved-methods/{savedMethodId}/charges": {
         parameters: {
             query?: never;
             header?: never;
@@ -165,12 +162,26 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post?: never;
-        /**
-         * Revoke a saved method (detaches the provider token)
-         * @description Planned: not served yet by kiorex-platform (404). Shape reserved so clients and the server converge.
-         */
-        delete: operations["deleteSavedMethod"];
+        /** Charge a saved method (CIT or MIT); returns the payment intent */
+        post: operations["chargeSavedMethod"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/saved-methods/{savedMethodId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke a saved method (detaches the provider token) */
+        post: operations["revokeSavedMethod"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -185,11 +196,42 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Create a signed, amount-locked, expiring payment link (and its QR)
-         * @description Planned: not served yet by kiorex-platform (404). Shape reserved so clients and the server converge.
-         */
+        /** Create a signed, amount-locked, expiring payment link and its QR (an Idempotency-Key replay returns the same url) */
         post: operations["createPaymentLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-links/{linkId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a payment link */
+        get: operations["getPaymentLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-links/{linkId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an ACTIVE link (409 LINK_USED or LINK_NOT_CANCELLABLE otherwise) */
+        post: operations["cancelPaymentLink"];
         delete?: never;
         options?: never;
         head?: never;
@@ -377,7 +419,7 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
             method?: components["schemas"]["MethodFamily"] | null;
-            /** @description Served today: redirect, pending, none. The other action types are part of the contract and arrive as methods are enabled. */
+            /** @description Any standard checkout action; the server validates it with validateCheckoutAction (@kiorex/pay-contract) before storing it. */
             nextAction?: components["schemas"]["CheckoutAction"] | null;
             /** @description Attempt summary (no provider or account names). */
             attempts?: {
@@ -431,41 +473,54 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        /** @description Who the saved method belongs to: a patient (Passport subject, active grant required) or the organisation billed (SaaS model C). Exactly one. */
+        Customer: {
+            kiorexPatientRef?: string;
+            orgRef?: string;
+        } & (unknown | unknown);
         SavedMethod: {
             id: string;
-            family: components["schemas"]["MethodFamily"];
-            brand?: string;
-            last4?: string;
-            expiryMonth?: number;
-            expiryYear?: number;
+            methodFamily: components["schemas"]["MethodFamily"];
+            brand?: string | null;
+            last4?: string | null;
+            expMonth?: number | null;
+            expYear?: number | null;
+            mitAllowed: boolean;
             /** @enum {unknown} */
             status: "ACTIVE" | "REQUIRES_REAUTH" | "EXPIRED" | "REVOKED";
-            mitConsent: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SavedMethodList: {
+            savedMethods: components["schemas"]["SavedMethod"][];
+        };
+        ChargeSavedMethodRequest: {
+            orgId: string;
+            customer?: components["schemas"]["Customer"];
+            amount: components["schemas"]["Money"];
+            /**
+             * @description MIT needs the customer's recorded MIT consent (409 MIT_CONSENT_MISSING).
+             * @enum {unknown}
+             */
+            initiator: "CIT" | "MIT";
+            subject: components["schemas"]["Subject"];
+        };
+        RevokeSavedMethodRequest: {
+            orgId: string;
+            customer?: components["schemas"]["Customer"];
         };
         CreatePaymentLinkRequest: {
             merchantRef: components["schemas"]["MerchantRef"];
             subject: components["schemas"]["Subject"];
             amount: components["schemas"]["Money"];
-            /** @enum {unknown} */
-            captureMode?: "AUTO" | "MANUAL";
-            /** @enum {unknown} */
-            context?: "DEPOSIT" | "CLINIC_INVOICE" | "HOME_VISIT" | "FRONT_DESK" | "SAAS_INVOICE" | "ORDER" | "OTHER";
             method?: components["schemas"]["MethodFamily"];
-            customerRef?: string;
-            /** Format: uri */
-            returnUrl?: string;
-            metadata?: {
-                [key: string]: string;
-            };
-            /** Format: date-time */
-            expiresAt?: string;
-            /** @default true */
-            singleUse: boolean;
-            ttlSeconds?: number;
+            expiresInSec?: number;
+        };
+        CancelPaymentLinkRequest: {
+            orgId: string;
         };
         PaymentLink: {
             id: string;
-            intentId: string;
             /** Format: uri */
             url: string;
             qr: {
@@ -476,7 +531,10 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             /** @enum {unknown} */
-            status: "ACTIVE" | "USED" | "EXPIRED" | "CANCELED";
+            status: "ACTIVE" | "USED" | "EXPIRED" | "CANCELLED";
+            amount: components["schemas"]["Money"];
+            subject: components["schemas"]["Subject"];
+            paymentId: string;
         };
         Error: {
             /** @description Known codes: see x-error-codes on the operation responses and ERROR_CODES_BY_STATUS. */
@@ -556,8 +614,17 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND */
+            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PAY_ENVIRONMENT_REFUSED */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -620,7 +687,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND */
+            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -629,7 +696,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN */
+            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -638,8 +705,17 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER */
+            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PAY_ENVIRONMENT_REFUSED */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -701,8 +777,17 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND */
+            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PAY_ENVIRONMENT_REFUSED */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -767,7 +852,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND */
+            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -776,7 +861,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN */
+            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -785,8 +870,17 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER */
+            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PAY_ENVIRONMENT_REFUSED */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -851,7 +945,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND */
+            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -860,7 +954,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN */
+            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -869,8 +963,17 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER */
+            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PAY_ENVIRONMENT_REFUSED */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -935,7 +1038,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND */
+            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -944,7 +1047,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN */
+            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -953,8 +1056,17 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER */
+            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PAY_ENVIRONMENT_REFUSED */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1019,7 +1131,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND */
+            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1028,7 +1140,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN */
+            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1037,8 +1149,17 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER */
+            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PAY_ENVIRONMENT_REFUSED */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1100,8 +1221,17 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND */
+            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PAY_ENVIRONMENT_REFUSED */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1116,7 +1246,9 @@ export interface operations {
             query: {
                 /** @description Organisation the caller acts for (checked against the product key scope: 403 MERCHANT_SCOPE). */
                 orgId: string;
-                customerRef: string;
+                /** @description Exactly one of kiorexPatientRef or payerOrgRef. */
+                kiorexPatientRef?: string;
+                payerOrgRef?: string;
             };
             header?: {
                 "x-correlation-id"?: string;
@@ -1132,9 +1264,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        items: components["schemas"]["SavedMethod"][];
-                    };
+                    "application/json": components["schemas"]["SavedMethodList"];
                 };
             };
             /** @description IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED */
@@ -1164,8 +1294,17 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND */
+            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PAY_ENVIRONMENT_REFUSED */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1175,12 +1314,9 @@ export interface operations {
             };
         };
     };
-    deleteSavedMethod: {
+    chargeSavedMethod: {
         parameters: {
-            query: {
-                /** @description Organisation the caller acts for (checked against the product key scope: 403 MERCHANT_SCOPE). */
-                orgId: string;
-            };
+            query?: never;
             header: {
                 /** @description Required on every POST/DELETE (400 IDEMPOTENCY_KEY_REQUIRED). The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result. */
                 "Idempotency-Key": string;
@@ -1191,7 +1327,104 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChargeSavedMethodRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentIntent"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_* */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description MERCHANT_SCOPE */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PAY_ENVIRONMENT_REFUSED */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    revokeSavedMethod: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on every POST/DELETE (400 IDEMPOTENCY_KEY_REQUIRED). The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result. */
+                "Idempotency-Key": string;
+                "x-correlation-id"?: string;
+            };
+            path: {
+                savedMethodId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeSavedMethodRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -1229,8 +1462,35 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND */
+            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PAY_ENVIRONMENT_REFUSED */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1293,7 +1553,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND */
+            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1302,7 +1562,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN */
+            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1311,8 +1571,182 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER */
+            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PAY_ENVIRONMENT_REFUSED */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPaymentLink: {
+        parameters: {
+            query: {
+                /** @description Organisation the caller acts for (checked against the product key scope: 403 MERCHANT_SCOPE). */
+                orgId: string;
+            };
+            header?: {
+                "x-correlation-id"?: string;
+            };
+            path: {
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentLink"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_* */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description MERCHANT_SCOPE */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PAY_ENVIRONMENT_REFUSED */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    cancelPaymentLink: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required on every POST/DELETE (400 IDEMPOTENCY_KEY_REQUIRED). The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result. */
+                "Idempotency-Key": string;
+                "x-correlation-id"?: string;
+            };
+            path: {
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelPaymentLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentLink"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_* */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description MERCHANT_SCOPE */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description PAY_ENVIRONMENT_REFUSED */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

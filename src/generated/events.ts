@@ -15611,7 +15611,8 @@ export const EVENT_SCHEMAS = {
           },
           "sequence": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "One counter per payment across PaymentIntentStatusChanged and PaymentRefundStatusChanged (1.52.0 clarification): apply events in sequence order and ignore one already applied."
           },
           "occurredAt": {
             "type": "string",
@@ -15772,7 +15773,8 @@ export const EVENT_SCHEMAS = {
           },
           "sequence": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "One counter per payment across PaymentIntentStatusChanged and PaymentRefundStatusChanged (1.52.0 clarification): apply events in sequence order and ignore one already applied."
           },
           "occurredAt": {
             "type": "string",

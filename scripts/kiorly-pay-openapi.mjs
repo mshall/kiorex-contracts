@@ -13,9 +13,10 @@ export const ERROR_CODES_BY_STATUS = {
   400: ["IDEMPOTENCY_KEY_REQUIRED", "INVALID_AMOUNT", "UNSUPPORTED_CURRENCY", "INVALID_QUERY", "REFUND_EXCEEDS_CAPTURE", "PARTIAL_REFUND_NOT_SUPPORTED"],
   401: ["PRODUCT_KEY_REQUIRED", "UNKNOWN_PRODUCT_KEY", "NONCE_REUSED", "HMAC_*"],
   403: ["MERCHANT_SCOPE"],
-  404: ["FEATURE_DISABLED", "PAYMENT_NOT_FOUND", "REFUND_NOT_FOUND"],
-  409: ["IDEMPOTENCY_KEY_REUSED", "NOT_AUTHORIZED", "NOT_CANCELABLE", "NOT_REFUNDABLE", "DISPUTE_OPEN", "PROVIDER_LIFECYCLE", "ADAPTER_UNAVAILABLE", "PROVIDER_ACCOUNT_UNKNOWN"],
-  422: ["MERCHANT_NOT_CONFIGURED", "MERCHANT_NOT_ACTIVE", "NO_ELIGIBLE_PROVIDER"],
+  404: ["FEATURE_DISABLED", "PAYMENT_NOT_FOUND", "REFUND_NOT_FOUND", "SAVED_METHOD_NOT_FOUND", "LINK_NOT_FOUND"],
+  409: ["IDEMPOTENCY_KEY_REUSED", "NOT_AUTHORIZED", "NOT_CANCELABLE", "NOT_REFUNDABLE", "DISPUTE_OPEN", "PROVIDER_LIFECYCLE", "ADAPTER_UNAVAILABLE", "PROVIDER_ACCOUNT_UNKNOWN", "SAVED_METHOD_NOT_ACTIVE", "MIT_CONSENT_MISSING", "CAPABILITY_NOT_AVAILABLE", "LINK_NOT_CANCELLABLE", "LINK_USED"],
+  422: ["MERCHANT_NOT_CONFIGURED", "MERCHANT_NOT_ACTIVE", "MERCHANT_AMBIGUOUS", "NO_ELIGIBLE_PROVIDER"],
+  503: ["PAY_ENVIRONMENT_REFUSED"],
 };
 export const ERROR_CODES = Object.values(ERROR_CODES_BY_STATUS).flat();
 export const CHANNELS = ["web", "ios", "android", "pos"];
@@ -31,7 +32,7 @@ const ts = { type: "string", format: "date-time" };
 const instructions = { type: "object", required: ["en", "ar"], properties: { en: str(), ar: str() }, additionalProperties: false };
 const json = (schema) => ({ "application/json": { schema } });
 const err = (status) => ({ description: ERROR_CODES_BY_STATUS[status].join(", "), content: json(ref("Error")) });
-const errors = { 400: err(400), 401: err(401), 403: err(403), 404: err(404) };
+const errors = { 400: err(400), 401: err(401), 403: err(403), 404: err(404), 503: err(503) };
 const idem = { name: "Idempotency-Key", in: "header", required: true, schema: { type: "string", pattern: "^[A-Za-z0-9_.:-]{8,120}$" }, description: "Required on every POST/DELETE (400 IDEMPOTENCY_KEY_REQUIRED). The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result." };
 const orgQ = { name: "orgId", in: "query", required: true, schema: { type: "string", minLength: 1, maxLength: 128 }, description: "Organisation the caller acts for (checked against the product key scope: 403 MERCHANT_SCOPE)." };
 const corr = { name: "x-correlation-id", in: "header", required: false, schema: { type: "string", pattern: "^[A-Za-z0-9._:-]{8,128}$" } };
@@ -71,7 +72,7 @@ const schemas = {
   PaymentIntent: { type: "object", required: ["id", "status", "amount", "refundedMinor", "captureMode", "subject", "createdAt"], properties: {
     id, status: { enum: INTENT_STATUS }, amount: ref("Money"), refundedMinor: minor, captureMode: { enum: ["AUTO", "MANUAL"] }, subject: ref("Subject"),
     capturedMinor: minor, merchantRef: ref("MerchantRef"), updatedAt: ts,
-    method: { anyOf: [ref("MethodFamily"), { type: "null" }] }, nextAction: { anyOf: [ref("CheckoutAction"), { type: "null" }], description: "Served today: redirect, pending, none. The other action types are part of the contract and arrive as methods are enabled." },
+    method: { anyOf: [ref("MethodFamily"), { type: "null" }] }, nextAction: { anyOf: [ref("CheckoutAction"), { type: "null" }], description: "Any standard checkout action; the server validates it with validateCheckoutAction (@kiorex/pay-contract) before storing it." },
     attempts: { type: "array", description: "Attempt summary (no provider or account names).", items: { type: "object", required: ["seq", "operation", "state"], properties: { seq: { type: "integer", minimum: 1 }, operation: str(), state: str(), failureClass: { anyOf: [{ enum: FAILURE_CLASSES }, { type: "null" }] } } } },
     lastFailure: { type: "object", required: ["failureClass"], properties: { failureClass: { enum: FAILURE_CLASSES }, code: str(), message: instructions } }, createdAt: ts } },
   ConfirmPaymentIntentRequest: { type: "object", required: ["orgId", "method"], properties: { orgId: id, method: ref("MethodFamily"), channel: { enum: CHANNELS }, country: { type: "string", pattern: "^[A-Z]{2}$" } } },
@@ -79,9 +80,14 @@ const schemas = {
   CancelRequest: { type: "object", required: ["orgId"], properties: { orgId: id } },
   CreateRefundRequest: { type: "object", required: ["orgId", "reason"], properties: { orgId: id, amountMinor: { type: "integer", minimum: 1, description: "Absent = the full refundable amount. 400 PARTIAL_REFUND_NOT_SUPPORTED when the provider account cannot refund partially." }, reason: str({ minLength: 1, maxLength: 200 }) } },
   Refund: { type: "object", required: ["id", "paymentId", "amountMinor", "status"], properties: { id, paymentId: id, amountMinor: minor, status: { enum: REFUND_STATUS }, currency: ref("Currency"), reason: str(), createdAt: ts } },
-  SavedMethod: { type: "object", required: ["id", "family", "status", "mitConsent"], properties: { id, family: ref("MethodFamily"), brand: str(), last4: str({ pattern: "^[0-9]{4}$" }), expiryMonth: { type: "integer", minimum: 1, maximum: 12 }, expiryYear: { type: "integer" }, status: { enum: ["ACTIVE", "REQUIRES_REAUTH", "EXPIRED", "REVOKED"] }, mitConsent: { type: "boolean" } } },
-  CreatePaymentLinkRequest: { type: "object", required: ["merchantRef", "subject", "amount"], additionalProperties: false, properties: { merchantRef: ref("MerchantRef"), subject: ref("Subject"), amount: ref("Money"), captureMode: { enum: ["AUTO", "MANUAL"] }, context: { enum: ["DEPOSIT", "CLINIC_INVOICE", "HOME_VISIT", "FRONT_DESK", "SAAS_INVOICE", "ORDER", "OTHER"] }, method: ref("MethodFamily"), customerRef: id, returnUrl: str({ format: "uri" }), metadata: { type: "object", maxProperties: 20, additionalProperties: str({ maxLength: 200 }) }, expiresAt: ts, singleUse: { type: "boolean", default: true }, ttlSeconds: { type: "integer", minimum: 60, maximum: 604800 } } },
-  PaymentLink: { type: "object", required: ["id", "intentId", "url", "qr", "expiresAt", "status"], properties: { id, intentId: id, url: str({ format: "uri" }), qr: { type: "object", required: ["kind", "content"], properties: { kind: { enum: ["PROVIDER", "LINK"] }, content: str() } }, expiresAt: ts, status: { enum: ["ACTIVE", "USED", "EXPIRED", "CANCELED"] } } },
+  Customer: { type: "object", additionalProperties: false, description: "Who the saved method belongs to: a patient (Passport subject, active grant required) or the organisation billed (SaaS model C). Exactly one.", properties: { kiorexPatientRef: str({ pattern: "^kxpr_[A-Za-z0-9_.:-]{1,115}$" }), orgRef: id }, oneOf: [{ required: ["kiorexPatientRef"] }, { required: ["orgRef"] }] },
+  SavedMethod: { type: "object", required: ["id", "methodFamily", "mitAllowed", "status", "createdAt"], properties: { id, methodFamily: ref("MethodFamily"), brand: { type: ["string", "null"] }, last4: { anyOf: [str({ pattern: "^[0-9]{4}$" }), { type: "null" }] }, expMonth: { type: ["integer", "null"], minimum: 1, maximum: 12 }, expYear: { type: ["integer", "null"] }, mitAllowed: { type: "boolean" }, status: { enum: ["ACTIVE", "REQUIRES_REAUTH", "EXPIRED", "REVOKED"] }, createdAt: ts } },
+  SavedMethodList: { type: "object", required: ["savedMethods"], properties: { savedMethods: { type: "array", items: ref("SavedMethod") } } },
+  ChargeSavedMethodRequest: { type: "object", required: ["orgId", "amount", "initiator", "subject"], additionalProperties: false, properties: { orgId: id, customer: ref("Customer"), amount: ref("Money"), initiator: { enum: ["CIT", "MIT"], description: "MIT needs the customer's recorded MIT consent (409 MIT_CONSENT_MISSING)." }, subject: ref("Subject") } },
+  RevokeSavedMethodRequest: { type: "object", required: ["orgId"], additionalProperties: false, properties: { orgId: id, customer: ref("Customer") } },
+  CreatePaymentLinkRequest: { type: "object", required: ["merchantRef", "subject", "amount"], additionalProperties: false, properties: { merchantRef: ref("MerchantRef"), subject: ref("Subject"), amount: ref("Money"), method: ref("MethodFamily"), expiresInSec: { type: "integer", minimum: 300, maximum: 2592000 } } },
+  CancelPaymentLinkRequest: { type: "object", required: ["orgId"], additionalProperties: false, properties: { orgId: id } },
+  PaymentLink: { type: "object", required: ["id", "url", "qr", "expiresAt", "status", "amount", "subject", "paymentId"], properties: { id, url: str({ format: "uri" }), qr: { type: "object", required: ["kind", "content"], properties: { kind: { enum: ["PROVIDER", "LINK"] }, content: str() } }, expiresAt: ts, status: { enum: ["ACTIVE", "USED", "EXPIRED", "CANCELLED"] }, amount: ref("Money"), subject: ref("Subject"), paymentId: id } },
   Error: { type: "object", required: ["code"], properties: { code: str({ pattern: "^[A-Z][A-Z0-9_]{2,63}$", description: "Known codes: see x-error-codes on the operation responses and ERROR_CODES_BY_STATUS." }), message: str(), failureClass: { enum: FAILURE_CLASSES }, decisionId: str({ description: "NO_ELIGIBLE_PROVIDER: the routing decision to look up." }), candidates: { type: "array", description: "NO_ELIGIBLE_PROVIDER: per-candidate exclusion reasons; never account names.", items: { type: "object", properties: { reasons: { type: "array", items: str() } } } }, details: { type: "object" }, correlationId: str() } },
 };
 
@@ -109,9 +115,12 @@ export function buildKiorlyPayOpenApi(version) {
       "/payment-intents/{intentId}/cancel": { post: post("cancelPaymentIntent", "Cancel (void an authorisation or abandon an unpaid intent)", "CancelRequest", "PaymentIntent", [pathId("intentId")]) },
       "/payment-intents/{intentId}/refunds": { post: post("createRefund", "Refund all or part of a captured payment (original provider and account)", "CreateRefundRequest", "Refund", [pathId("intentId")]) },
       "/refunds/{refundId}": { get: get("getRefund", "Read a refund", ref("Refund"), [pathId("refundId"), orgQ]) },
-      "/saved-methods": { get: planned(get("listSavedMethods", "Saved methods of a customer for this product scope", { type: "object", required: ["items"], properties: { items: { type: "array", items: ref("SavedMethod") } } }, [orgQ, { name: "customerRef", in: "query", required: true, schema: id }])) },
-      "/saved-methods/{savedMethodId}": { delete: planned(op("deleteSavedMethod", "Revoke a saved method (detaches the provider token)", { parameters: [pathId("savedMethodId"), orgQ, idem, corr], responses: { 200: { description: "OK", content: json(ref("SavedMethod")) }, ...errors } })) },
-      "/payment-links": { post: planned(post("createPaymentLink", "Create a signed, amount-locked, expiring payment link (and its QR)", "CreatePaymentLinkRequest", "PaymentLink")) },
+      "/saved-methods": { get: get("listSavedMethods", "Saved methods of one customer (a patient or the billed organisation) in this organisation", ref("SavedMethodList"), [orgQ, { name: "kiorexPatientRef", in: "query", required: false, schema: { type: "string", pattern: "^kxpr_[A-Za-z0-9_.:-]{1,115}$" }, description: "Exactly one of kiorexPatientRef or payerOrgRef." }, { name: "payerOrgRef", in: "query", required: false, schema: id }]) },
+      "/saved-methods/{savedMethodId}/charges": { post: post("chargeSavedMethod", "Charge a saved method (CIT or MIT); returns the payment intent", "ChargeSavedMethodRequest", "PaymentIntent", [pathId("savedMethodId")]) },
+      "/saved-methods/{savedMethodId}/revoke": { post: post("revokeSavedMethod", "Revoke a saved method (detaches the provider token)", "RevokeSavedMethodRequest", "SavedMethod", [pathId("savedMethodId")]) },
+      "/payment-links": { post: post("createPaymentLink", "Create a signed, amount-locked, expiring payment link and its QR (an Idempotency-Key replay returns the same url)", "CreatePaymentLinkRequest", "PaymentLink") },
+      "/payment-links/{linkId}": { get: get("getPaymentLink", "Read a payment link", ref("PaymentLink"), [pathId("linkId"), orgQ]) },
+      "/payment-links/{linkId}/cancel": { post: post("cancelPaymentLink", "Cancel an ACTIVE link (409 LINK_USED or LINK_NOT_CANCELLABLE otherwise)", "CancelPaymentLinkRequest", "PaymentLink", [pathId("linkId")]) },
     },
     components: {
       securitySchemes: { productKeyHmac: { type: "apiKey", in: "header", name: "X-Kiorex-Product-Key", description: "Product key plus X-Kiorly-Timestamp (unix ms, +/-5 min), X-Kiorly-Nonce (single use) and X-Kiorly-Signature = base64url(HMAC-SHA256(secret, TIMESTAMP\\nNONCE\\nMETHOD\\nPATH\\nsha256hex(BODY))). Sign with signControlPlaneRequest; PATH includes /api/v1/kiorly-pay/v1." } },

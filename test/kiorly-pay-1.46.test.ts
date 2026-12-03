@@ -23,11 +23,11 @@ describe("1.46.0 (additive) and 1.47.0 (aligned with the served API): Kiorly Pay
     for (const [path, item] of Object.entries<any>(spec.paths)) for (const [method, op] of Object.entries<any>(item)) {
       ids.push(op.operationId);
       if (method !== "get") expect(op.parameters.find((p: any) => p.name === "Idempotency-Key")?.required, `${method} ${path}`).toBe(true);
-      if (path !== "/payment-intents" && path !== "/payment-links") { const inQuery = op.parameters.some((p: any) => p.name === "orgId"); const inBody = !!op.requestBody && JSON.stringify(spec.components.schemas[op.requestBody.content["application/json"].schema.$ref.split("/").pop()].required).includes("orgId"); expect(inQuery || inBody, `orgId on ${method} ${path}`).toBe(true); }
+      if (path !== "/payment-intents" && path !== "/payment-links" && path !== "/saved-methods") { const inQuery = op.parameters.some((p: any) => p.name === "orgId"); const inBody = !!op.requestBody && JSON.stringify(spec.components.schemas[op.requestBody.content["application/json"].schema.$ref.split("/").pop()].required).includes("orgId"); expect(inQuery || inBody, `orgId on ${method} ${path}`).toBe(true); }
     }
     expect(new Set(ids).size).toBe(ids.length);
-    expect(Object.entries<any>(spec.paths).filter(([, i]) => Object.values<any>(i).some((o) => o["x-kiorly-status"] === "planned")).map(([p]) => p)).toEqual(["/saved-methods", "/saved-methods/{savedMethodId}", "/payment-links"]);
-    expect(ids).toEqual(expect.arrayContaining(["listPaymentMethods", "createPaymentIntent", "getPaymentIntent", "confirmPaymentIntent", "capturePaymentIntent", "cancelPaymentIntent", "createRefund", "getRefund", "listSavedMethods", "deleteSavedMethod", "createPaymentLink"]));
+    expect(Object.entries<any>(spec.paths).filter(([, i]) => Object.values<any>(i).some((o) => o["x-kiorly-status"] === "planned")).map(([p]) => p)).toEqual([]); // 1.52.0: links and saved methods are served
+    expect(ids).toEqual(expect.arrayContaining(["getPaymentLink", "cancelPaymentLink", "chargeSavedMethod", "revokeSavedMethod", "listPaymentMethods", "createPaymentIntent", "getPaymentIntent", "confirmPaymentIntent", "capturePaymentIntent", "cancelPaymentIntent", "createRefund", "getRefund", "listSavedMethods", "createPaymentLink"]));
   });
 
   it("schemas compile; amounts are integers; no provider field; actions and errors validate", () => {
@@ -53,6 +53,14 @@ describe("1.46.0 (additive) and 1.47.0 (aligned with the served API): Kiorly Pay
     expect(v("Error")({ code: "NO_ELIGIBLE_PROVIDER", decisionId: "rd_1", candidates: [{ reasons: ["CURRENCY_NOT_SUPPORTED"] }] })).toBe(true);
     expect(v("PaymentIntent")({ id: "pi_1", status: "REQUIRES_ACTION", amount: { amountMinor: 15000, currency: "EGP" }, refundedMinor: 0, captureMode: "AUTO", method: "card", nextAction: { type: "redirect", url: "https://pay.test/x" }, subject: { type: "appointment", id: "a" }, createdAt: "2026-12-03T10:00:00Z", attempts: [{ seq: 1, operation: "createPayment", state: "SUBMITTED", failureClass: null }] })).toBe(true);
     expect(v("Refund")({ id: "rf_1", paymentId: "pi_1", amountMinor: 500, status: "SUCCEEDED" })).toBe(true);
+    expect(v("PaymentLink")({ id: "pl_1", url: "https://pay.test/l/1", qr: { kind: "LINK", content: "https://pay.test/l/1" }, expiresAt: "2026-12-05T10:00:00Z", status: "CANCELLED", amount: { amountMinor: 500, currency: "EGP" }, subject: { type: "invoice", id: "inv_1" }, paymentId: "pi_1" })).toBe(true);
+    expect(v("CreatePaymentLinkRequest")({ merchantRef: { orgId: "o" }, subject: { type: "invoice", id: "i" }, amount: { amountMinor: 1, currency: "EGP" }, expiresInSec: 299 })).toBe(false);
+    const charge = { orgId: "o", customer: { kiorexPatientRef: "kxpr_01" }, amount: { amountMinor: 1, currency: "EGP" }, initiator: "MIT", subject: { type: "renewal", id: "r1" } };
+    expect(v("ChargeSavedMethodRequest")(charge)).toBe(true);
+    expect(v("ChargeSavedMethodRequest")({ ...charge, customer: { kiorexPatientRef: "kxpr_01", orgRef: "org_2" } })).toBe(false);
+    expect(v("ChargeSavedMethodRequest")({ ...charge, customer: { ownerRef: "x" } })).toBe(false);
+    expect(v("SavedMethodList")({ savedMethods: [{ id: "sm_1", methodFamily: "card", brand: "visa", last4: "4242", expMonth: 12, expYear: 2029, mitAllowed: true, status: "ACTIVE", createdAt: "2026-12-04T00:00:00Z" }] })).toBe(true);
+    expect(ERROR_CODES_BY_STATUS[503]).toEqual(["PAY_ENVIRONMENT_REFUSED"]); expect(ERROR_CODES_BY_STATUS[422]).toContain("MERCHANT_AMBIGUOUS");
     expect(v("AvailableMethodsResponse")({ methods: [{ method: "wallet", brandingRequired: ["wallet.apple_pay"] }] })).toBe(true);
     expect(JSON.stringify(spec)).not.toMatch(/paymob|fawry|stripe/i);
     expect(ERROR_CODES).toContain("REFUND_EXCEEDS_CAPTURE"); expect(ERROR_CODES_BY_STATUS[422]).toContain("NO_ELIGIBLE_PROVIDER"); expect(INTENT_STATUS).toContain("UNKNOWN");

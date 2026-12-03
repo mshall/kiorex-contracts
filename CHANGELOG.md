@@ -2,6 +2,20 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.52.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Kiorly Pay WS1: `openapi/kiorly-pay.v1` follows the routes kiorex-platform (WS2) serves at 518c0ed3. Nothing removed that was ever served; 1.51.0 payloads validate unchanged.
+
+### Added (kiorly-pay.v1)
+- Payment links are served: POST `/payment-links` `{merchantRef, subject, amount, method?, expiresInSec? (300-2592000)}` (an Idempotency-Key replay returns the same url), GET `/payment-links/{linkId}?orgId`, POST `/payment-links/{linkId}/cancel {orgId}`. `PaymentLink` = `{id, url, qr, expiresAt, status (ACTIVE, USED, EXPIRED, CANCELLED), amount, subject, paymentId}`. The planned 1.48.0 link shape (`singleUse`, `ttlSeconds`, `intentId`, `CANCELED`) was never served and is replaced.
+- Saved methods are served: GET `/saved-methods?orgId&kiorexPatientRef=|payerOrgRef=` returns `{savedMethods: [{id, methodFamily, brand, last4, expMonth, expYear, mitAllowed, status, createdAt}]}`; POST `/saved-methods/{id}/charges {orgId, customer?, amount, initiator CIT|MIT, subject}` returns the intent; POST `/saved-methods/{id}/revoke {orgId, customer?}`. The planned DELETE route is replaced by revoke.
+- `Customer` `{kiorexPatientRef}` (a patient owned by the Passport subject, active grant required) or `{orgRef}` (the organisation billed, model C), exactly one.
+- Error codes: 404 SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND; 409 SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED; 422 MERCHANT_AMBIGUOUS (send merchantId); 503 PAY_ENVIRONMENT_REFUSED.
+- `nextAction` may be any standard checkout action (validated by the server with `validateCheckoutAction`).
+
+### Clarified (events)
+- `sequence` is one counter per payment across `PaymentIntentStatusChanged` and `PaymentRefundStatusChanged`.
+
 ## 1.51.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Kiorly Pay WS5 for Kiorly Pharmacy. Nothing removed or renamed; 1.50.0 payloads validate unchanged.

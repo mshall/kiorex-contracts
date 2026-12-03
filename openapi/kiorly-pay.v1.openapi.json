@@ -3,7 +3,7 @@
   "info": {
     "title": "Kiorly Pay product payment API",
     "version": "1.0.0",
-    "x-contracts-version": "1.49.0",
+    "x-contracts-version": "1.52.0",
     "description": "The only way products (Kiorex marketplace, Clinic, Nurse, Pharmacy, Lab, Radiology, Dental, staff app) take payments. Owned by the Kiorly Pay orchestration core in kiorex-platform. Products send a merchant reference, a subject, an amount in integer minor units and a method family; they never name a provider or hold provider credentials. Fulfil only on SUCCEEDED (or AUTHORIZED with MANUAL capture) as returned by this API or the PaymentIntentStatusChanged event; never on a redirect return. Typed client: @kiorex/pay-contract/client."
   },
   "servers": [
@@ -130,7 +130,17 @@
             }
           },
           "404": {
-            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAY_ENVIRONMENT_REFUSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -222,7 +232,7 @@
             }
           },
           "404": {
-            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -232,7 +242,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN",
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED",
             "content": {
               "application/json": {
                 "schema": {
@@ -242,7 +252,17 @@
             }
           },
           "422": {
-            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER",
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAY_ENVIRONMENT_REFUSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -334,7 +354,17 @@
             }
           },
           "404": {
-            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAY_ENVIRONMENT_REFUSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -435,7 +465,7 @@
             }
           },
           "404": {
-            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -445,7 +475,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN",
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED",
             "content": {
               "application/json": {
                 "schema": {
@@ -455,7 +485,17 @@
             }
           },
           "422": {
-            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER",
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAY_ENVIRONMENT_REFUSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -556,7 +596,7 @@
             }
           },
           "404": {
-            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -566,7 +606,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN",
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED",
             "content": {
               "application/json": {
                 "schema": {
@@ -576,7 +616,17 @@
             }
           },
           "422": {
-            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER",
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAY_ENVIRONMENT_REFUSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -677,7 +727,7 @@
             }
           },
           "404": {
-            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -687,7 +737,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN",
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED",
             "content": {
               "application/json": {
                 "schema": {
@@ -697,7 +747,17 @@
             }
           },
           "422": {
-            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER",
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAY_ENVIRONMENT_REFUSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -798,7 +858,7 @@
             }
           },
           "404": {
-            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -808,7 +868,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN",
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED",
             "content": {
               "application/json": {
                 "schema": {
@@ -818,7 +878,17 @@
             }
           },
           "422": {
-            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER",
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAY_ENVIRONMENT_REFUSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -910,7 +980,17 @@
             }
           },
           "404": {
-            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAY_ENVIRONMENT_REFUSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -925,7 +1005,7 @@
     "/saved-methods": {
       "get": {
         "operationId": "listSavedMethods",
-        "summary": "Saved methods of a customer for this product scope",
+        "summary": "Saved methods of one customer (a patient or the billed organisation) in this organisation",
         "tags": [
           "Kiorly Pay"
         ],
@@ -942,9 +1022,19 @@
             "description": "Organisation the caller acts for (checked against the product key scope: 403 MERCHANT_SCOPE)."
           },
           {
-            "name": "customerRef",
+            "name": "kiorexPatientRef",
             "in": "query",
-            "required": true,
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^kxpr_[A-Za-z0-9_.:-]{1,115}$"
+            },
+            "description": "Exactly one of kiorexPatientRef or payerOrgRef."
+          },
+          {
+            "name": "payerOrgRef",
+            "in": "query",
+            "required": false,
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
@@ -966,18 +1056,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "items"
-                  ],
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/SavedMethod"
-                      }
-                    }
-                  }
+                  "$ref": "#/components/schemas/SavedMethodList"
                 }
               }
             }
@@ -1013,7 +1092,17 @@
             }
           },
           "404": {
-            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAY_ENVIRONMENT_REFUSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1022,15 +1111,13 @@
               }
             }
           }
-        },
-        "x-kiorly-status": "planned",
-        "description": "Planned: not served yet by kiorex-platform (404). Shape reserved so clients and the server converge."
+        }
       }
     },
-    "/saved-methods/{savedMethodId}": {
-      "delete": {
-        "operationId": "deleteSavedMethod",
-        "summary": "Revoke a saved method (detaches the provider token)",
+    "/saved-methods/{savedMethodId}/charges": {
+      "post": {
+        "operationId": "chargeSavedMethod",
+        "summary": "Charge a saved method (CIT or MIT); returns the payment intent",
         "tags": [
           "Kiorly Pay"
         ],
@@ -1043,17 +1130,6 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
             }
-          },
-          {
-            "name": "orgId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "description": "Organisation the caller acts for (checked against the product key scope: 403 MERCHANT_SCOPE)."
           },
           {
             "name": "Idempotency-Key",
@@ -1075,6 +1151,147 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargeSavedMethodRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentIntent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_*",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "MERCHANT_SCOPE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAY_ENVIRONMENT_REFUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/saved-methods/{savedMethodId}/revoke": {
+      "post": {
+        "operationId": "revokeSavedMethod",
+        "summary": "Revoke a saved method (detaches the provider token)",
+        "tags": [
+          "Kiorly Pay"
+        ],
+        "parameters": [
+          {
+            "name": "savedMethodId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{8,120}$"
+            },
+            "description": "Required on every POST/DELETE (400 IDEMPOTENCY_KEY_REQUIRED). The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeSavedMethodRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -1117,7 +1334,37 @@
             }
           },
           "404": {
-            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAY_ENVIRONMENT_REFUSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1126,15 +1373,13 @@
               }
             }
           }
-        },
-        "x-kiorly-status": "planned",
-        "description": "Planned: not served yet by kiorex-platform (404). Shape reserved so clients and the server converge."
+        }
       }
     },
     "/payment-links": {
       "post": {
         "operationId": "createPaymentLink",
-        "summary": "Create a signed, amount-locked, expiring payment link (and its QR)",
+        "summary": "Create a signed, amount-locked, expiring payment link and its QR (an Idempotency-Key replay returns the same url)",
         "tags": [
           "Kiorly Pay"
         ],
@@ -1211,7 +1456,7 @@
             }
           },
           "404": {
-            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND",
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -1221,7 +1466,7 @@
             }
           },
           "409": {
-            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN",
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1231,7 +1476,17 @@
             }
           },
           "422": {
-            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, NO_ELIGIBLE_PROVIDER",
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAY_ENVIRONMENT_REFUSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1240,9 +1495,240 @@
               }
             }
           }
+        }
+      }
+    },
+    "/payment-links/{linkId}": {
+      "get": {
+        "operationId": "getPaymentLink",
+        "summary": "Read a payment link",
+        "tags": [
+          "Kiorly Pay"
+        ],
+        "parameters": [
+          {
+            "name": "linkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
+            }
+          },
+          {
+            "name": "orgId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Organisation the caller acts for (checked against the product key scope: 403 MERCHANT_SCOPE)."
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_*",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "MERCHANT_SCOPE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAY_ENVIRONMENT_REFUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payment-links/{linkId}/cancel": {
+      "post": {
+        "operationId": "cancelPaymentLink",
+        "summary": "Cancel an ACTIVE link (409 LINK_USED or LINK_NOT_CANCELLABLE otherwise)",
+        "tags": [
+          "Kiorly Pay"
+        ],
+        "parameters": [
+          {
+            "name": "linkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{8,120}$"
+            },
+            "description": "Required on every POST/DELETE (400 IDEMPOTENCY_KEY_REQUIRED). The same key with a different body is refused 409 IDEMPOTENCY_KEY_REUSED; the same key and body returns the first result."
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelPaymentLinkRequest"
+              }
+            }
+          }
         },
-        "x-kiorly-status": "planned",
-        "description": "Planned: not served yet by kiorex-platform (404). Shape reserved so clients and the server converge."
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "IDEMPOTENCY_KEY_REQUIRED, INVALID_AMOUNT, UNSUPPORTED_CURRENCY, INVALID_QUERY, REFUND_EXCEEDS_CAPTURE, PARTIAL_REFUND_NOT_SUPPORTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "PRODUCT_KEY_REQUIRED, UNKNOWN_PRODUCT_KEY, NONCE_REUSED, HMAC_*",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "MERCHANT_SCOPE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "FEATURE_DISABLED, PAYMENT_NOT_FOUND, REFUND_NOT_FOUND, SAVED_METHOD_NOT_FOUND, LINK_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED, NOT_AUTHORIZED, NOT_CANCELABLE, NOT_REFUNDABLE, DISPUTE_OPEN, PROVIDER_LIFECYCLE, ADAPTER_UNAVAILABLE, PROVIDER_ACCOUNT_UNKNOWN, SAVED_METHOD_NOT_ACTIVE, MIT_CONSENT_MISSING, CAPABILITY_NOT_AVAILABLE, LINK_NOT_CANCELLABLE, LINK_USED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "MERCHANT_NOT_CONFIGURED, MERCHANT_NOT_ACTIVE, MERCHANT_AMBIGUOUS, NO_ELIGIBLE_PROVIDER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PAY_ENVIRONMENT_REFUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -1844,7 +2330,7 @@
                 "type": "null"
               }
             ],
-            "description": "Served today: redirect, pending, none. The other action types are part of the contract and arrive as methods are enabled."
+            "description": "Any standard checkout action; the server validates it with validateCheckoutAction (@kiorex/pay-contract) before storing it."
           },
           "attempts": {
             "type": "array",
@@ -2058,36 +2544,83 @@
           }
         }
       },
+      "Customer": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Who the saved method belongs to: a patient (Passport subject, active grant required) or the organisation billed (SaaS model C). Exactly one.",
+        "properties": {
+          "kiorexPatientRef": {
+            "type": "string",
+            "pattern": "^kxpr_[A-Za-z0-9_.:-]{1,115}$"
+          },
+          "orgRef": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "kiorexPatientRef"
+            ]
+          },
+          {
+            "required": [
+              "orgRef"
+            ]
+          }
+        ]
+      },
       "SavedMethod": {
         "type": "object",
         "required": [
           "id",
-          "family",
+          "methodFamily",
+          "mitAllowed",
           "status",
-          "mitConsent"
+          "createdAt"
         ],
         "properties": {
           "id": {
             "type": "string",
             "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           },
-          "family": {
+          "methodFamily": {
             "$ref": "#/components/schemas/MethodFamily"
           },
           "brand": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "last4": {
-            "type": "string",
-            "pattern": "^[0-9]{4}$"
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
-          "expiryMonth": {
-            "type": "integer",
+          "expMonth": {
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 1,
             "maximum": 12
           },
-          "expiryYear": {
-            "type": "integer"
+          "expYear": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "mitAllowed": {
+            "type": "boolean"
           },
           "status": {
             "enum": [
@@ -2097,8 +2630,71 @@
               "REVOKED"
             ]
           },
-          "mitConsent": {
-            "type": "boolean"
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SavedMethodList": {
+        "type": "object",
+        "required": [
+          "savedMethods"
+        ],
+        "properties": {
+          "savedMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SavedMethod"
+            }
+          }
+        }
+      },
+      "ChargeSavedMethodRequest": {
+        "type": "object",
+        "required": [
+          "orgId",
+          "amount",
+          "initiator",
+          "subject"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/Customer"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "initiator": {
+            "enum": [
+              "CIT",
+              "MIT"
+            ],
+            "description": "MIT needs the customer's recorded MIT consent (409 MIT_CONSENT_MISSING)."
+          },
+          "subject": {
+            "$ref": "#/components/schemas/Subject"
+          }
+        }
+      },
+      "RevokeSavedMethodRequest": {
+        "type": "object",
+        "required": [
+          "orgId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/Customer"
           }
         }
       },
@@ -2120,54 +2716,26 @@
           "amount": {
             "$ref": "#/components/schemas/Money"
           },
-          "captureMode": {
-            "enum": [
-              "AUTO",
-              "MANUAL"
-            ]
-          },
-          "context": {
-            "enum": [
-              "DEPOSIT",
-              "CLINIC_INVOICE",
-              "HOME_VISIT",
-              "FRONT_DESK",
-              "SAAS_INVOICE",
-              "ORDER",
-              "OTHER"
-            ]
-          },
           "method": {
             "$ref": "#/components/schemas/MethodFamily"
           },
-          "customerRef": {
+          "expiresInSec": {
+            "type": "integer",
+            "minimum": 300,
+            "maximum": 2592000
+          }
+        }
+      },
+      "CancelPaymentLinkRequest": {
+        "type": "object",
+        "required": [
+          "orgId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "orgId": {
             "type": "string",
             "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
-          },
-          "returnUrl": {
-            "type": "string",
-            "format": "uri"
-          },
-          "metadata": {
-            "type": "object",
-            "maxProperties": 20,
-            "additionalProperties": {
-              "type": "string",
-              "maxLength": 200
-            }
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "singleUse": {
-            "type": "boolean",
-            "default": true
-          },
-          "ttlSeconds": {
-            "type": "integer",
-            "minimum": 60,
-            "maximum": 604800
           }
         }
       },
@@ -2175,18 +2743,16 @@
         "type": "object",
         "required": [
           "id",
-          "intentId",
           "url",
           "qr",
           "expiresAt",
-          "status"
+          "status",
+          "amount",
+          "subject",
+          "paymentId"
         ],
         "properties": {
           "id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
-          },
-          "intentId": {
             "type": "string",
             "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           },
@@ -2221,8 +2787,18 @@
               "ACTIVE",
               "USED",
               "EXPIRED",
-              "CANCELED"
+              "CANCELLED"
             ]
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/Subject"
+          },
+          "paymentId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,120}$"
           }
         }
       },
