@@ -7,7 +7,7 @@ const NEW = ["PatientRegistrationStarted", "PatientRegistrationCompleted", "Pati
 const FLAGS_NEW = ["patients.identity_match", "patients.self_registration", "patients.voice_draft", "patients.id_ocr_draft", "patients.kiosk", "patients.whatsapp_onboarding", "patients.offline_drafts", "patients.onboarding_analytics", "kiorex.health_passport"];
 
 describe("Patient identity contract additions 1.21.0 (additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52)\./); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53)\./); });
   it("events are indexed with schema and example", () => {
     const idx = json("events/index.json").events as any[];
     for (const t of NEW) {

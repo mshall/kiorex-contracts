@@ -76,6 +76,7 @@ describe("flag catalogue (KX-08 §09)", () => {
       "radiology.kiorly_pay",
       "dental.kiorly_pay",
       "pharmacy.kiorly_pay",
+      "clinic.kiorly_pay_gateway",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -124,6 +125,7 @@ describe("flag catalogue (KX-08 §09)", () => {
       "radiology.kiorly_pay",
       "dental.kiorly_pay",
       "pharmacy.kiorly_pay",
+      "clinic.kiorly_pay_gateway",
       // 1.13.2 (Kiorly Pay screens, funds-flow sign-off)
       "clinic.pay_collections",
       // 1.20.0 Kiorly Dental

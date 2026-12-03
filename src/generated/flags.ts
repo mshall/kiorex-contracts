@@ -70,6 +70,23 @@ export const FLAG_CATALOGUE = [
     "keyPattern": false
   },
   {
+    "key": "clinic.kiorly_pay_gateway",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "New hosted-checkout invoice payments use the Clinic's existing gateway path exactly as today; nothing goes through Kiorly Pay. Payments already made through Kiorly Pay stay serviceable: their signed callbacks are applied and their refunds go through Kiorly Pay",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder enables per organisation once kiorex-platform serves the product API (KX_PAY_ORCHESTRATION), the control plane has an ACTIVE merchant for the clinic, the Clinic product key and callback secret are set as secret references, and a sandbox run is on file (NEEDS_HUMAN)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Kiorly Pay WS5 (contracts 1.53.0). The Clinic reads this key as KIORLY_PAY_FLAG (billing-platform/kiorly-payment.service.ts); it was used in code before it was catalogued, so Kiorex could not record its gate (404 FLAG_NOT_FOUND). Thin client of the product API; state only from signed callbacks."
+  },
+  {
     "key": "whatsapp_reminders",
     "product": "kiorly-clinic",
     "scopes": [
@@ -2390,6 +2407,7 @@ export const FLAG_KEYS = [
   "clinic.kiorex_listing",
   "clinic.commission_settlement",
   "clinic.kiorly_pay_deposits",
+  "clinic.kiorly_pay_gateway",
   "whatsapp_reminders",
   "clinic.whatsapp_inbound",
   "instapay",
@@ -2533,6 +2551,7 @@ export const FLAGS = {
   CLINIC_KIOREX_LISTING: "clinic.kiorex_listing",
   CLINIC_COMMISSION_SETTLEMENT: "clinic.commission_settlement",
   CLINIC_KIORLY_PAY_DEPOSITS: "clinic.kiorly_pay_deposits",
+  CLINIC_KIORLY_PAY_GATEWAY: "clinic.kiorly_pay_gateway",
   WHATSAPP_REMINDERS: "whatsapp_reminders",
   CLINIC_WHATSAPP_INBOUND: "clinic.whatsapp_inbound",
   INSTAPAY: "instapay",

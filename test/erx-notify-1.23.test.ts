@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { CONTRACTS_VERSION, validateEvent } from "../src/index.js";
 const json = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
 describe("eRx notifications 1.23.0 (additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53)\.\d+$/); });
   it("PrescriptionPharmacyChosen example validates; required fields and the closed kind are enforced", () => {
     const ex = json("events/examples/PrescriptionPharmacyChosen.example.json");
     expect(validateEvent("PrescriptionPharmacyChosen", ex).valid).toBe(true);

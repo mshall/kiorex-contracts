@@ -2,6 +2,13 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.53.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Kiorly Pay WS5 for Kiorly Clinic. Nothing removed or renamed; 1.52.0 payloads validate unchanged.
+
+### Added
+- Flag `clinic.kiorly_pay_gateway` (kiorly-clinic, Launch-locked, default OFF): new hosted-checkout invoice payments through the Kiorly Pay product API. The Clinic already reads this key (KIORLY_PAY_FLAG); cataloguing it lets Kiorex record its gate (it answered 404 FLAG_NOT_FOUND).
+
 ## 1.52.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Kiorly Pay WS1: `openapi/kiorly-pay.v1` follows the routes kiorex-platform (WS2) serves at 518c0ed3. Nothing removed that was ever served; 1.51.0 payloads validate unchanged.

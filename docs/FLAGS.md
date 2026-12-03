@@ -7,6 +7,7 @@ Snapshot of `flags/catalogue.json` (KX-08 section 09; default state **ON**). Rul
 | `clinic.kiorex_listing` | kiorly-clinic | Module | global, market, org | `kiorex.marketplace` | no | Listings PAUSED on Kiorex; confirmed bookings honoured; booking link still works |
 | `clinic.commission_settlement` | kiorly-clinic | Commercial | global, market | `clinic.kiorex_listing` | no | New commission charges stop; invoices = subscription only; confirmed charges still settle |
 | `clinic.kiorly_pay_deposits` | kiorly-clinic | Commercial | global, market, org |  | no | No new deposit requirements or links; existing deposits refund/convert per policy |
+| `clinic.kiorly_pay_gateway` | kiorly-clinic | Launch-locked | global, market, org |  | yes | New hosted-checkout invoice payments use the Clinic's existing gateway path; payments already made through Kiorly Pay stay serviceable |
 | `whatsapp_reminders` | kiorly-clinic | Integration | global, market, org |  | no | Reminders stop; manual call list shown |
 | `clinic.whatsapp_inbound` | kiorly-clinic | Integration | global, market, org | `whatsapp_reminders` | no | Replies no longer change appointments; routed to inbox |
 | `instapay` | kiorly-clinic | Integration | global, market, org |  | no | Method hidden at cashier; cash and other methods remain |
