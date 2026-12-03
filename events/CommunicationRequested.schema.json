@@ -148,7 +148,8 @@
               "WHATSAPP",
               "SMS",
               "EMAIL",
-              "PUSH"
+              "PUSH",
+              "WEB_PUSH"
             ]
           },
           "minItems": 1,

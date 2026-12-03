@@ -13,7 +13,7 @@ const base = () => ({
 });
 
 describe("single communication layer 1.28.0 (ADR-101, additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38|39)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38|39)\./); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38|39|40)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38|39|40)\./); });
 
   it("purpose catalogue: unique codes, chains inside the channel list, SAFETY needs a local fallback, MARKETING never fails over", () => {
     const codes = COMMS_PURPOSES.map((p) => p.code);
@@ -145,5 +145,41 @@ describe("1.33.0 template catalogue (additive): one key per purpose per product,
     expect(checkTemplateVariables("clinic.appointment_reminder", "APPOINTMENT_REMINDER", { org: "A", date: "d", time: "t", appointmentId: "appt_1" })!.code).toBe("TEMPLATE_VARIABLE_NOT_ALLOWED");
     expect(checkTemplateVariables("pharmacy.otp", "OTP", { code: "12-34" })!.code).toBe("TEMPLATE_VARIABLE_NOT_ALLOWED");
     expect(checkTemplateVariables("pharmacy.supplier_order", "SUPPLIER_ORDER", { org: "Delta Pharmacy", reference: "PO-1042" })).toBeNull();
+  });
+});
+
+describe("1.40.0 WEB_PUSH channel (additive): subscriptions in the signed request only, opaque refs in events", () => {
+  const sub = { subscriptionRef: "psub_01JF9B0001", endpoint: "https://fcm.googleapis.com/fcm/send/abc123", keys: { p256dh: "B".repeat(87), auth: "A".repeat(22) } };
+  const staff = { idempotencyKey: "alert_01JF9B:staff:1", orgId: "org_1", purpose: "STAFF_ALERT", templateKey: "clinic.staff_alert", recipient: { ref: "usr_1", kind: "STAFF", webPush: [sub] }, variables: { org: "Al Nour", count: 3 }, consent: { basis: "TRANSACTIONAL" } };
+  it("channel and chains: WEB_PUSH right after PUSH for the push purposes, nowhere else", () => {
+    expect(COMMS_CHANNELS).toContain("WEB_PUSH");
+    for (const p of COMMS_PURPOSES) {
+      const i = (p.chain as readonly string[]).indexOf("WEB_PUSH");
+      if (["RESULT_READY", "ORDER_UPDATE", "PRESCRIPTION_UPDATE", "SAFETY_ALERT", "STAFF_ALERT"].includes(p.code)) expect(i, p.code).toBe((p.chain as readonly string[]).indexOf("PUSH") + 1);
+      else expect(i, p.code).toBe(-1);
+    }
+  });
+  it("a web-push-only staff request is valid and reachable; bad endpoint, http, raw extra fields and too many subscriptions are refused", () => {
+    expect(validateCommunicationRequest(staff, { product: "kiorly-clinic", now: NOW })).toEqual({ valid: true, errors: [] });
+    expect(validateCommunicationRequest({ ...staff, channels: ["WEB_PUSH"] }, { product: "kiorly-clinic", now: NOW }).valid).toBe(true);
+    const bad = (w: unknown) => validateCommunicationRequest({ ...staff, recipient: { ...staff.recipient, webPush: w } }, { now: NOW }).code;
+    expect(bad([{ ...sub, endpoint: "http://insecure.example/x" }])).toBe("VALIDATION_FAILED");
+    expect(bad([{ ...sub, keys: { p256dh: "short", auth: "A".repeat(22) } }])).toBe("VALIDATION_FAILED");
+    expect(bad([{ ...sub, userAgent: "x" }])).toBe("VALIDATION_FAILED");
+    expect(bad(Array.from({ length: 11 }, (_, i) => ({ ...sub, subscriptionRef: `psub_${i}` })))).toBe("VALIDATION_FAILED");
+    expect(validateCommunicationRequest({ ...staff, purpose: "OTP", templateKey: "clinic.otp", variables: { code: "123456" }, consent: { basis: "SECURITY" }, channels: ["WEB_PUSH"] }, { now: NOW }).code).toBe("CHANNEL_NOT_ALLOWED");
+  });
+  it("events: Delivered accepts WEB_PUSH; Failed carries deadSubscriptionRefs but never an endpoint or keys", () => {
+    const del = json("events/examples/CommunicationDelivered.example.json");
+    expect(validateEvent("CommunicationDelivered", { ...del, data: { ...del.data, channel: "WEB_PUSH" } }).valid).toBe(true);
+    const failed = json("events/examples/CommunicationFailed.example.json");
+    expect(validateEvent("CommunicationFailed", { ...failed, data: { ...failed.data, lastChannel: "WEB_PUSH", deadSubscriptionRefs: ["psub_01JF9B0001"] } }).valid).toBe(true);
+    expect(validateEvent("CommunicationFailed", { ...failed, data: { ...failed.data, endpoint: sub.endpoint } }).valid).toBe(false);
+    expect(validateEvent("CommunicationFailed", { ...failed, data: { ...failed.data, deadSubscriptionRefs: [{ endpoint: sub.endpoint }] } }).valid).toBe(false);
+  });
+  it("flag kiorex.comms_web_push is launch-locked and depends on the ingress flag", () => {
+    const f = FLAG_CATALOGUE.find((x) => x.key === "kiorex.comms_web_push")!;
+    expect(f.launchLocked).toBe(true);
+    expect(f.dependsOn as readonly string[]).toContain("kiorex.comms_ingress");
   });
 });

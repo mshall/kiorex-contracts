@@ -46,6 +46,7 @@
             "SMS",
             "EMAIL",
             "PUSH",
+            "WEB_PUSH",
             "ALL"
           ]
         },

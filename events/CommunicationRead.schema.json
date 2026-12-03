@@ -71,7 +71,8 @@
             "WHATSAPP",
             "SMS",
             "EMAIL",
-            "PUSH"
+            "PUSH",
+            "WEB_PUSH"
           ]
         },
         "readAt": {

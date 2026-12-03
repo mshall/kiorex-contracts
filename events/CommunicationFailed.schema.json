@@ -92,7 +92,8 @@
               "WHATSAPP",
               "SMS",
               "EMAIL",
-              "PUSH"
+              "PUSH",
+              "WEB_PUSH"
             ]
           },
           "maxItems": 4
@@ -102,7 +103,8 @@
             "WHATSAPP",
             "SMS",
             "EMAIL",
-            "PUSH"
+            "PUSH",
+            "WEB_PUSH"
           ]
         },
         "resubmittable": {
@@ -118,6 +120,16 @@
           },
           "maxItems": 10,
           "description": "Product deviceRefs whose push token the provider declared dead; the product revokes them."
+        },
+        "deadSubscriptionRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 10,
+          "description": "Product subscriptionRefs whose browser Web Push subscription the push service declared gone (404/410); the product deletes them (1.40.0, additive)."
         },
         "failedAt": {
           "type": "string",

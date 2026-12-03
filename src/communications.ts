@@ -43,7 +43,7 @@ export interface CommsCheck { valid: boolean; errors: string[]; code?: CommsErro
 export function validateCommunicationRequest(body: unknown, o: { product?: string; now?: number } = {}): CommsCheck {
   const v = validators().req;
   if (!v(body)) return { valid: false, errors: (v.errors ?? []).map(fmt), code: "VALIDATION_FAILED" };
-  const r = body as { purpose: string; channels?: string[]; consent: { basis: string }; recipient: { phone?: string; email?: string; push?: unknown[]; contactRef?: string; subjectRef?: string }; notBefore?: string; expiresAt?: string };
+  const r = body as { purpose: string; channels?: string[]; consent: { basis: string }; recipient: { phone?: string; email?: string; push?: unknown[]; webPush?: unknown[]; contactRef?: string; subjectRef?: string }; notBefore?: string; expiresAt?: string };
   const p = purposeOf(r.purpose)!;
   if (o.product && !(p.products as readonly string[]).includes(o.product)) return { valid: false, errors: [`/purpose not allowed for ${o.product}`], code: "PURPOSE_NOT_ALLOWED" };
   const outside = (r.channels ?? []).filter((c) => !(p.chain as readonly string[]).includes(c));
@@ -51,7 +51,7 @@ export function validateCommunicationRequest(body: unknown, o: { product?: strin
   if (p.consent === "OPT_IN_REQUIRED" && r.consent.basis !== "OPTED_IN") return { valid: false, errors: ["/consent/basis must be OPTED_IN"], code: "CONSENT_REQUIRED" };
   if (p.class === "SAFETY" && r.consent.basis !== "SAFETY") return { valid: false, errors: ["/consent/basis must be SAFETY"], code: "CONSENT_REQUIRED" };
   const rc = r.recipient;
-  if (!rc.phone && !rc.email && !(rc.push?.length) && !rc.contactRef && !rc.subjectRef) return { valid: false, errors: ["/recipient has no contact point, contactRef or subjectRef"], code: "RECIPIENT_UNREACHABLE" };
+  if (!rc.phone && !rc.email && !(rc.push?.length) && !(rc.webPush?.length) && !rc.contactRef && !rc.subjectRef) return { valid: false, errors: ["/recipient has no contact point, contactRef or subjectRef"], code: "RECIPIENT_UNREACHABLE" };
   const now = o.now ?? Date.now();
   if (r.expiresAt && (Date.parse(r.expiresAt) <= now || (r.notBefore && Date.parse(r.expiresAt) <= Date.parse(r.notBefore)))) return { valid: false, errors: ["/expiresAt in the past or before notBefore"], code: "EXPIRED" };
   return { valid: true, errors: [] };

@@ -6,7 +6,7 @@ const json = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.me
 const NEW = ["RadiologyReferralIssued", "RadiologyReferralCancelled", "RadiologyReferralSuperseded", "RadiologyReportReleased", "RadiologyCriticalFindingEscalated"];
 
 describe("Radiology programme contract additions 1.19.0 (additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40)\.\d+$/); });
   it("events are indexed with schema and example", () => {
     const idx = json("events/index.json").events ?? json("events/index.json");
     for (const t of NEW) {

@@ -3,8 +3,8 @@
   "x-status": "draft",
   "info": {
     "title": "Kiorex Communications API (single communication layer)",
-    "version": "1.0.0",
-    "description": "ADR-101 (contracts 1.34.0). The Kiorex MessagingHub is the ONLY sender of SMS, WhatsApp, e-mail and push for every product. Products call it with a signed request (or emit CommunicationRequested through their outbox), keep a durable outbox so they work while Kiorex is unreachable, and keep a LOCAL in-app/staff-dashboard fallback for SAFETY_ALERT. Signing is the existing product-key scheme (signControlPlaneRequest in @kiorex/contracts; @kiorex/engines commsClient): base64url(HMAC-SHA256(secret, TIMESTAMP\\nNONCE\\nMETHOD\\nPATH\\nsha256hex(BODY))), PATH without the query string, the secret never sent; 5 minute window; nonces are single-use. Status callbacks to the product use the webhook scheme (signWebhook). Products send a template key and typed variables, never rendered text or clinical content; events carry opaque ids only. Provider accounts and secrets exist in exactly one place: the hub's per-environment channel document and secret store."
+    "version": "1.1.0",
+    "description": "ADR-101 (first published in contracts 1.28.0; template catalogue 1.33.0; WEB_PUSH channel 1.40.0). This label is fixed on purpose so a contracts release does not rewrite it. The Kiorex MessagingHub is the ONLY sender of SMS, WhatsApp, e-mail and push for every product. Products call it with a signed request (or emit CommunicationRequested through their outbox), keep a durable outbox so they work while Kiorex is unreachable, and keep a LOCAL in-app/staff-dashboard fallback for SAFETY_ALERT. Signing is the existing product-key scheme (signControlPlaneRequest in @kiorex/contracts; @kiorex/engines commsClient): base64url(HMAC-SHA256(secret, TIMESTAMP\\nNONCE\\nMETHOD\\nPATH\\nsha256hex(BODY))), PATH without the query string, the secret never sent; 5 minute window; nonces are single-use. Status callbacks to the product use the webhook scheme (signWebhook). Products send a template key and typed variables, never rendered text or clinical content; events carry opaque ids only. Provider accounts and secrets exist in exactly one place: the hub's per-environment channel document and secret store."
   },
   "servers": [
     {
@@ -1208,7 +1208,8 @@
                 "WHATSAPP",
                 "SMS",
                 "EMAIL",
-                "PUSH"
+                "PUSH",
+                "WEB_PUSH"
               ]
             },
             "minItems": 1,
@@ -1370,6 +1371,52 @@
               }
             }
           },
+          "webPush": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "Browser Web Push subscriptions (1.40.0). Sent only in this signed request; stored encrypted and purged like other contact points; events and logs carry only subscriptionRef.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "subscriptionRef",
+                "endpoint",
+                "keys"
+              ],
+              "properties": {
+                "subscriptionRef": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "description": "Opaque product-side id of the subscription row; the only thing that ever appears in events (deadSubscriptionRefs)."
+                },
+                "endpoint": {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https://",
+                  "maxLength": 2048
+                },
+                "keys": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "p256dh",
+                    "auth"
+                  ],
+                  "properties": {
+                    "p256dh": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{40,120}={0,2}$"
+                    },
+                    "auth": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{12,40}={0,2}$"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "contactRef": {
             "type": "string",
             "minLength": 1,
@@ -1388,7 +1435,8 @@
                 "WHATSAPP",
                 "SMS",
                 "EMAIL",
-                "PUSH"
+                "PUSH",
+                "WEB_PUSH"
               ]
             },
             "uniqueItems": true,
@@ -1476,7 +1524,8 @@
                 "WHATSAPP",
                 "SMS",
                 "EMAIL",
-                "PUSH"
+                "PUSH",
+                "WEB_PUSH"
               ]
             }
           },
@@ -1612,7 +1661,8 @@
                     "WHATSAPP",
                     "SMS",
                     "EMAIL",
-                    "PUSH"
+                    "PUSH",
+                    "WEB_PUSH"
                   ]
                 },
                 "provider": {
@@ -1710,6 +1760,7 @@
               "SMS",
               "EMAIL",
               "PUSH",
+              "WEB_PUSH",
               "ALL"
             ]
           },
@@ -1774,7 +1825,8 @@
                     "WHATSAPP",
                     "SMS",
                     "EMAIL",
-                    "PUSH"
+                    "PUSH",
+                    "WEB_PUSH"
                   ]
                 },
                 "purpose": {
@@ -1828,6 +1880,9 @@
           "push": {
             "$ref": "#/components/schemas/Recipient/properties/push"
           },
+          "webPush": {
+            "$ref": "#/components/schemas/Recipient/properties/webPush"
+          },
           "firstName": {
             "type": "string",
             "maxLength": 60
@@ -1845,7 +1900,8 @@
                 "WHATSAPP",
                 "SMS",
                 "EMAIL",
-                "PUSH"
+                "PUSH",
+                "WEB_PUSH"
               ]
             }
           }
@@ -1881,7 +1937,8 @@
               "WHATSAPP",
               "SMS",
               "EMAIL",
-              "PUSH"
+              "PUSH",
+              "WEB_PUSH"
             ]
           },
           "buttonPayload": {

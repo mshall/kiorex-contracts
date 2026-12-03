@@ -2,6 +2,20 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.40.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Single communication layer (ADR-101): browser Web Push through the hub, so the Clinic (and later others) can drop their own Web Push sender. Nothing removed or renamed; 1.39.0 payloads validate unchanged. Communications API 1.1.0.
+
+### Added
+- Channel `WEB_PUSH` in `COMMS_CHANNELS` (request `channels`, recipient `preferredChannels`, status attempts, `CommunicationDelivered/Read.channel`, `CommunicationFailed.channelsTried/lastChannel`, opt-out channel). It sits right after `PUSH` in the RESULT_READY, ORDER_UPDATE, PRESCRIPTION_UPDATE, SAFETY_ALERT and STAFF_ALERT chains and nowhere else. A consumer with a strict enum must accept the new value.
+- `recipient.webPush` (at most 10): `{ subscriptionRef, endpoint (https), keys: { p256dh, auth } }`. The endpoint and keys travel only in the signed request and the signed recipient lookup; they are stored encrypted and purged like other contact points. Events carry only the opaque `subscriptionRef`.
+- `CommunicationFailed.deadSubscriptionRefs` (optional): subscriptions the push service declared gone (404 or 410); the product deletes them.
+- Launch-locked flag `kiorex.comms_web_push` (depends on `kiorex.comms_ingress`): off = the hub treats WEB_PUSH as unavailable and moves along the chain.
+- `COMMS_LIMITS.maxWebPushSubscriptions` (10).
+
+### Changed
+- The communications OpenAPI description carries a fixed label instead of the current package version, so a contracts release no longer rewrites it.
+
 ## 1.39.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Radiology partner API: facility licence evidence for Kiorex ops approval (G-XP-01 follow-up). Nothing removed or renamed; 1.38.0 payloads validate unchanged.

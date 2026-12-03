@@ -215,7 +215,7 @@ export interface components {
             };
             consent: components["schemas"]["ConsentAssertion"];
             /** @description Restrict and order the chain (must be a subset of the purpose chain). MARKETING uses only channels[0]. */
-            channels?: ("WHATSAPP" | "SMS" | "EMAIL" | "PUSH")[];
+            channels?: ("WHATSAPP" | "SMS" | "EMAIL" | "PUSH" | "WEB_PUSH")[];
             /**
              * Format: date-time
              * @description Do not send before this instant (scheduled reminders).
@@ -266,12 +266,23 @@ export interface components {
                 /** @description Bundle id, e.g. com.kiorly.app. */
                 app?: string;
             }[];
+            /** @description Browser Web Push subscriptions (1.40.0). Sent only in this signed request; stored encrypted and purged like other contact points; events and logs carry only subscriptionRef. */
+            webPush?: {
+                /** @description Opaque product-side id of the subscription row; the only thing that ever appears in events (deadSubscriptionRefs). */
+                subscriptionRef: string;
+                /** Format: uri */
+                endpoint: string;
+                keys: {
+                    p256dh: string;
+                    auth: string;
+                };
+            }[];
             /** @description Instead of addresses: the hub fetches contact points from the product's signed recipient lookup (async path). */
             contactRef?: string;
             /** @description Optional greeting name, rendered as {recipient.firstName}; not stored after rendering. */
             firstName?: string;
             /** @description The recipient's own ordered preference as the product holds it. */
-            preferredChannels?: ("WHATSAPP" | "SMS" | "EMAIL" | "PUSH")[];
+            preferredChannels?: ("WHATSAPP" | "SMS" | "EMAIL" | "PUSH" | "WEB_PUSH")[];
             quietHours?: {
                 start?: string;
                 end?: string;
@@ -292,7 +303,7 @@ export interface components {
             idempotencyKey: string;
             /** @enum {unknown} */
             status: "ACCEPTED" | "SCHEDULED" | "SUPPRESSED" | "DUPLICATE";
-            plannedChannels?: ("WHATSAPP" | "SMS" | "EMAIL" | "PUSH")[];
+            plannedChannels?: ("WHATSAPP" | "SMS" | "EMAIL" | "PUSH" | "WEB_PUSH")[];
             /** Format: date-time */
             scheduledFor?: string;
             /** @enum {unknown} */
@@ -313,7 +324,7 @@ export interface components {
             failureCode?: "RECIPIENT_OPTED_OUT" | "NO_CONSENT" | "NO_ROUTE" | "ADDRESS_INVALID" | "ADDRESS_SUPPRESSED" | "TEMPLATE_NOT_APPROVED" | "WHATSAPP_WINDOW_CLOSED" | "ALL_CHANNELS_FAILED" | "PROVIDER_REJECTED" | "EXPIRED" | "CANCELLED" | "REAL_MODE_NOT_APPROVED" | "TEST_MODE_RECIPIENT_BLOCKED" | "RATE_LIMITED_EXHAUSTED" | "SAMPLE_RECIPIENT";
             attempts?: {
                 /** @enum {unknown} */
-                channel: "WHATSAPP" | "SMS" | "EMAIL" | "PUSH";
+                channel: "WHATSAPP" | "SMS" | "EMAIL" | "PUSH" | "WEB_PUSH";
                 provider?: string;
                 /** @enum {unknown} */
                 status: "QUEUED" | "SENT" | "DELIVERED" | "READ" | "FAILED" | "SKIPPED";
@@ -336,7 +347,7 @@ export interface components {
                 email?: string;
             };
             /** @enum {unknown} */
-            channel: "WHATSAPP" | "SMS" | "EMAIL" | "PUSH" | "ALL";
+            channel: "WHATSAPP" | "SMS" | "EMAIL" | "PUSH" | "WEB_PUSH" | "ALL";
             /** @enum {unknown} */
             scope: "MARKETING" | "ALL_NON_ESSENTIAL";
             /** @enum {unknown} */
@@ -355,7 +366,7 @@ export interface components {
             to: string;
             lines: {
                 /** @enum {unknown} */
-                channel: "WHATSAPP" | "SMS" | "EMAIL" | "PUSH";
+                channel: "WHATSAPP" | "SMS" | "EMAIL" | "PUSH" | "WEB_PUSH";
                 purpose: string;
                 provider?: string;
                 messages: number;
@@ -372,10 +383,11 @@ export interface components {
             phone?: string;
             email?: string;
             push?: components["schemas"]["Recipient"]["push"];
+            webPush?: components["schemas"]["Recipient"]["webPush"];
             firstName?: string;
             /** @enum {unknown} */
             locale?: "ar" | "en";
-            preferredChannels?: ("WHATSAPP" | "SMS" | "EMAIL" | "PUSH")[];
+            preferredChannels?: ("WHATSAPP" | "SMS" | "EMAIL" | "PUSH" | "WEB_PUSH")[];
         };
         /** @description A reply to a hub-sent message, forwarded ONLY to the product that sent it, by signed REST (contains contact data and free text; never an event). */
         InboundReply: {
@@ -383,7 +395,7 @@ export interface components {
             orgId: string;
             recipientRef?: string;
             /** @enum {unknown} */
-            channel: "WHATSAPP" | "SMS" | "EMAIL" | "PUSH";
+            channel: "WHATSAPP" | "SMS" | "EMAIL" | "PUSH" | "WEB_PUSH";
             buttonPayload?: string;
             text?: string;
             /** @description E.164 of the sender. */

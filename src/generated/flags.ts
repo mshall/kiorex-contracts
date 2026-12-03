@@ -2198,6 +2198,25 @@ export const FLAG_CATALOGUE = [
     "gateIds": [],
     "keyPattern": false,
     "note": "ADR-101. When on, the hub replaces the vendor behind dental.messaging; consent rules unchanged."
+  },
+  {
+    "key": "kiorex.comms_web_push",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "The hub never routes to WEB_PUSH: the channel counts as unavailable and the chain moves to the next channel; products keep their own Web Push sender",
+    "dependsOn": [
+      "kiorex.comms_ingress"
+    ],
+    "launchLocked": true,
+    "gate": "ADR-101 cut-over: shadow-mode parity report for the product, provider go-live of the routed channels in the hub, founder approval (NEEDS_HUMAN); real Web Push needs a VAPID key pair in the secret store",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "ADR-101, contracts 1.40.0: browser Web Push through the hub. Simulated only until a VAPID key exists; endpoints and keys never appear in events or logs."
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -2330,7 +2349,8 @@ export const FLAG_KEYS = [
   "pharmacy.identity_events",
   "radiology.comms_via_hub",
   "radiology.partner_api",
-  "dental.comms_via_hub"
+  "dental.comms_via_hub",
+  "kiorex.comms_web_push"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -2464,6 +2484,7 @@ export const FLAGS = {
   RADIOLOGY_COMMS_VIA_HUB: "radiology.comms_via_hub",
   RADIOLOGY_PARTNER_API: "radiology.partner_api",
   DENTAL_COMMS_VIA_HUB: "dental.comms_via_hub",
+  KIOREX_COMMS_WEB_PUSH: "kiorex.comms_web_push",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */
