@@ -2,6 +2,14 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.36.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+G-XP-01 read-through gaps, agreed with the Kiorex platform session. Additions to `openapi/kiorly-radiology-partner.v1.openapi.json`; the security scheme is unchanged:
+- `POST /partner/v1/inbound/events` (scope `radiology.partner.inbox`) relays a contract event into one organisation's inbox (body `{organizationId, source: "kiorex", event}`, answer 202 `{outcome, eventId}`, deduplicated on eventId).
+- `GET /partner/v1/patients/{kiorexPatientRef}/reports?facilityId=` lists the released reports only. An unknown reference answers `[]`.
+- `GET /partner/v1/patients/{kiorexPatientRef}/reports/{reportId}?facilityId=` (scope `radiology.partner.reports`) returns the sealed document of one released report, with no name, date of birth or contact. `imagesAvailable` is always false; images and share links stay out of scope.
+- 1.35.0 operations and payloads are unchanged.
+
 ## 1.35.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 G-XP-01 (founder decisions 2a-A and 2b-A, 3 Dec 2026): the Radiology partner API that Kiorex calls.

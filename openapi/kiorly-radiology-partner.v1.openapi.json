@@ -4,7 +4,7 @@
     "title": "Kiorly Radiology partner API (Kiorex marketplace)",
     "version": "1.0.0",
     "x-status": "draft",
-    "description": "G-XP-01 decision 2a-A (contracts 1.35.0). Kiorly Radiology publishes this API for Kiorex only: facilities and modalities, services, available slots, book, cancel and booking status. It mirrors the Kiorex ImagingPort. Authentication (decision 2b-A): a Kiorex Passport client-credentials access token (RS256 JWT) checked against the Passport JWKS for issuer, audience `kiorly-radiology`, grant, allow-listed client and scope; no other credential is accepted and an unconfigured centre answers 503 (fail closed). Behind the launch-locked flag `radiology.partner_api` (default off) per organisation. Ids and closed codes only: no patient names, contacts or clinical text in either direction; the patient is the per-centre Kiorex reference (Passport link), never the Passport subject. Booking needs a referral the centre received through its inbox (RadiologyReferralIssued relayed by Kiorex) and the patient's consent token."
+    "description": "G-XP-01 decision 2a-A (contracts 1.35.0). Kiorly Radiology publishes this API for Kiorex only: facilities and modalities, services, available slots, book, cancel and booking status. It mirrors the Kiorex ImagingPort. Authentication (decision 2b-A): a Kiorex Passport client-credentials access token (RS256 JWT) checked against the Passport JWKS for issuer, audience `kiorly-radiology`, grant, allow-listed client and scope; no other credential is accepted and an unconfigured centre answers 503 (fail closed). Behind the launch-locked flag `radiology.partner_api` (default off) per organisation. Ids and closed codes only: no patient names, contacts or clinical text in either direction; the patient is the per-centre Kiorex reference (Passport link), never the Passport subject. Booking needs a referral the centre received through its inbox (RadiologyReferralIssued relayed by Kiorex) and the patient's consent token. 1.36.0 (additive): referral relay into the centre's inbox (scope radiology.partner.inbox) and read-through of released reports for a linked patient (scope radiology.partner.reports)."
   },
   "servers": [
     {
@@ -528,6 +528,278 @@
           }
         ]
       }
+    },
+    "/partner/v1/inbound/events": {
+      "post": {
+        "operationId": "partnerRelayEvent",
+        "summary": "Relay a contract event (RadiologyReferralIssued, Cancelled, Superseded, PatientConsentRevoked) into one organisation's inbox; deduplicated on eventId",
+        "security": [
+          {
+            "passportClientCredentials": [
+              "radiology.partner.inbox"
+            ]
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelayRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Applied, duplicate, scheduled for retry, dead-lettered or ignored (no consumer)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelayResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the organisation is unknown or not CONNECTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_SCOPE or FEATURE_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PARTNER_API_NOT_CONFIGURED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/partner/v1/patients/{kiorexPatientRef}/reports": {
+      "get": {
+        "operationId": "partnerPatientReports",
+        "summary": "Released reports of a patient linked by this reference in the facility's organisation. An unknown reference answers [] (never reveals which references exist).",
+        "security": [
+          {
+            "passportClientCredentials": [
+              "radiology.partner.reports"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kiorexPatientRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reports",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportSummary"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: unknown facility",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_SCOPE or FEATURE_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PARTNER_API_NOT_CONFIGURED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/partner/v1/patients/{kiorexPatientRef}/reports/{reportId}": {
+      "get": {
+        "operationId": "partnerPatientReport",
+        "summary": "The sealed document of one released report of that patient",
+        "security": [
+          {
+            "passportClientCredentials": [
+              "radiology.partner.reports"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kiorexPatientRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "facilityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND unless the report is released and belongs to that reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN_SCOPE or FEATURE_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PARTNER_API_NOT_CONFIGURED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -540,7 +812,9 @@
             "tokenUrl": "https://passport.example/token",
             "scopes": {
               "radiology.partner.read": "List facilities, services, slots and booking status",
-              "radiology.partner.book": "Book and cancel"
+              "radiology.partner.book": "Book and cancel",
+              "radiology.partner.inbox": "Relay referral and consent events into a centre's inbox",
+              "radiology.partner.reports": "Read a linked patient's released reports"
             }
           }
         }
@@ -952,6 +1226,223 @@
           "message": {
             "type": "string",
             "maxLength": 300
+          }
+        }
+      },
+      "RelayRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "A contract event relayed by Kiorex",
+        "required": [
+          "organizationId",
+          "source",
+          "event"
+        ],
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source": {
+            "const": "kiorex"
+          },
+          "event": {
+            "type": "object",
+            "description": "The @kiorex/contracts envelope {eventId,type,aggregateType,aggregateId,occurredAt,data}",
+            "required": [
+              "eventId",
+              "type",
+              "aggregateType",
+              "aggregateId",
+              "occurredAt",
+              "data"
+            ]
+          }
+        }
+      },
+      "RelayResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Inbox outcome",
+        "required": [
+          "outcome",
+          "eventId"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "APPLIED",
+              "DUPLICATE_IGNORED",
+              "RETRY_SCHEDULED",
+              "DEAD_LETTERED",
+              "NOT_DUE",
+              "IGNORED_NO_CONSUMER"
+            ]
+          },
+          "eventId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      },
+      "ReportSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "A released report",
+        "required": [
+          "reportId",
+          "versionNo",
+          "state",
+          "accession",
+          "modality",
+          "facilityId"
+        ],
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "versionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "const": "RELEASED"
+          },
+          "accession": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "modality": {
+            "enum": [
+              "XR",
+              "US",
+              "CT",
+              "MR",
+              "MG",
+              "DX",
+              "NM",
+              "PT",
+              "FL",
+              "BMD",
+              "OPG",
+              "CBCT",
+              "CEPH",
+              "OTHER"
+            ]
+          },
+          "facilityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "signedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ReportRead": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "The sealed report document for the patient's own read-through; no name, date of birth or contact (Kiorex shows its own profile)",
+        "required": [
+          "document",
+          "imagesAvailable"
+        ],
+        "properties": {
+          "document": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Sealed document",
+            "required": [
+              "centreName",
+              "accession",
+              "modality",
+              "language",
+              "findings",
+              "impression",
+              "versionNo",
+              "signedAt",
+              "contentHash",
+              "verificationCode",
+              "state"
+            ],
+            "properties": {
+              "centreName": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "accession": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "modality": {
+                "type": "string",
+                "maxLength": 20
+              },
+              "procedure": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "language": {
+                "type": "string",
+                "maxLength": 5
+              },
+              "technique": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "findings": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "impression": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "versionNo": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "kind": {
+                "type": "string",
+                "maxLength": 20
+              },
+              "signedBy": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "signedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "contentHash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "verificationCode": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "verifyUrl": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "state": {
+                "type": "string",
+                "maxLength": 20
+              }
+            }
+          },
+          "imagesAvailable": {
+            "const": false
           }
         }
       }

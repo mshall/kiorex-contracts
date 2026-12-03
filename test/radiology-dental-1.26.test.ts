@@ -9,7 +9,7 @@ const DENTAL = ["DentalExamSigned", "DentalTreatmentPlanAccepted", "DentalTreatm
 const NEW = [...RAD, ...DENTAL];
 
 describe("Radiology and Dental domain events 1.26.0 (additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(26|27|28|29|30|31|32|33|34|35)\.\d+$/); expect(json("package.json").version).toBe(CONTRACTS_VERSION); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(26|27|28|29|30|31|32|33|34|35|36)\.\d+$/); expect(json("package.json").version).toBe(CONTRACTS_VERSION); });
   it("13 Radiology and 11 Dental events are indexed with schema and example; producer is the product (kiorly-radiology, kiorly-dental; both hosted in the kiorly-radiology repo)", () => {
     expect(RAD).toHaveLength(13); expect(DENTAL).toHaveLength(11);
     const idx = json("events/index.json").events as { type: string; producer: string; status: string }[];
