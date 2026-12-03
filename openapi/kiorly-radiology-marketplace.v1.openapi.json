@@ -1005,13 +1005,13 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "organisation",
+          "organization",
           "branch",
           "department",
           "service"
         ],
         "properties": {
-          "organisation": {
+          "organization": {
             "type": "boolean"
           },
           "branch": {
