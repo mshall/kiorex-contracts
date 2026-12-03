@@ -9,7 +9,7 @@ describe("1.37.0 (additive, G-P1-07): Kiorly Lab emits PatientIdentityMerged beh
   it("the index lists the Lab among the producers; the schema and the 1.36 example are unchanged", () => {
     const e = json("events/index.json").events.find((x: { type: string }) => x.type === "PatientIdentityMerged");
     expect(e.producer).toBe("kiorly-clinic");
-    expect(e.producers).toEqual(["kiorly-clinic", "kiorly-lab"]);
+    expect(e.producers).toEqual(expect.arrayContaining(["kiorly-clinic", "kiorly-lab"])); // 1.38.0 adds kiorly-pharmacy
     expect(validateEvent("PatientIdentityMerged", json("events/examples/PatientIdentityMerged.example.json")).valid).toBe(true);
   });
   it("lab.identity_events is catalogued for kiorly-lab, launch-locked, depending on lab.module", () => {

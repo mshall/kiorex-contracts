@@ -19317,6 +19317,10 @@ export const EVENT_META = {
   },
   "PatientIdentityConflictDetected": {
     "producer": "kiorly-clinic",
+    "producers": [
+      "kiorly-clinic",
+      "kiorly-pharmacy"
+    ],
     "aggregateType": "PatientIdentity",
     "status": "v2-draft",
     "schemaFile": "PatientIdentityConflictDetected.schema.json"
@@ -19337,7 +19341,8 @@ export const EVENT_META = {
     "producer": "kiorly-clinic",
     "producers": [
       "kiorly-clinic",
-      "kiorly-lab"
+      "kiorly-lab",
+      "kiorly-pharmacy"
     ],
     "aggregateType": "PatientIdentity",
     "status": "v2-draft",

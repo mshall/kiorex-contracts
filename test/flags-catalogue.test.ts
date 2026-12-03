@@ -64,6 +64,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "kiorex.comms_ingress", "clinic.comms_via_hub", "pharmacy.comms_via_hub", "lab.comms_via_hub", "radiology.comms_via_hub", "dental.comms_via_hub", "radiology.partner_api",
       // 1.37.0 (G-P1-07)
       "lab.identity_events",
+      // 1.38.0 (G-P1-07)
+      "pharmacy.identity_events",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -100,6 +102,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "kiorex.comms_ingress", "clinic.comms_via_hub", "pharmacy.comms_via_hub", "lab.comms_via_hub", "radiology.comms_via_hub", "dental.comms_via_hub", "radiology.partner_api",
       // 1.37.0 (G-P1-07)
       "lab.identity_events",
+      // 1.38.0 (G-P1-07)
+      "pharmacy.identity_events",
       // 1.13.2 (Kiorly Pay screens, funds-flow sign-off)
       "clinic.pay_collections",
       // 1.20.0 Kiorly Dental

@@ -2107,6 +2107,25 @@
       "keyPattern": false
     },
     {
+      "key": "pharmacy.identity_events",
+      "product": "kiorly-pharmacy",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Pharmacy merges and shared-phone records stay inside the Pharmacy (audit log only); no identity event leaves",
+      "dependsOn": [
+        "pharmacy.module"
+      ],
+      "launchLocked": true,
+      "gate": "G-P1-07: PDPL counsel on cross-product identity events, and a consumer that acts on Pharmacy merges and conflicts (ADR-102 scopes Kiorex to clinic links today) (NEEDS_HUMAN)",
+      "gateIds": [],
+      "note": "G-P1-07 (contracts 1.38.0). PatientIdentityMerged from a merge a pharmacist decided; PatientIdentityConflictDetected (SHARED_PHONE_NEW_RECORD) for review, never an automatic merge; opaque ids only.",
+      "keyPattern": false
+    },
+    {
       "key": "radiology.comms_via_hub",
       "product": "kiorly-radiology",
       "scopes": [

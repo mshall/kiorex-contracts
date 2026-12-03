@@ -145,9 +145,10 @@ const PATIENT_IDENTITY_EVENTS = [
   piEvent("PatientIdentityMatched", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "The identity match engine compared a patient with a candidate and produced an outcome and a score",
     { patientId: PI_ID, candidatePatientId: PI_ID, outcome: PI_CODE, score: { type: "number" } }, ["patientId", "candidatePatientId", "outcome", "score"],
     { patientId: "pat_01JF6P3000", candidatePatientId: "pat_01JF6P3001", outcome: "REVIEW", score: 0.82 }),
-  piEvent("PatientIdentityConflictDetected", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "A conflict between two patient identities was detected; closed conflict codes only",
+  // 1.38.0 (additive, G-P1-07): Kiorly Pharmacy also emits it, when a new customer shares a phone with existing ones (code SHARED_PHONE_NEW_RECORD, for review; flag pharmacy.identity_events, launch-locked); same schema.
+  { ...piEvent("PatientIdentityConflictDetected", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "A conflict between two patient identities was detected; closed conflict codes only",
     { patientId: PI_ID, otherPatientId: PI_ID, conflictCodes: PI_STR_ARR }, ["patientId", "otherPatientId", "conflictCodes"],
-    { patientId: "pat_01JF6P3000", otherPatientId: "pat_01JF6P3001", conflictCodes: ["NID_MISMATCH"] }),
+    { patientId: "pat_01JF6P3000", otherPatientId: "pat_01JF6P3001", conflictCodes: ["NID_MISMATCH"] }), producers: ["kiorly-clinic", "kiorly-pharmacy"] },
   piEvent("PatientProfileUpdated", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "A patient profile was updated; field names only, never values",
     { patientId: PI_ID, changedFields: PI_STR_ARR }, ["patientId", "changedFields"],
     { patientId: "pat_01JF6P3000", changedFields: ["mobile", "address"] }),
@@ -155,9 +156,10 @@ const PATIENT_IDENTITY_EVENTS = [
     { patientId: PI_ID, linkedRecordType: PI_CODE, linkedRecordId: PI_ID }, ["patientId", "linkedRecordType", "linkedRecordId"],
     { patientId: "pat_01JF6P3000", linkedRecordType: "APPOINTMENT", linkedRecordId: "appt_01JF6P4000" }),
   // 1.37.0 (additive, G-P1-07): Kiorly Lab also emits it, for a merge a person decided in the Lab registry (flag lab.identity_events, launch-locked); same schema.
+  // 1.38.0 (additive, G-P1-07): Kiorly Pharmacy also emits it, for a merge a pharmacist decided (permission customer.merge; flag pharmacy.identity_events, launch-locked).
   { ...piEvent("PatientIdentityMerged", "kiorly-clinic", "PatientIdentity", "pat_01JF6P3000", "Two patient identities were merged into a survivor",
     { survivorPatientId: PI_ID, mergedPatientId: PI_ID, mergeId: PI_ID }, ["survivorPatientId", "mergedPatientId", "mergeId"],
-    { survivorPatientId: "pat_01JF6P3000", mergedPatientId: "pat_01JF6P3001", mergeId: "mrg_01JF6P5000" }), producers: ["kiorly-clinic", "kiorly-lab"] },
+    { survivorPatientId: "pat_01JF6P3000", mergedPatientId: "pat_01JF6P3001", mergeId: "mrg_01JF6P5000" }), producers: ["kiorly-clinic", "kiorly-lab", "kiorly-pharmacy"] },
   piEvent("PatientConsentGranted", "kiorly-clinic", "PatientConsent", "cns_01JF6P6000", "A patient granted a consent for a purpose and scope",
     { patientId: PI_ID, consentId: PI_ID, purposeCode: PI_CODE, scopeCode: PI_CODE }, ["patientId", "consentId", "purposeCode", "scopeCode"],
     { patientId: "pat_01JF6P3000", consentId: "cns_01JF6P6000", purposeCode: "TREATMENT", scopeCode: "CLINIC" }),

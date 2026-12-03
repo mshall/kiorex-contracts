@@ -2,6 +2,15 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.38.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Patient identity adoption by Kiorly Pharmacy (gap G-P1-07). Nothing removed or renamed; 1.37.0 payloads validate unchanged.
+
+### Added
+- `PatientIdentityMerged`: `producers` = `kiorly-clinic`, `kiorly-lab`, `kiorly-pharmacy` (schema unchanged). The Pharmacy emits it for a merge a pharmacist decided (permission customer.merge), opaque ids only.
+- `PatientIdentityConflictDetected`: `producers` = `kiorly-clinic`, `kiorly-pharmacy` (schema unchanged). The Pharmacy emits it when a new customer shares a phone with existing ones (code `SHARED_PHONE_NEW_RECORD`), for review, never an automatic merge.
+- Flag `pharmacy.identity_events` (kiorly-pharmacy, Launch-locked, depends on `pharmacy.module`): gate = PDPL counsel on cross-product identity events and a consumer that acts on Pharmacy merges and conflicts. Test `test/pharmacy-identity-1.38.test.ts`.
+
 ## 1.37.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Patient identity adoption by Kiorly Lab (gap G-P1-07). Nothing removed or renamed; 1.36.0 payloads validate unchanged.

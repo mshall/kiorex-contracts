@@ -1242,6 +1242,10 @@
       "aliases": [],
       "file": "PatientIdentityConflictDetected",
       "producer": "kiorly-clinic",
+      "producers": [
+        "kiorly-clinic",
+        "kiorly-pharmacy"
+      ],
       "aggregateType": "PatientIdentity",
       "status": "v2-draft"
     },
@@ -1268,7 +1272,8 @@
       "producer": "kiorly-clinic",
       "producers": [
         "kiorly-clinic",
-        "kiorly-lab"
+        "kiorly-lab",
+        "kiorly-pharmacy"
       ],
       "aggregateType": "PatientIdentity",
       "status": "v2-draft"

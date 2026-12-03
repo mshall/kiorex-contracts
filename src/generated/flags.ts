@@ -2125,6 +2125,25 @@ export const FLAG_CATALOGUE = [
     "note": "G-P1-07 (contracts 1.37.0). PatientIdentityMerged from a merge a person decided in the Lab registry; opaque ids only."
   },
   {
+    "key": "pharmacy.identity_events",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Pharmacy merges and shared-phone records stay inside the Pharmacy (audit log only); no identity event leaves",
+    "dependsOn": [
+      "pharmacy.module"
+    ],
+    "launchLocked": true,
+    "gate": "G-P1-07: PDPL counsel on cross-product identity events, and a consumer that acts on Pharmacy merges and conflicts (ADR-102 scopes Kiorex to clinic links today) (NEEDS_HUMAN)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "G-P1-07 (contracts 1.38.0). PatientIdentityMerged from a merge a pharmacist decided; PatientIdentityConflictDetected (SHARED_PHONE_NEW_RECORD) for review, never an automatic merge; opaque ids only."
+  },
+  {
     "key": "radiology.comms_via_hub",
     "product": "kiorly-radiology",
     "scopes": [
@@ -2308,6 +2327,7 @@ export const FLAG_KEYS = [
   "pharmacy.comms_via_hub",
   "lab.comms_via_hub",
   "lab.identity_events",
+  "pharmacy.identity_events",
   "radiology.comms_via_hub",
   "radiology.partner_api",
   "dental.comms_via_hub"
@@ -2440,6 +2460,7 @@ export const FLAGS = {
   PHARMACY_COMMS_VIA_HUB: "pharmacy.comms_via_hub",
   LAB_COMMS_VIA_HUB: "lab.comms_via_hub",
   LAB_IDENTITY_EVENTS: "lab.identity_events",
+  PHARMACY_IDENTITY_EVENTS: "pharmacy.identity_events",
   RADIOLOGY_COMMS_VIA_HUB: "radiology.comms_via_hub",
   RADIOLOGY_PARTNER_API: "radiology.partner_api",
   DENTAL_COMMS_VIA_HUB: "dental.comms_via_hub",

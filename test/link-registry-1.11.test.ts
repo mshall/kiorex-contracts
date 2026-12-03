@@ -12,8 +12,8 @@ const SEO_BASE = { canonicalHost: "https://kiorex.com", locales: ["ar", "en"], d
 
 describe("1.11.0 is an additive minor over 1.10.0", () => {
   it("version", () => {
-    expect(CONTRACTS_VERSION).toMatch(/^1\.(11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37)\.\d+$/);
-    expect(readJson("package.json").version).toMatch(/^1\.(11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37)\.\d+$/);
+    expect(CONTRACTS_VERSION).toMatch(/^1\.(11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38)\.\d+$/);
+    expect(readJson("package.json").version).toMatch(/^1\.(11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38)\.\d+$/);
     expect(market.info.version).toMatch(/^1\.[567]\.\d+$/);
   });
 
