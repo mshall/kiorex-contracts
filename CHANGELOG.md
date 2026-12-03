@@ -2,6 +2,17 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.43.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Supplier order link: a buyer product sends its supplier, through the hub as purpose SUPPLIER_ORDER, a signed, expiring, single-use link to a read-only order page. Kiorly Pharmacy first; written product-agnostic so Lab and Dental can reuse it. Nothing removed or renamed; 1.42.0 payloads validate unchanged.
+
+### Added
+- `src/supplier-link.ts`: `signSupplierLink`, `parseSupplierLink`, `verifySupplierLink` (token `sl1` + link id + HMAC-SHA256 over link id, organisation, document and expiry; current and previous secret), `newSupplierLinkId`, `supplierLinkExpiry` (default 7 days, clamped 1 to 30), `SUPPLIER_LINK_ERROR_CODES` (LINK_INVALID 404, LINK_EXPIRED 410, LINK_REVOKED 410, LINK_USED 409, VALIDATION_FAILED 422, FEATURE_DISABLED 403), schemas and validators for the order view (business data only, `additionalProperties: false`), the supplier's answer (ACCEPT; DECLINE with a reason; PROPOSE_CHANGES with lines and/or a date) and its result.
+- `openapi/kiorly-supplier-order-link.v1.openapi.json` (generated from those schemas by `npm run generate:supplier-link`; a test fails on drift) and `src/generated/supplier-order-link-api.ts`.
+- SUPPLIER_ORDER template variables: optional `link` (linkToken) and `date` (requested delivery date).
+- Flag `pharmacy.supplier_order_link` (kiorly-pharmacy, Launch-locked, depends on `pharmacy.module`).
+- Test `test/supplier-link-1.43.test.ts` (expired, tampered, reused codes, schemas, hub request, drift); version regexes extended.
+
 ## 1.42.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 G-P1-07, Lab merges (3 Dec 2026): Kiorex acts on Lab PatientIdentityMerged without ever placing a lab result in an account other than the one that placed the order.

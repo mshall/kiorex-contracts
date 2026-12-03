@@ -136,7 +136,7 @@ export const COMMS_TEMPLATE_CATALOGUE = [
   { purpose: "RECALL_REMINDER", template: "recall_reminder", variables: ORG, required: ["org"] },
   { purpose: "FAMILY_UPDATE", template: "family_update", variables: { org: "orgName", date: "date", time: "time" }, required: ["org"] },
   { purpose: "REVIEW_INVITATION", template: "review_invitation", variables: ORG, required: ["org"] },
-  { purpose: "SUPPLIER_ORDER", template: "supplier_order", variables: { org: "orgName", reference: "reference" }, required: ["org", "reference"] },
+  { purpose: "SUPPLIER_ORDER", template: "supplier_order", variables: { org: "orgName", reference: "reference", link: "linkToken", date: "date" }, required: ["org", "reference"] }, // 1.43.0: optional signed order link (supplier-link.ts) and requested delivery date
 ];
 
 export const COMMS_LIMITS = { maxBodyBytes: 32768, maxVariables: 20, maxVariableLength: 200, maxPushDevices: 10, maxWebPushSubscriptions: 10, replayWindowMs: 300000, idempotencyRetentionDays: 30, minDedupeWindowSeconds: 60, maxDedupeWindowSeconds: 604800 };

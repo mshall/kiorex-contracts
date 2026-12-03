@@ -965,7 +965,9 @@ export const COMMS_TEMPLATE_CATALOGUE = [
     "template": "supplier_order",
     "variables": {
       "org": "orgName",
-      "reference": "reference"
+      "reference": "reference",
+      "link": "linkToken",
+      "date": "date"
     },
     "required": [
       "org",

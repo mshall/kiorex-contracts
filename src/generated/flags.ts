@@ -2163,6 +2163,25 @@ export const FLAG_CATALOGUE = [
     "note": "G-P1-07 (contracts 1.38.0). PatientIdentityMerged from a merge a pharmacist decided; PatientIdentityConflictDetected (SHARED_PHONE_NEW_RECORD) for review, never an automatic merge; opaque ids only."
   },
   {
+    "key": "pharmacy.supplier_order_link",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Purchase orders go to the supplier exactly as today (the document over WhatsApp or e-mail); no link is issued and the public order page answers FEATURE_DISABLED",
+    "dependsOn": [
+      "pharmacy.module"
+    ],
+    "launchLocked": true,
+    "gate": "Founder enables per organisation once the hub's pharmacy.supplier_order template renders the link variable and the public page host is set (NEEDS_HUMAN)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Contracts 1.43.0 (openapi/kiorly-supplier-order-link.v1.openapi.json, src/supplier-link.ts). Signed, expiring, single-use order link to a read-only page with no patient data; accept, decline with a reason, or propose quantity and date changes for the buyer's approval."
+  },
+  {
     "key": "radiology.comms_via_hub",
     "product": "kiorly-radiology",
     "scopes": [
@@ -2384,6 +2403,7 @@ export const FLAG_KEYS = [
   "lab.identity_events",
   "lab.device_gateway",
   "pharmacy.identity_events",
+  "pharmacy.supplier_order_link",
   "radiology.comms_via_hub",
   "radiology.partner_api",
   "dental.comms_via_hub",
@@ -2520,6 +2540,7 @@ export const FLAGS = {
   LAB_IDENTITY_EVENTS: "lab.identity_events",
   LAB_DEVICE_GATEWAY: "lab.device_gateway",
   PHARMACY_IDENTITY_EVENTS: "pharmacy.identity_events",
+  PHARMACY_SUPPLIER_ORDER_LINK: "pharmacy.supplier_order_link",
   RADIOLOGY_COMMS_VIA_HUB: "radiology.comms_via_hub",
   RADIOLOGY_PARTNER_API: "radiology.partner_api",
   DENTAL_COMMS_VIA_HUB: "dental.comms_via_hub",

@@ -1,0 +1,708 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kiorly supplier order link",
+    "version": "1.0.0",
+    "description": "Introduced in contracts 1.43.0 (additive). A buyer product (Kiorly Pharmacy; reusable by Lab and Dental) sends its supplier, through the Kiorex hub as purpose SUPPLIER_ORDER (template variable `link`), a signed, expiring, single-use link to this read-only order page. No authentication besides the token; no patient data at all. Expiry default 7 days, configurable 1 to 30. The supplier answers once (ACCEPT, DECLINE with a reason, or PROPOSE_CHANGES to quantities and date, which the buyer approves or rejects); the same idempotencyKey replays the first answer. The buyer can revoke or reissue the link (the old one then answers LINK_REVOKED). Every view, answer, revoke and reissue is audited by the buyer product. Behind the buyer's flag (pharmacy.supplier_order_link, OFF)."
+  },
+  "servers": [
+    {
+      "url": "https://{productHost}/api/v1/public",
+      "variables": {
+        "productHost": {
+          "default": "pharmacy.kiorly.example"
+        }
+      }
+    }
+  ],
+  "paths": {
+    "/supplier-orders/{token}": {
+      "get": {
+        "operationId": "getSupplierOrder",
+        "summary": "Read-only order page data",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^sl1[A-Za-z0-9_-]{65}$"
+            },
+            "description": "Signed link token (sl1 + link id + HMAC). Never logged."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The order (business data only)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierOrderView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Link feature off for this organisation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkError"
+                },
+                "examples": {
+                  "FEATURE_DISABLED": {
+                    "value": {
+                      "statusCode": 403,
+                      "code": "FEATURE_DISABLED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Malformed, unknown, forged or tampered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkError"
+                },
+                "examples": {
+                  "LINK_INVALID": {
+                    "value": {
+                      "statusCode": 404,
+                      "code": "LINK_INVALID"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired, revoked or replaced",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkError"
+                },
+                "examples": {
+                  "LINK_EXPIRED": {
+                    "value": {
+                      "statusCode": 410,
+                      "code": "LINK_EXPIRED"
+                    }
+                  },
+                  "LINK_REVOKED": {
+                    "value": {
+                      "statusCode": 410,
+                      "code": "LINK_REVOKED"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/supplier-orders/{token}/responses": {
+      "post": {
+        "operationId": "respondToSupplierOrder",
+        "summary": "The supplier's one answer",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^sl1[A-Za-z0-9_-]{65}$"
+            },
+            "description": "Signed link token (sl1 + link id + HMAC). Never logged."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierOrderResponse"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded, or the replay of the same idempotencyKey",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierOrderResponseResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Link feature off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkError"
+                },
+                "examples": {
+                  "FEATURE_DISABLED": {
+                    "value": {
+                      "statusCode": 403,
+                      "code": "FEATURE_DISABLED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Malformed, unknown, forged or tampered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkError"
+                },
+                "examples": {
+                  "LINK_INVALID": {
+                    "value": {
+                      "statusCode": 404,
+                      "code": "LINK_INVALID"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another answer was already recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkError"
+                },
+                "examples": {
+                  "LINK_USED": {
+                    "value": {
+                      "statusCode": 409,
+                      "code": "LINK_USED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Expired, revoked or replaced",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkError"
+                },
+                "examples": {
+                  "LINK_EXPIRED": {
+                    "value": {
+                      "statusCode": 410,
+                      "code": "LINK_EXPIRED"
+                    }
+                  },
+                  "LINK_REVOKED": {
+                    "value": {
+                      "statusCode": 410,
+                      "code": "LINK_REVOKED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Body does not match the schema or names a line not on the order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkError"
+                },
+                "examples": {
+                  "VALIDATION_FAILED": {
+                    "value": {
+                      "statusCode": 422,
+                      "code": "VALIDATION_FAILED"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SupplierOrderView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reference",
+          "buyer",
+          "linkStatus",
+          "expiresAt",
+          "lines"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "documentKind": {
+            "enum": [
+              "PURCHASE_ORDER",
+              "REQUEST_FOR_QUOTATION",
+              "WORK_ORDER"
+            ]
+          },
+          "buyer": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "phone": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "email": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 254
+              }
+            }
+          },
+          "linkStatus": {
+            "enum": [
+              "ACTIVE",
+              "RESPONDED"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requestedDeliveryDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deliveryAddress": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "line1": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "city": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "phone": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              }
+            }
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^-?\\d{1,12}(\\.\\d{1,2})?$"
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "lines": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "lineId",
+                "description",
+                "quantity"
+              ],
+              "properties": {
+                "lineId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                },
+                "unitPrice": {
+                  "type": "string",
+                  "pattern": "^-?\\d{1,12}(\\.\\d{1,2})?$"
+                }
+              }
+            }
+          },
+          "response": {
+            "$ref": "#/components/schemas/SupplierOrderResponseView"
+          }
+        }
+      },
+      "SupplierOrderResponseView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "at"
+        ],
+        "properties": {
+          "action": {
+            "enum": [
+              "ACCEPT",
+              "DECLINE",
+              "PROPOSE_CHANGES"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "proposedDeliveryDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "lineId",
+                "quantity"
+              ],
+              "properties": {
+                "lineId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                }
+              }
+            }
+          },
+          "decision": {
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ],
+            "description": "Buyer's decision on PROPOSE_CHANGES; ACCEPT and DECLINE need none."
+          }
+        }
+      },
+      "SupplierOrderResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "idempotencyKey",
+          "action"
+        ],
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+          },
+          "action": {
+            "enum": [
+              "ACCEPT",
+              "DECLINE",
+              "PROPOSE_CHANGES"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "proposedDeliveryDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "lineId",
+                "quantity"
+              ],
+              "properties": {
+                "lineId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "DECLINE"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reason"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "lines"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "proposedDeliveryDate"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "ACCEPT"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "lines"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "proposedDeliveryDate"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "PROPOSE_CHANGES"
+                }
+              }
+            },
+            "then": {
+              "anyOf": [
+                {
+                  "required": [
+                    "lines"
+                  ]
+                },
+                {
+                  "required": [
+                    "proposedDeliveryDate"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "SupplierOrderResponseResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "response"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "RECORDED",
+              "DUPLICATE"
+            ]
+          },
+          "response": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "at"
+            ],
+            "properties": {
+              "action": {
+                "enum": [
+                  "ACCEPT",
+                  "DECLINE",
+                  "PROPOSE_CHANGES"
+                ]
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "proposedDeliveryDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 500,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "lineId",
+                    "quantity"
+                  ],
+                  "properties": {
+                    "lineId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000
+                    }
+                  }
+                }
+              },
+              "decision": {
+                "enum": [
+                  "PENDING",
+                  "APPROVED",
+                  "REJECTED"
+                ],
+                "description": "Buyer's decision on PROPOSE_CHANGES; ACCEPT and DECLINE need none."
+              }
+            }
+          }
+        }
+      },
+      "LinkError": {
+        "type": "object",
+        "required": [
+          "statusCode",
+          "code"
+        ],
+        "properties": {
+          "statusCode": {
+            "type": "integer"
+          },
+          "code": {
+            "enum": [
+              "LINK_INVALID",
+              "LINK_EXPIRED",
+              "LINK_REVOKED",
+              "LINK_USED",
+              "VALIDATION_FAILED",
+              "FEATURE_DISABLED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
