@@ -87,6 +87,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "clinic.insurance_claims",
       // 1.63.0: the shared Kiorex survey page
       "kiorex.survey_page",
+      // 1.64.0: vertical-event emission per product (launch-locked)
+      "dental.vertical_events", "radiology.vertical_events", "pharmacy.vertical_events", "clinic.vertical_events",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -142,6 +144,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "dental.enabled", "dental.marketplace", "dental.imaging", "dental.messaging", "dental.erx_handoff", "dental.patient_app", "dental.ai",
       // 1.56.0 wave 0: human gates, clinical AI, integration validation, and the general-clinic side of clinic-affecting rows (founder list)
       "dental.dictation", "radiology.dictation", "nurse.dictation", "clinic.physio_dictation", "radiology.edge_gateway", "radiology.teleradiology", "pharmacy.storefront",
+      // 1.64.0: vertical-event emission (gate VE-WC)
+      "dental.vertical_events", "radiology.vertical_events", "pharmacy.vertical_events", "clinic.vertical_events",
     ].sort());
   });
 });

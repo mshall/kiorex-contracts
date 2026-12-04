@@ -2,7 +2,17 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
-## 1.63.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+## 1.64.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+One consistent switch per product for emitting the six cross-product vertical events to Kiorex. Nothing removed or renamed.
+
+### Added
+- `dental.vertical_events`, `radiology.vertical_events`, `pharmacy.vertical_events`, `clinic.vertical_events` (Launch-locked, default OFF, gate VE-WC: the wc-e2e suite proves the Kiorex consumers of 1.59.0 end to end, plus founder approval). They replace product-local switches (Pharmacy's KX_EMIT_VERTICAL_EVENTS, a Dental-local key of the same name). The Clinic emits for its Nurse and Physio organisations; the event's `product` names which. The consumer side (`kiorex.vertical_events`) stays ON.
+
+### Note
+- The 1.63.0 shared survey page is superseded by the founder's decision that public feedback is collected once by Kiorex after any service (built by kiorex-reviews on the existing Review model). 1.63.0 stays additive and unused; nothing depends on it.
+
+, additive; registry publish deferred, consumers use the vendored tarball)
 
 The shared Kiorex survey page behind review-invitation links (wave 2). Nothing removed or renamed.
 

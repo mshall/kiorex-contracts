@@ -3419,6 +3419,82 @@ export const FLAG_CATALOGUE = [
     "note": "Vertical programme wave 2 (contracts 1.59.0): Kiorex consumes VerticalBookingHeld, VerticalBookingHoldResolved, FormSubmitted, InsuranceClaimStateChanged, SerialDispensed and AssessmentScored idempotently on eventId (receipts only, no answers, scores or clinical content). Default ON."
   },
   {
+    "key": "dental.vertical_events",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "The product records its vertical facts as today and emits none of the six vertical events to Kiorex",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "VE-WC: the wc-e2e suite proves the Kiorex consumers of the six vertical events (contracts 1.59.0) end to end, plus founder approval",
+    "gateIds": [
+      "VE-WC"
+    ],
+    "keyPattern": false,
+    "note": "Contracts 1.64.0: Kiorly Dental emits VerticalBookingHeld, VerticalBookingHoldResolved, FormSubmitted, InsuranceClaimStateChanged, SerialDispensed and AssessmentScored to Kiorex (signed webhook) only while ON. One consistent switch replacing product-local ones (KX_EMIT_VERTICAL_EVENTS, a local dental.vertical_events)."
+  },
+  {
+    "key": "radiology.vertical_events",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "The product records its vertical facts as today and emits none of the six vertical events to Kiorex",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "VE-WC: the wc-e2e suite proves the Kiorex consumers of the six vertical events (contracts 1.59.0) end to end, plus founder approval",
+    "gateIds": [
+      "VE-WC"
+    ],
+    "keyPattern": false,
+    "note": "Contracts 1.64.0: Kiorly Radiology emits VerticalBookingHeld, VerticalBookingHoldResolved, FormSubmitted, InsuranceClaimStateChanged, SerialDispensed and AssessmentScored to Kiorex (signed webhook) only while ON. One consistent switch replacing product-local ones (KX_EMIT_VERTICAL_EVENTS, a local dental.vertical_events)."
+  },
+  {
+    "key": "pharmacy.vertical_events",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "The product records its vertical facts as today and emits none of the six vertical events to Kiorex",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "VE-WC: the wc-e2e suite proves the Kiorex consumers of the six vertical events (contracts 1.59.0) end to end, plus founder approval",
+    "gateIds": [
+      "VE-WC"
+    ],
+    "keyPattern": false,
+    "note": "Contracts 1.64.0: Kiorly Pharmacy emits VerticalBookingHeld, VerticalBookingHoldResolved, FormSubmitted, InsuranceClaimStateChanged, SerialDispensed and AssessmentScored to Kiorex (signed webhook) only while ON. One consistent switch replacing product-local ones (KX_EMIT_VERTICAL_EVENTS, a local dental.vertical_events)."
+  },
+  {
+    "key": "clinic.vertical_events",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "The product records its vertical facts as today and emits none of the six vertical events to Kiorex",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "VE-WC: the wc-e2e suite proves the Kiorex consumers of the six vertical events (contracts 1.59.0) end to end, plus founder approval",
+    "gateIds": [
+      "VE-WC"
+    ],
+    "keyPattern": false,
+    "note": "Contracts 1.64.0: Kiorly Clinic (Nurse and Physio organisations) emits VerticalBookingHeld, VerticalBookingHoldResolved, FormSubmitted, InsuranceClaimStateChanged, SerialDispensed and AssessmentScored to Kiorex (signed webhook) only while ON. One consistent switch replacing product-local ones (KX_EMIT_VERTICAL_EVENTS, a local dental.vertical_events)."
+  },
+  {
     "key": "kiorex.survey_page",
     "product": "kiorex",
     "scopes": [
@@ -4425,6 +4501,10 @@ export const FLAG_KEYS = [
   "kiorex.patient_plan_acceptance",
   "kiorex.vertical_grant_verify",
   "kiorex.vertical_events",
+  "dental.vertical_events",
+  "radiology.vertical_events",
+  "pharmacy.vertical_events",
+  "clinic.vertical_events",
   "kiorex.survey_page",
   "dental.data_requests",
   "radiology.data_requests",
@@ -4669,6 +4749,10 @@ export const FLAGS = {
   KIOREX_PATIENT_PLAN_ACCEPTANCE: "kiorex.patient_plan_acceptance",
   KIOREX_VERTICAL_GRANT_VERIFY: "kiorex.vertical_grant_verify",
   KIOREX_VERTICAL_EVENTS: "kiorex.vertical_events",
+  DENTAL_VERTICAL_EVENTS: "dental.vertical_events",
+  RADIOLOGY_VERTICAL_EVENTS: "radiology.vertical_events",
+  PHARMACY_VERTICAL_EVENTS: "pharmacy.vertical_events",
+  CLINIC_VERTICAL_EVENTS: "clinic.vertical_events",
   KIOREX_SURVEY_PAGE: "kiorex.survey_page",
   DENTAL_DATA_REQUESTS: "dental.data_requests",
   RADIOLOGY_DATA_REQUESTS: "radiology.data_requests",

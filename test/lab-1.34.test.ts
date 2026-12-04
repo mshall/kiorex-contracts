@@ -5,7 +5,7 @@ import { CONTRACTS_VERSION, validateEvent } from "../src/index.js";
 const json = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
 
 describe("1.34.0 (additive): structured results to the ordering Kiorly Clinic under its own release consent (ADR-080 amendment, G-XP-05)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63)\./); expect(json("package.json").version).toMatch(/^1\.(34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63)\./); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64)\./); expect(json("package.json").version).toMatch(/^1\.(34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64)\./); });
 
   it("consentEvidence.scope accepts the clinic and nurse import channels; the vault example and 1.33 payloads validate unchanged", () => {
     const ex = json("events/examples/LabStructuredResultsShared.example.json");
