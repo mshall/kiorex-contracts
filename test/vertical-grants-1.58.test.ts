@@ -8,7 +8,7 @@ const verticals = JSON.parse(readFileSync(new URL("../openapi/kiorly-verticals.v
 
 describe("1.58.0 vertical family-grant verification", () => {
   it("version and flag", () => {
-    expect(CONTRACTS_VERSION).toMatch(/^1\.(58|59|60|61|62|63|64|65|66|67)\.\d+$/);
+    expect(CONTRACTS_VERSION).toMatch(/^1\.(58|59|60|61|62|63|64|65|66|67|68)\.\d+$/);
     expect(FLAG_CATALOGUE.find((f) => f.key === "kiorex.vertical_grant_verify")).toMatchObject({ product: "kiorex", class: "Module", launchLocked: false });
     expect(FLAG_CATALOGUE.find((f) => f.key === "kiorex.vertical_events")).toMatchObject({ product: "kiorex", class: "Module", launchLocked: false }); // 1.59.0
   });

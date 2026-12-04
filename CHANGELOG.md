@@ -2,6 +2,16 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+
+## 1.68.0 (minor; backward compatible)
+
+Survey links that fit real names (wc-pharmacy report: a 30-letter Arabic pharmacy name, or any providerRef with cuid ids, overflowed 256 characters and `signSurveyToken` threw).
+
+### Changed
+- `SURVEY_TOKEN_PATTERN` and the `linkToken` variable type allow up to 512 characters (were 256).
+- `orgName` is optional in survey claims: without it Kiorex shows the provider's listing or registration name. Products should leave long names out rather than truncate.
+- Tokens signed before 1.68.0 (name inside, up to 256) still read and verify unchanged.
+
 ## 1.67.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 The patient feedback engine (assigned 1.65.0 by close-platform; released as 1.67.0 because 1.66.0 shipped first): the patient is asked once, by Kiorex, after any service. Nothing removed or renamed.

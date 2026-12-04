@@ -115,7 +115,7 @@ export const COMMS_VARIABLE_TYPES = {
   professionalName: { pattern: "^.{1,120}$", note: "Display name of the clinician (professional identity, never the patient)." },
   code: { pattern: "^[0-9A-Za-z]{4,10}$", note: "One-time code; purged at provider acceptance, never logged." },
   count: { pattern: "^[0-9]{1,6}$", note: "Whole number." },
-  linkToken: { pattern: "^[A-Za-z0-9_-]{8,256}$", note: "Opaque signed link token (up to 256 characters since 1.63.0, for self-contained survey tokens)." },
+  linkToken: { pattern: "^[A-Za-z0-9_-]{8,512}$", note: "Opaque signed link token (up to 512 characters since 1.68.0; self-contained survey tokens with Arabic names)." },
   reference: { pattern: "^[A-Za-z0-9-]{1,40}$", note: "Business document reference such as a purchase order number (supplier messages only)." },
 };
 export const COMMS_OPS_REGISTERED_PURPOSES = ["MARKETING", "CONVERSATIONAL_REPLY"];

@@ -11,7 +11,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const SURVEY_TOKEN_PREFIX = "sv1";
-export const SURVEY_TOKEN_PATTERN = "^sv1[A-Za-z0-9_-]{60,253}$";
+export const SURVEY_TOKEN_PATTERN = "^sv1[A-Za-z0-9_-]{60,509}$"; // 1.68.0: up to 512 characters (Arabic names are ~2.7 token characters per letter)
 export const SURVEY_PRODUCTS = ["DENTAL", "RADIOLOGY", "PHARMACY", "NURSE", "PHYSIO", "CLINIC"] as const;
 export type SurveyProduct = (typeof SURVEY_PRODUCTS)[number];
 /** Expiry in days: default 14, at most 60. */
@@ -20,7 +20,7 @@ export interface SurveyClaims {
   /** Product of the organisation. */ product: SurveyProduct;
   /** The product's client key toward Kiorex (X-Kiorly-Client-Key): selects the secret that verifies the token. */ clientKey: string;
   /** Organisation reference inside the product. */ orgRef: string;
-  /** Public name shown on the page (organisation or branch, never a person). */ orgName: string;
+  /** Public name shown on the page (organisation or branch, never a person). Optional since 1.68.0: without it Kiorex shows the listing or registration name. */ orgName?: string;
   /** Opaque survey reference at the product (one per visit or order). */ surveyRef: string;
   expiresAt: Date | string;
   /** Page language preference. */ locale?: "ar" | "en";
@@ -32,7 +32,7 @@ export interface SurveyClaims {
 }
 const SIG_LEN = 43;
 const REF = /^[A-Za-z0-9_.:~-]{1,64}$/;
-type Wire = { p: string; k: string; o: string; n: string; s: string; e: number; l?: string; r?: string };
+type Wire = { p: string; k: string; o: string; n?: string; s: string; e: number; l?: string; r?: string };
 const mac = (secret: string, body: string) => createHmac("sha256", secret).update(`${SURVEY_TOKEN_PREFIX}\n${body}`).digest("base64url");
 
 export function signSurveyToken(secret: string, c: SurveyClaims): string {
@@ -40,12 +40,11 @@ export function signSurveyToken(secret: string, c: SurveyClaims): string {
   if (!(SURVEY_PRODUCTS as readonly string[]).includes(c.product)) throw new Error("survey token: unknown product");
   for (const [k, v] of [["clientKey", c.clientKey], ["orgRef", c.orgRef], ["surveyRef", c.surveyRef]] as const) if (!REF.test(v)) throw new Error(`survey token: invalid ${k}`);
   if (c.providerRef !== undefined && !REF.test(c.providerRef)) throw new Error("survey token: invalid providerRef");
-  const orgName = c.orgName.trim().slice(0, 60);
-  if (!orgName) throw new Error("survey token: orgName required");
-  const w: Wire = { p: c.product, k: c.clientKey, o: c.orgRef, n: orgName, s: c.surveyRef, e: Math.floor(new Date(c.expiresAt).getTime() / 1000), ...(c.locale ? { l: c.locale } : {}), ...(c.providerRef ? { r: c.providerRef } : {}) };
+  const orgName = (c.orgName ?? "").trim().slice(0, 60);
+  const w: Wire = { p: c.product, k: c.clientKey, o: c.orgRef, ...(orgName ? { n: orgName } : {}), s: c.surveyRef, e: Math.floor(new Date(c.expiresAt).getTime() / 1000), ...(c.locale ? { l: c.locale } : {}), ...(c.providerRef ? { r: c.providerRef } : {}) };
   const body = Buffer.from(JSON.stringify(w)).toString("base64url");
   const token = `${SURVEY_TOKEN_PREFIX}${body}${mac(secret, body)}`;
-  if (!new RegExp(SURVEY_TOKEN_PATTERN).test(token)) throw new Error("survey token: too long (shorten the organisation name or references)");
+  if (!new RegExp(SURVEY_TOKEN_PATTERN).test(token)) throw new Error("survey token: too long (leave the organisation name out: Kiorex shows the listing name)");
   return token;
 }
 
@@ -55,8 +54,8 @@ export function readSurveyToken(token: unknown): (SurveyClaims & { expiresAt: Da
   const body = token.slice(SURVEY_TOKEN_PREFIX.length, token.length - SIG_LEN);
   let w: Wire;
   try { w = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as Wire; } catch { return null; }
-  if (!w || typeof w !== "object" || !(SURVEY_PRODUCTS as readonly string[]).includes(w.p) || !REF.test(w.k ?? "") || !REF.test(w.o ?? "") || !REF.test(w.s ?? "") || typeof w.n !== "string" || !w.n || w.n.length > 60 || !Number.isInteger(w.e) || (w.r !== undefined && !REF.test(w.r))) return null;
-  return { product: w.p as SurveyProduct, clientKey: w.k, orgRef: w.o, orgName: w.n, surveyRef: w.s, expiresAt: new Date(w.e * 1000), ...(w.l === "ar" || w.l === "en" ? { locale: w.l } : {}), ...(w.r ? { providerRef: w.r } : {}) };
+  if (!w || typeof w !== "object" || !(SURVEY_PRODUCTS as readonly string[]).includes(w.p) || !REF.test(w.k ?? "") || !REF.test(w.o ?? "") || !REF.test(w.s ?? "") || (w.n !== undefined && (typeof w.n !== "string" || !w.n || w.n.length > 60)) || !Number.isInteger(w.e) || (w.r !== undefined && !REF.test(w.r))) return null;
+  return { product: w.p as SurveyProduct, clientKey: w.k, orgRef: w.o, ...(w.n ? { orgName: w.n } : {}), surveyRef: w.s, expiresAt: new Date(w.e * 1000), ...(w.l === "ar" || w.l === "en" ? { locale: w.l } : {}), ...(w.r ? { providerRef: w.r } : {}) };
 }
 
 /** Verify with the current secret and, during rotation, the previous one. `EXPIRED` only after a valid signature; anything else is `INVALID` (indistinguishable on purpose). */
