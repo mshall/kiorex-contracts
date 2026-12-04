@@ -11,7 +11,7 @@ const cat = JSON.parse(readFileSync(new URL("../flags/catalogue.json", import.me
 const wave0 = cat.flags.filter((f: any) => /World-class gap/.test(f.note ?? ""));
 
 describe("vertical world-class programme 1.56.0, wave 0 (additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72)\.\d+$/); });
 
   it("Nurse and Physio flags in the Clinic are scoped to NURSE-edition or pack_physio organisations, OFF for general clinics and for missing context", () => {
     const opts = { ctxNurse: { edition: "NURSE" }, ctxPhysio: { packs: ["pack_physio"] }, ctxGeneral: { edition: "CLINIC", packs: [] as string[] } };
@@ -56,8 +56,9 @@ describe("1.56.0 shared types, events and the verticals API fragment", () => {
   const ajv = new (Ajv2020 as unknown as new (o: object) => any)({ strict: false, allErrors: true });
   (addFormats as unknown as (a: unknown) => void)(ajv);
   it("seven shared type schemas compile and their examples validate; payers are MANUAL/MOCK/REAL with REAL gated; forms are provider-authored", () => {
-    expect(types.sort()).toEqual(["credential", "form-submission", "form-template", "gs1-serial", "insurance-claim", "insurance-eligibility", "insurance-preauthorisation"].map((n) => `${n}.schema.json`));
-    for (const f of types) {
+    const wave0 = types.filter((f) => !f.startsWith("provider-")); // 1.72.0 provider-domain and provider-policy-pack have their own test (provider-onboarding-1.72)
+    expect(wave0.sort()).toEqual(["credential", "form-submission", "form-template", "gs1-serial", "insurance-claim", "insurance-eligibility", "insurance-preauthorisation"].map((n) => `${n}.schema.json`));
+    for (const f of wave0) {
       const s = JSON.parse(readFileSync(new URL(f, dir), "utf8"));
       const v = ajv.compile(s);
       for (const ex of s.examples) expect(v(ex), `${f}: ${JSON.stringify(v.errors)}`).toBe(true);

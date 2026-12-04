@@ -9,7 +9,7 @@ const json = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url),
 
 describe("1.67.0 patient feedback", () => {
   it("version and flags: the engine ON (Module), the AI adapter OFF by class and dependent on the engine", () => {
-    expect(CONTRACTS_VERSION).toMatch(/^1\.(67|68|69|70|71)\.\d+$/);
+    expect(CONTRACTS_VERSION).toMatch(/^1\.(67|68|69|70|71|72)\.\d+$/);
     expect(FLAG_CATALOGUE.find((f) => f.key === "kiorex.patient_feedback")).toMatchObject({ product: "kiorex", class: "Module", launchLocked: false });
     expect(FLAG_CATALOGUE.find((f) => f.key === "kiorex.review_ai_moderation")).toMatchObject({ product: "kiorex", class: "AI", dependsOn: ["kiorex.patient_feedback"] });
   });

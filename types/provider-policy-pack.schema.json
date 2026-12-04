@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/schemas/provider-policy-pack.schema.json",
+  "title": "ProviderPolicyPack",
+  "description": "Provider onboarding policy for one market (contracts 1.72.0, OB-02). Data, not code: a pack change is a new version. A market without a pack fails closed (no onboarding).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "countryCode",
+    "version",
+    "effectiveFrom",
+    "supportedVerticals",
+    "supportedOrganizationTypes",
+    "supportedOperatingModes",
+    "documents",
+    "credentials",
+    "renewalOpenDays",
+    "marketplaceTwoPersonApproval",
+    "allowStraightThrough",
+    "manualReviewWhen"
+  ],
+  "properties": {
+    "countryCode": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[a-z]{2}-provider-onboarding-\\d+\\.\\d+\\.\\d+$"
+    },
+    "effectiveFrom": {
+      "type": "string",
+      "format": "date"
+    },
+    "supportedVerticals": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "CLINIC",
+          "NURSE",
+          "PHYSIO",
+          "PHARMACY",
+          "LAB",
+          "RADIOLOGY",
+          "DENTAL"
+        ]
+      }
+    },
+    "supportedOrganizationTypes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "INDEPENDENT_PROFESSIONAL",
+          "SINGLE_BRANCH",
+          "MULTI_BRANCH",
+          "MULTI_VERTICAL",
+          "ENTERPRISE_GROUP",
+          "HOSPITAL",
+          "DEPARTMENT",
+          "FRANCHISE"
+        ]
+      }
+    },
+    "supportedOperatingModes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "KIORLY_STANDALONE",
+          "KIOREX_MARKETPLACE",
+          "COMBINED"
+        ]
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "kind",
+          "required"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,60}$"
+          },
+          "kind": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{1,60}$"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "verticals": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "CLINIC",
+                "NURSE",
+                "PHYSIO",
+                "PHARMACY",
+                "LAB",
+                "RADIOLOGY",
+                "DENTAL"
+              ]
+            }
+          },
+          "organizationTypes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "INDEPENDENT_PROFESSIONAL",
+                "SINGLE_BRANCH",
+                "MULTI_BRANCH",
+                "MULTI_VERTICAL",
+                "ENTERPRISE_GROUP",
+                "HOSPITAL",
+                "DEPARTMENT",
+                "FRANCHISE"
+              ]
+            }
+          },
+          "operatingModes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "KIORLY_STANDALONE",
+                "KIOREX_MARKETPLACE",
+                "COMBINED"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "credentials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "kind",
+          "required"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,60}$"
+          },
+          "kind": {
+            "enum": [
+              "PROFESSIONAL_LICENCE",
+              "SYNDICATE_REGISTRATION",
+              "SPECIALTY_CERTIFICATE",
+              "RADIATION_SAFETY",
+              "FACILITY_LICENCE",
+              "COMMERCIAL_REGISTRATION",
+              "OTHER"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "registry": {
+            "enum": [
+              "EMS",
+              "EDA",
+              "MOH",
+              "COMMERCIAL_REGISTRY",
+              "DENTAL_SYNDICATE",
+              "PHARMACISTS_SYNDICATE",
+              "NURSING_SYNDICATE",
+              "PHYSIOTHERAPY_SYNDICATE",
+              "OTHER"
+            ]
+          },
+          "verticals": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "CLINIC",
+                "NURSE",
+                "PHYSIO",
+                "PHARMACY",
+                "LAB",
+                "RADIOLOGY",
+                "DENTAL"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "renewalOpenDays": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 365
+    },
+    "marketplaceTwoPersonApproval": {
+      "type": "boolean"
+    },
+    "allowStraightThrough": {
+      "type": "boolean"
+    },
+    "manualReviewWhen": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "HIGH_RISK",
+          "FIXTURE_VERIFICATION",
+          "LOW_OCR_CONFIDENCE",
+          "NAME_MISMATCH",
+          "DUPLICATE_SIGNAL",
+          "EXPIRED_CREDENTIAL"
+        ]
+      }
+    }
+  }
+}

@@ -152,6 +152,18 @@
     "ProviderRatingUpdated": {
       "privacy": "NO_PATIENT_REFERENCE",
       "scope": "CROSS_PRODUCT"
+    },
+    "ProviderApplicationStatusChanged": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
+    },
+    "ProviderCredentialStatusChanged": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
+    },
+    "ProviderActivationChanged": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
     }
   }
 }

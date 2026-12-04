@@ -7,6 +7,18 @@ Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, t
 
 
 
+
+## 1.72.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Provider onboarding and credentialing, wave 1 (onboarding verification and completion backlog, 4 Dec 2026). Nothing removed or renamed.
+
+### Added
+- **OB-04 canonical domain model**: `types/provider-domain.schema.json` with nine distinct business entities (LegalEntity, Facility, Tenant, Professional, Employee, Affiliation, MarketplaceProvider, BillingAccount, SettlementBeneficiary) plus ProviderApplication, ApplicationTask, CredentialEvidence and ActivationGate. Entities refer to each other by id only; persons are Passport subject references; no national ids, bank numbers or tax-authority fields (ADR-011); credentials are evidence records, never token claims (ADR-029). `validateProviderDomain()`.
+- **OB-05 lifecycle events**: `ProviderApplicationStatusChanged`, `ProviderCredentialStatusChanged` (Kiorex and every product), `ProviderActivationChanged` (partial activation and restriction per organisation, facility, service or professional). Each carries `eventVersion`, `correlationId` (required) and `causationId`, ids and codes only (NO_PATIENT_REFERENCE, CROSS_PRODUCT). The Clinic-specific ProviderVerificationDecided / UpdateRequested are unchanged.
+- **OB-02 policy packs as data**: `types/provider-policy-pack.schema.json`, `policy-packs/provider-onboarding/EG.json` (the engine's EG pack 1.0.0, unchanged content; the OB-03 regulator corrections come as a new pack version), `providerPolicyPack(market)` which FAILS CLOSED for a market with no pack, `validateProviderPolicyPack()`.
+- **Onboarding API**: `openapi/kiorex-provider-onboarding.v1.openapi.json` (idempotent create with a required Idempotency-Key, submit, task evidence, activation gates); types as `ProviderOnboardingApi`.
+- **Flags** `kiorex.onboarding_document_intelligence` and `kiorex.onboarding_whatsapp`: launch-locked OFF (verification N-1 and N-3).
+
 ## 1.71.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Flags for the founder-approved Clinic modifications. Nothing removed or renamed.

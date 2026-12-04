@@ -1,0 +1,162 @@
+{
+  "countryCode": "EG",
+  "version": "eg-provider-onboarding-1.0.0",
+  "effectiveFrom": "2026-12-04",
+  "supportedVerticals": [
+    "CLINIC",
+    "NURSE",
+    "PHYSIO",
+    "PHARMACY",
+    "LAB",
+    "RADIOLOGY",
+    "DENTAL"
+  ],
+  "supportedOrganizationTypes": [
+    "INDEPENDENT_PROFESSIONAL",
+    "SINGLE_BRANCH",
+    "MULTI_BRANCH",
+    "MULTI_VERTICAL",
+    "ENTERPRISE_GROUP",
+    "HOSPITAL",
+    "DEPARTMENT",
+    "FRANCHISE"
+  ],
+  "supportedOperatingModes": [
+    "KIORLY_STANDALONE",
+    "KIOREX_MARKETPLACE",
+    "COMBINED"
+  ],
+  "documents": [
+    {
+      "key": "national_id",
+      "kind": "NATIONAL_ID",
+      "required": true
+    },
+    {
+      "key": "commercial_registration",
+      "kind": "COMMERCIAL_REGISTRATION",
+      "required": true,
+      "organizationTypes": [
+        "SINGLE_BRANCH",
+        "MULTI_BRANCH",
+        "MULTI_VERTICAL",
+        "ENTERPRISE_GROUP",
+        "HOSPITAL",
+        "FRANCHISE"
+      ]
+    },
+    {
+      "key": "facility_licence",
+      "kind": "FACILITY_LICENCE",
+      "required": true,
+      "organizationTypes": [
+        "SINGLE_BRANCH",
+        "MULTI_BRANCH",
+        "MULTI_VERTICAL",
+        "ENTERPRISE_GROUP",
+        "HOSPITAL",
+        "FRANCHISE",
+        "DEPARTMENT"
+      ]
+    },
+    {
+      "key": "professional_licence",
+      "kind": "PROFESSIONAL_LICENCE",
+      "required": true
+    },
+    {
+      "key": "syndicate_card",
+      "kind": "SYNDICATE_REGISTRATION",
+      "required": true,
+      "verticals": [
+        "CLINIC",
+        "NURSE",
+        "PHYSIO",
+        "DENTAL",
+        "PHARMACY"
+      ]
+    },
+    {
+      "key": "pharmacy_licence",
+      "kind": "PHARMACY_LICENCE",
+      "required": true,
+      "verticals": [
+        "PHARMACY"
+      ]
+    },
+    {
+      "key": "lab_licence",
+      "kind": "LAB_LICENCE",
+      "required": true,
+      "verticals": [
+        "LAB"
+      ]
+    },
+    {
+      "key": "radiation_safety",
+      "kind": "RADIATION_SAFETY",
+      "required": true,
+      "verticals": [
+        "RADIOLOGY"
+      ]
+    },
+    {
+      "key": "bank_proof",
+      "kind": "BANK_OWNERSHIP",
+      "required": true,
+      "operatingModes": [
+        "KIOREX_MARKETPLACE",
+        "COMBINED"
+      ]
+    }
+  ],
+  "credentials": [
+    {
+      "key": "ems_licence",
+      "kind": "PROFESSIONAL_LICENCE",
+      "required": true,
+      "registry": "EMS",
+      "verticals": [
+        "CLINIC",
+        "NURSE",
+        "PHYSIO",
+        "DENTAL"
+      ]
+    },
+    {
+      "key": "eda_pharmacy",
+      "kind": "PROFESSIONAL_LICENCE",
+      "required": true,
+      "registry": "EDA",
+      "verticals": [
+        "PHARMACY"
+      ]
+    },
+    {
+      "key": "moh_facility",
+      "kind": "FACILITY_LICENCE",
+      "required": true,
+      "registry": "MOH"
+    },
+    {
+      "key": "radiation",
+      "kind": "RADIATION_SAFETY",
+      "required": true,
+      "registry": "MOH",
+      "verticals": [
+        "RADIOLOGY"
+      ]
+    }
+  ],
+  "renewalOpenDays": 90,
+  "marketplaceTwoPersonApproval": true,
+  "allowStraightThrough": true,
+  "manualReviewWhen": [
+    "HIGH_RISK",
+    "FIXTURE_VERIFICATION",
+    "LOW_OCR_CONFIDENCE",
+    "NAME_MISMATCH",
+    "DUPLICATE_SIGNAL",
+    "EXPIRED_CREDENTIAL"
+  ]
+}

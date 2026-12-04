@@ -16670,6 +16670,496 @@ export const EVENT_SCHEMAS = {
       "aggregateType",
       "data"
     ]
+  },
+  "ProviderApplicationStatusChanged": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/ProviderApplicationStatusChanged.schema.json",
+    "title": "ProviderApplicationStatusChanged",
+    "description": "A provider application moved between engine states (submitted, waiting for documents, manual review, ready for activation, activated, rejected, expired...). Additive in 1.72.0 (provider onboarding, OB-05).",
+    "x-producer": "kiorex",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "ProviderApplicationStatusChanged"
+      },
+      "aggregateType": {
+        "const": "ProviderApplication"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "market": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "verticals": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "CLINIC",
+                "NURSE",
+                "PHYSIO",
+                "PHARMACY",
+                "LAB",
+                "RADIOLOGY",
+                "DENTAL"
+              ]
+            }
+          },
+          "from": {
+            "enum": [
+              "DRAFT",
+              "AWAITING_SUBMISSION",
+              "SUBMITTED",
+              "AWAITING_DOCUMENTS",
+              "DOCUMENTS_PROCESSING",
+              "AWAITING_VERIFICATION",
+              "VERIFICATION_IN_PROGRESS",
+              "AWAITING_PROVIDER_ACTION",
+              "AWAITING_MANUAL_REVIEW",
+              "AWAITING_AGREEMENT",
+              "AWAITING_PAYMENT",
+              "PROVISIONING",
+              "CONFIGURATION_IN_PROGRESS",
+              "AWAITING_READINESS",
+              "READY_FOR_ACTIVATION",
+              "ACTIVATED",
+              "RESTRICTED",
+              "REJECTED",
+              "SUSPENDED",
+              "WITHDRAWN",
+              "EXPIRED"
+            ]
+          },
+          "to": {
+            "enum": [
+              "DRAFT",
+              "AWAITING_SUBMISSION",
+              "SUBMITTED",
+              "AWAITING_DOCUMENTS",
+              "DOCUMENTS_PROCESSING",
+              "AWAITING_VERIFICATION",
+              "VERIFICATION_IN_PROGRESS",
+              "AWAITING_PROVIDER_ACTION",
+              "AWAITING_MANUAL_REVIEW",
+              "AWAITING_AGREEMENT",
+              "AWAITING_PAYMENT",
+              "PROVISIONING",
+              "CONFIGURATION_IN_PROGRESS",
+              "AWAITING_READINESS",
+              "READY_FOR_ACTIVATION",
+              "ACTIVATED",
+              "RESTRICTED",
+              "REJECTED",
+              "SUSPENDED",
+              "WITHDRAWN",
+              "EXPIRED"
+            ]
+          },
+          "reasonCode": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{2,60}$"
+          },
+          "verificationMode": {
+            "enum": [
+              "FIXTURE",
+              "SIMULATED",
+              "PRODUCTION"
+            ]
+          },
+          "policyPackVersion": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "parentApplicationId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventVersion": {
+            "const": 1
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "One onboarding journey (the application id or the request that started it); identical across every event of the journey."
+          },
+          "causationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "eventId or request id that caused this event, when known."
+          },
+          "actor": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "SYSTEM",
+                  "OPS",
+                  "PARTNER",
+                  "PRODUCT"
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "description": "Opaque staff or system reference; never a name."
+              }
+            }
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "applicationId",
+          "market",
+          "to",
+          "verificationMode",
+          "at",
+          "eventVersion",
+          "correlationId"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "ProviderCredentialStatusChanged": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/ProviderCredentialStatusChanged.schema.json",
+    "title": "ProviderCredentialStatusChanged",
+    "description": "A credential of a professional, facility or legal entity changed state: VERIFIED by a person, EXPIRING (renewal window open), EXPIRED, REVOKED or REJECTED. EXPIRED and REVOKED restrict only the listings the credential backs (OB-18); nothing re-activates by itself. Additive in 1.72.0 (provider onboarding, OB-05).",
+    "x-producer": "kiorex",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "ProviderCredentialStatusChanged"
+      },
+      "aggregateType": {
+        "const": "ProviderCredential"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "evidenceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subjectType": {
+            "enum": [
+              "PROFESSIONAL",
+              "FACILITY",
+              "LEGAL_ENTITY"
+            ]
+          },
+          "subjectRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "orgRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "product": {
+            "enum": [
+              "CLINIC",
+              "NURSE",
+              "PHARMACY",
+              "LAB",
+              "RADIOLOGY",
+              "DENTAL",
+              "KIOREX"
+            ]
+          },
+          "credentialKind": {
+            "enum": [
+              "PROFESSIONAL_LICENCE",
+              "SYNDICATE_REGISTRATION",
+              "SPECIALTY_CERTIFICATE",
+              "RADIATION_SAFETY",
+              "FACILITY_LICENCE",
+              "COMMERCIAL_REGISTRATION",
+              "OTHER"
+            ]
+          },
+          "status": {
+            "enum": [
+              "VERIFIED",
+              "EXPIRING",
+              "EXPIRED",
+              "REVOKED",
+              "REJECTED"
+            ]
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date"
+          },
+          "verificationSource": {
+            "enum": [
+              "FIXTURE",
+              "SIMULATED",
+              "PRODUCTION",
+              "HUMAN"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventVersion": {
+            "const": 1
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "One onboarding journey (the application id or the request that started it); identical across every event of the journey."
+          },
+          "causationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "eventId or request id that caused this event, when known."
+          },
+          "actor": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "SYSTEM",
+                  "OPS",
+                  "PARTNER",
+                  "PRODUCT"
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "description": "Opaque staff or system reference; never a name."
+              }
+            }
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "evidenceId",
+          "subjectType",
+          "subjectRef",
+          "credentialKind",
+          "status",
+          "verificationSource",
+          "at",
+          "eventVersion",
+          "correlationId"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "ProviderActivationChanged": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/ProviderActivationChanged.schema.json",
+    "title": "ProviderActivationChanged",
+    "description": "An activation gate opened or closed for one scope (organisation, facility, service or professional): partial activation and restriction. A gate opens only when the engine says so with production or human verification; FIXTURE and SIMULATED never open MARKETPLACE_PARTICIPATION or REGULATED_CLINICAL. Additive in 1.72.0 (provider onboarding, OB-05).",
+    "x-producer": "kiorex",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "ProviderActivationChanged"
+      },
+      "aggregateType": {
+        "const": "ProviderActivation"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "level",
+              "ref"
+            ],
+            "properties": {
+              "level": {
+                "enum": [
+                  "ORGANISATION",
+                  "FACILITY",
+                  "SERVICE",
+                  "PROFESSIONAL"
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          },
+          "gate": {
+            "enum": [
+              "SOFTWARE_SUBSCRIPTION",
+              "MARKETPLACE_PARTICIPATION",
+              "PAYMENT_ACCEPTANCE",
+              "PAYOUT_ELIGIBILITY",
+              "REGULATED_CLINICAL"
+            ]
+          },
+          "state": {
+            "enum": [
+              "ACTIVE",
+              "RESTRICTED",
+              "SUSPENDED",
+              "INACTIVE"
+            ]
+          },
+          "reasonCodes": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{2,60}$"
+            }
+          },
+          "approvedBy": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Two-person approval references when the policy requires it."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventVersion": {
+            "const": 1
+          },
+          "correlationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "One onboarding journey (the application id or the request that started it); identical across every event of the journey."
+          },
+          "causationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "eventId or request id that caused this event, when known."
+          },
+          "actor": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "SYSTEM",
+                  "OPS",
+                  "PARTNER",
+                  "PRODUCT"
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "description": "Opaque staff or system reference; never a name."
+              }
+            }
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "applicationId",
+          "scope",
+          "gate",
+          "state",
+          "at",
+          "eventVersion",
+          "correlationId"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
   }
 } as const;
 
@@ -20004,6 +20494,92 @@ export const EVENT_EXAMPLES = {
       },
       "updatedAt": "2027-03-04T09:00:00.000Z"
     }
+  },
+  "ProviderApplicationStatusChanged": {
+    "eventId": "01JF3ZEVTPROVIDER",
+    "type": "ProviderApplicationStatusChanged",
+    "aggregateType": "ProviderApplication",
+    "aggregateId": "pap_01JG2A0001",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "applicationId": "pap_01JG2A0001",
+      "market": "EG",
+      "verticals": [
+        "PHARMACY"
+      ],
+      "from": "SUBMITTED",
+      "to": "AWAITING_MANUAL_REVIEW",
+      "reasonCode": "FIXTURE_VERIFICATION",
+      "verificationMode": "FIXTURE",
+      "policyPackVersion": "eg-provider-onboarding-1.0.0",
+      "at": "2027-03-04T09:12:44.000Z",
+      "eventVersion": 1,
+      "correlationId": "pap_01JG2A0001",
+      "causationId": "req_01JG2A0009",
+      "actor": {
+        "type": "OPS",
+        "ref": "ops_01JG2A0010"
+      },
+      "aggregateType": "ProviderApplication",
+      "aggregateId": "pap_01JG2A0001"
+    }
+  },
+  "ProviderCredentialStatusChanged": {
+    "eventId": "01JF3ZEVTPROVIDER",
+    "type": "ProviderCredentialStatusChanged",
+    "aggregateType": "ProviderCredential",
+    "aggregateId": "cev_01JG2A0002",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "evidenceId": "cev_01JG2A0002",
+      "subjectType": "PROFESSIONAL",
+      "subjectRef": "pro_01JG2A0003",
+      "orgRef": "org_01JG2A0004",
+      "product": "PHARMACY",
+      "credentialKind": "SYNDICATE_REGISTRATION",
+      "status": "EXPIRED",
+      "validUntil": "2027-03-01",
+      "verificationSource": "HUMAN",
+      "at": "2027-03-02T00:00:05.000Z",
+      "eventVersion": 1,
+      "correlationId": "pap_01JG2A0001",
+      "causationId": "req_01JG2A0009",
+      "actor": {
+        "type": "OPS",
+        "ref": "ops_01JG2A0010"
+      },
+      "aggregateType": "ProviderCredential",
+      "aggregateId": "cev_01JG2A0002"
+    }
+  },
+  "ProviderActivationChanged": {
+    "eventId": "01JF3ZEVTPROVIDER",
+    "type": "ProviderActivationChanged",
+    "aggregateType": "ProviderActivation",
+    "aggregateId": "pap_01JG2A0001",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "applicationId": "pap_01JG2A0001",
+      "scope": {
+        "level": "FACILITY",
+        "ref": "fac_01JG2A0005"
+      },
+      "gate": "MARKETPLACE_PARTICIPATION",
+      "state": "RESTRICTED",
+      "reasonCodes": [
+        "CREDENTIAL_EXPIRED"
+      ],
+      "at": "2027-03-02T00:00:06.000Z",
+      "eventVersion": 1,
+      "correlationId": "pap_01JG2A0001",
+      "causationId": "req_01JG2A0009",
+      "actor": {
+        "type": "OPS",
+        "ref": "ops_01JG2A0010"
+      },
+      "aggregateType": "ProviderActivation",
+      "aggregateId": "pap_01JG2A0001"
+    }
   }
 } as const;
 
@@ -21165,10 +21741,36 @@ export const EVENT_META = {
     "aggregateType": "ProviderRating",
     "status": "v2-draft",
     "schemaFile": "ProviderRatingUpdated.schema.json"
+  },
+  "ProviderApplicationStatusChanged": {
+    "producer": "kiorex",
+    "aggregateType": "ProviderApplication",
+    "status": "v2-draft",
+    "schemaFile": "ProviderApplicationStatusChanged.schema.json"
+  },
+  "ProviderCredentialStatusChanged": {
+    "producer": "kiorex",
+    "producers": [
+      "kiorex",
+      "kiorly-clinic",
+      "kiorly-pharmacy",
+      "kiorly-lab",
+      "kiorly-radiology",
+      "kiorly-dental"
+    ],
+    "aggregateType": "ProviderCredential",
+    "status": "v2-draft",
+    "schemaFile": "ProviderCredentialStatusChanged.schema.json"
+  },
+  "ProviderActivationChanged": {
+    "producer": "kiorex",
+    "aggregateType": "ProviderActivation",
+    "status": "v2-draft",
+    "schemaFile": "ProviderActivationChanged.schema.json"
   }
 } as const;
 
-export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabResultDeliveryHeld" | "LabResultDeliveryResolved" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed" | "CommunicationRequested" | "CommunicationDelivered" | "CommunicationRead" | "CommunicationFailed" | "CommunicationOptOutRecorded" | "telehealth.session.created" | "telehealth.session.started" | "telehealth.session.ended" | "telehealth.session.missed" | "PaymentIntentStatusChanged" | "PaymentRefundStatusChanged" | "VerticalBookingHeld" | "VerticalBookingHoldResolved" | "VerticalVisitOutcome" | "FormSubmitted" | "InsuranceClaimStateChanged" | "SerialDispensed" | "AssessmentScored" | "ProviderRatingUpdated";
+export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabResultDeliveryHeld" | "LabResultDeliveryResolved" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed" | "CommunicationRequested" | "CommunicationDelivered" | "CommunicationRead" | "CommunicationFailed" | "CommunicationOptOutRecorded" | "telehealth.session.created" | "telehealth.session.started" | "telehealth.session.ended" | "telehealth.session.missed" | "PaymentIntentStatusChanged" | "PaymentRefundStatusChanged" | "VerticalBookingHeld" | "VerticalBookingHoldResolved" | "VerticalVisitOutcome" | "FormSubmitted" | "InsuranceClaimStateChanged" | "SerialDispensed" | "AssessmentScored" | "ProviderRatingUpdated" | "ProviderApplicationStatusChanged" | "ProviderCredentialStatusChanged" | "ProviderActivationChanged";
 
 export interface EventEnvelope<T extends string = string, D = Record<string, unknown>> {
   eventId: string;
@@ -21546,6 +22148,12 @@ export type AssessmentScoredData = { "recordId": string; "product": "DENTAL" | "
 export type AssessmentScoredEvent = EventEnvelope<"AssessmentScored", AssessmentScoredData>;
 export type ProviderRatingUpdatedData = { "ratingId": string; "providerType": "CLINIC_DOCTOR" | "NURSE" | "PHYSIO" | "PHARMACY" | "LAB" | "RADIOLOGY" | "DENTAL"; "providerRef": string; "orgRef"?: string; "average": number; "count": number; "distribution": { "1": number; "2": number; "3": number; "4": number; "5": number; [k: string]: unknown }; "dimensions": Record<string, unknown>; "lowScoreReviewRef"?: string; "updatedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type ProviderRatingUpdatedEvent = EventEnvelope<"ProviderRatingUpdated", ProviderRatingUpdatedData>;
+export type ProviderApplicationStatusChangedData = { "applicationId": string; "market": string; "verticals"?: Array<"CLINIC" | "NURSE" | "PHYSIO" | "PHARMACY" | "LAB" | "RADIOLOGY" | "DENTAL">; "from"?: "DRAFT" | "AWAITING_SUBMISSION" | "SUBMITTED" | "AWAITING_DOCUMENTS" | "DOCUMENTS_PROCESSING" | "AWAITING_VERIFICATION" | "VERIFICATION_IN_PROGRESS" | "AWAITING_PROVIDER_ACTION" | "AWAITING_MANUAL_REVIEW" | "AWAITING_AGREEMENT" | "AWAITING_PAYMENT" | "PROVISIONING" | "CONFIGURATION_IN_PROGRESS" | "AWAITING_READINESS" | "READY_FOR_ACTIVATION" | "ACTIVATED" | "RESTRICTED" | "REJECTED" | "SUSPENDED" | "WITHDRAWN" | "EXPIRED"; "to": "DRAFT" | "AWAITING_SUBMISSION" | "SUBMITTED" | "AWAITING_DOCUMENTS" | "DOCUMENTS_PROCESSING" | "AWAITING_VERIFICATION" | "VERIFICATION_IN_PROGRESS" | "AWAITING_PROVIDER_ACTION" | "AWAITING_MANUAL_REVIEW" | "AWAITING_AGREEMENT" | "AWAITING_PAYMENT" | "PROVISIONING" | "CONFIGURATION_IN_PROGRESS" | "AWAITING_READINESS" | "READY_FOR_ACTIVATION" | "ACTIVATED" | "RESTRICTED" | "REJECTED" | "SUSPENDED" | "WITHDRAWN" | "EXPIRED"; "reasonCode"?: string; "verificationMode": "FIXTURE" | "SIMULATED" | "PRODUCTION"; "policyPackVersion"?: string; "parentApplicationId"?: string; "at": string; "eventVersion": 1; "correlationId": string; "causationId"?: string; "actor"?: { "type": "SYSTEM" | "OPS" | "PARTNER" | "PRODUCT"; "ref"?: string; [k: string]: unknown }; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type ProviderApplicationStatusChangedEvent = EventEnvelope<"ProviderApplicationStatusChanged", ProviderApplicationStatusChangedData>;
+export type ProviderCredentialStatusChangedData = { "evidenceId": string; "subjectType": "PROFESSIONAL" | "FACILITY" | "LEGAL_ENTITY"; "subjectRef": string; "orgRef"?: string; "product"?: "CLINIC" | "NURSE" | "PHARMACY" | "LAB" | "RADIOLOGY" | "DENTAL" | "KIOREX"; "credentialKind": "PROFESSIONAL_LICENCE" | "SYNDICATE_REGISTRATION" | "SPECIALTY_CERTIFICATE" | "RADIATION_SAFETY" | "FACILITY_LICENCE" | "COMMERCIAL_REGISTRATION" | "OTHER"; "status": "VERIFIED" | "EXPIRING" | "EXPIRED" | "REVOKED" | "REJECTED"; "validUntil"?: string; "verificationSource": "FIXTURE" | "SIMULATED" | "PRODUCTION" | "HUMAN"; "at": string; "eventVersion": 1; "correlationId": string; "causationId"?: string; "actor"?: { "type": "SYSTEM" | "OPS" | "PARTNER" | "PRODUCT"; "ref"?: string; [k: string]: unknown }; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type ProviderCredentialStatusChangedEvent = EventEnvelope<"ProviderCredentialStatusChanged", ProviderCredentialStatusChangedData>;
+export type ProviderActivationChangedData = { "applicationId": string; "scope": { "level": "ORGANISATION" | "FACILITY" | "SERVICE" | "PROFESSIONAL"; "ref": string; [k: string]: unknown }; "gate": "SOFTWARE_SUBSCRIPTION" | "MARKETPLACE_PARTICIPATION" | "PAYMENT_ACCEPTANCE" | "PAYOUT_ELIGIBILITY" | "REGULATED_CLINICAL"; "state": "ACTIVE" | "RESTRICTED" | "SUSPENDED" | "INACTIVE"; "reasonCodes"?: Array<string>; "approvedBy"?: Array<string>; "at": string; "eventVersion": 1; "correlationId": string; "causationId"?: string; "actor"?: { "type": "SYSTEM" | "OPS" | "PARTNER" | "PRODUCT"; "ref"?: string; [k: string]: unknown }; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type ProviderActivationChangedEvent = EventEnvelope<"ProviderActivationChanged", ProviderActivationChangedData>;
 
 export interface EventMap {
   "APPOINTMENT_CONFIRMED": AppointmentConfirmedEvent;
@@ -21731,4 +22339,7 @@ export interface EventMap {
   "SerialDispensed": SerialDispensedEvent;
   "AssessmentScored": AssessmentScoredEvent;
   "ProviderRatingUpdated": ProviderRatingUpdatedEvent;
+  "ProviderApplicationStatusChanged": ProviderApplicationStatusChangedEvent;
+  "ProviderCredentialStatusChanged": ProviderCredentialStatusChangedEvent;
+  "ProviderActivationChanged": ProviderActivationChangedEvent;
 }

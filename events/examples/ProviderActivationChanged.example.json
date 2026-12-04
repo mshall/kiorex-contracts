@@ -1,0 +1,29 @@
+{
+  "eventId": "01JF3ZEVTPROVIDER",
+  "type": "ProviderActivationChanged",
+  "aggregateType": "ProviderActivation",
+  "aggregateId": "pap_01JG2A0001",
+  "occurredAt": "2027-03-04T09:12:44.000Z",
+  "data": {
+    "applicationId": "pap_01JG2A0001",
+    "scope": {
+      "level": "FACILITY",
+      "ref": "fac_01JG2A0005"
+    },
+    "gate": "MARKETPLACE_PARTICIPATION",
+    "state": "RESTRICTED",
+    "reasonCodes": [
+      "CREDENTIAL_EXPIRED"
+    ],
+    "at": "2027-03-02T00:00:06.000Z",
+    "eventVersion": 1,
+    "correlationId": "pap_01JG2A0001",
+    "causationId": "req_01JG2A0009",
+    "actor": {
+      "type": "OPS",
+      "ref": "ops_01JG2A0010"
+    },
+    "aggregateType": "ProviderActivation",
+    "aggregateId": "pap_01JG2A0001"
+  }
+}

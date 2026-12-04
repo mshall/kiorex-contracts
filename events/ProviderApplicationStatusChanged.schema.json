@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/ProviderApplicationStatusChanged.schema.json",
+  "title": "ProviderApplicationStatusChanged",
+  "description": "A provider application moved between engine states (submitted, waiting for documents, manual review, ready for activation, activated, rejected, expired...). Additive in 1.72.0 (provider onboarding, OB-05).",
+  "x-producer": "kiorex",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "ProviderApplicationStatusChanged"
+    },
+    "aggregateType": {
+      "const": "ProviderApplication"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "applicationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "market": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "verticals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "CLINIC",
+              "NURSE",
+              "PHYSIO",
+              "PHARMACY",
+              "LAB",
+              "RADIOLOGY",
+              "DENTAL"
+            ]
+          }
+        },
+        "from": {
+          "enum": [
+            "DRAFT",
+            "AWAITING_SUBMISSION",
+            "SUBMITTED",
+            "AWAITING_DOCUMENTS",
+            "DOCUMENTS_PROCESSING",
+            "AWAITING_VERIFICATION",
+            "VERIFICATION_IN_PROGRESS",
+            "AWAITING_PROVIDER_ACTION",
+            "AWAITING_MANUAL_REVIEW",
+            "AWAITING_AGREEMENT",
+            "AWAITING_PAYMENT",
+            "PROVISIONING",
+            "CONFIGURATION_IN_PROGRESS",
+            "AWAITING_READINESS",
+            "READY_FOR_ACTIVATION",
+            "ACTIVATED",
+            "RESTRICTED",
+            "REJECTED",
+            "SUSPENDED",
+            "WITHDRAWN",
+            "EXPIRED"
+          ]
+        },
+        "to": {
+          "enum": [
+            "DRAFT",
+            "AWAITING_SUBMISSION",
+            "SUBMITTED",
+            "AWAITING_DOCUMENTS",
+            "DOCUMENTS_PROCESSING",
+            "AWAITING_VERIFICATION",
+            "VERIFICATION_IN_PROGRESS",
+            "AWAITING_PROVIDER_ACTION",
+            "AWAITING_MANUAL_REVIEW",
+            "AWAITING_AGREEMENT",
+            "AWAITING_PAYMENT",
+            "PROVISIONING",
+            "CONFIGURATION_IN_PROGRESS",
+            "AWAITING_READINESS",
+            "READY_FOR_ACTIVATION",
+            "ACTIVATED",
+            "RESTRICTED",
+            "REJECTED",
+            "SUSPENDED",
+            "WITHDRAWN",
+            "EXPIRED"
+          ]
+        },
+        "reasonCode": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{2,60}$"
+        },
+        "verificationMode": {
+          "enum": [
+            "FIXTURE",
+            "SIMULATED",
+            "PRODUCTION"
+          ]
+        },
+        "policyPackVersion": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "parentApplicationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "eventVersion": {
+          "const": 1
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "One onboarding journey (the application id or the request that started it); identical across every event of the journey."
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "eventId or request id that caused this event, when known."
+        },
+        "actor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "SYSTEM",
+                "OPS",
+                "PARTNER",
+                "PRODUCT"
+              ]
+            },
+            "ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Opaque staff or system reference; never a name."
+            }
+          }
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "applicationId",
+        "market",
+        "to",
+        "verificationMode",
+        "at",
+        "eventVersion",
+        "correlationId"
+      ]
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

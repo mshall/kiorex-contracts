@@ -4480,6 +4480,38 @@ export const FLAG_CATALOGUE = [
     "gateIds": [],
     "keyPattern": false,
     "note": "Clinic modification CM10 (contracts 1.71.0): founder-approved, default OFF"
+  },
+  {
+    "key": "kiorex.onboarding_document_intelligence",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Ops reviews uploaded onboarding documents by hand; no automated reading",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder: a real document-reading provider (OB-07, OB-39) or an explicit decision to show the FIXTURE in a test environment; its answer is never a verification",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Provider onboarding (contracts 1.72.0, verification N-1): the only reader today is a FIXTURE that never opens the file"
+  },
+  {
+    "key": "kiorex.onboarding_whatsapp",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Onboarding updates go by e-mail only",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder: approved Meta templates for the onboarding updates and the opt-in wording (OB-12); sends only to an opt-in recorded by Kiorex, through the MessagingHub",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Provider onboarding (contracts 1.72.0, verification N-3)"
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -4737,7 +4769,9 @@ export const FLAG_KEYS = [
   "clinic.patient_profile_v2",
   "clinic.insurance_v2",
   "clinic.invoice_lifecycle",
-  "clinic.accountant_export"
+  "clinic.accountant_export",
+  "kiorex.onboarding_document_intelligence",
+  "kiorex.onboarding_whatsapp"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -4996,6 +5030,8 @@ export const FLAGS = {
   CLINIC_INSURANCE_V2: "clinic.insurance_v2",
   CLINIC_INVOICE_LIFECYCLE: "clinic.invoice_lifecycle",
   CLINIC_ACCOUNTANT_EXPORT: "clinic.accountant_export",
+  KIOREX_ONBOARDING_DOCUMENT_INTELLIGENCE: "kiorex.onboarding_document_intelligence",
+  KIOREX_ONBOARDING_WHATSAPP: "kiorex.onboarding_whatsapp",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */

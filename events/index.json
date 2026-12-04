@@ -1525,6 +1525,38 @@
       "producer": "kiorex",
       "aggregateType": "ProviderRating",
       "status": "v2-draft"
+    },
+    {
+      "type": "ProviderApplicationStatusChanged",
+      "aliases": [],
+      "file": "ProviderApplicationStatusChanged",
+      "producer": "kiorex",
+      "aggregateType": "ProviderApplication",
+      "status": "v2-draft"
+    },
+    {
+      "type": "ProviderCredentialStatusChanged",
+      "aliases": [],
+      "file": "ProviderCredentialStatusChanged",
+      "producer": "kiorex",
+      "producers": [
+        "kiorex",
+        "kiorly-clinic",
+        "kiorly-pharmacy",
+        "kiorly-lab",
+        "kiorly-radiology",
+        "kiorly-dental"
+      ],
+      "aggregateType": "ProviderCredential",
+      "status": "v2-draft"
+    },
+    {
+      "type": "ProviderActivationChanged",
+      "aliases": [],
+      "file": "ProviderActivationChanged",
+      "producer": "kiorex",
+      "aggregateType": "ProviderActivation",
+      "status": "v2-draft"
     }
   ]
 }

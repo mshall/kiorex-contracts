@@ -1,0 +1,29 @@
+{
+  "eventId": "01JF3ZEVTPROVIDER",
+  "type": "ProviderApplicationStatusChanged",
+  "aggregateType": "ProviderApplication",
+  "aggregateId": "pap_01JG2A0001",
+  "occurredAt": "2027-03-04T09:12:44.000Z",
+  "data": {
+    "applicationId": "pap_01JG2A0001",
+    "market": "EG",
+    "verticals": [
+      "PHARMACY"
+    ],
+    "from": "SUBMITTED",
+    "to": "AWAITING_MANUAL_REVIEW",
+    "reasonCode": "FIXTURE_VERIFICATION",
+    "verificationMode": "FIXTURE",
+    "policyPackVersion": "eg-provider-onboarding-1.0.0",
+    "at": "2027-03-04T09:12:44.000Z",
+    "eventVersion": 1,
+    "correlationId": "pap_01JG2A0001",
+    "causationId": "req_01JG2A0009",
+    "actor": {
+      "type": "OPS",
+      "ref": "ops_01JG2A0010"
+    },
+    "aggregateType": "ProviderApplication",
+    "aggregateId": "pap_01JG2A0001"
+  }
+}

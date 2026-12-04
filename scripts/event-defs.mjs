@@ -324,6 +324,46 @@ const COMMS_EVENTS = [
     { orgId: "org_01JF9B0000", market: "EG", recipientRef: "pat_01JF9B0001", communicationId: "cm_01JF9C1000", channel: "WHATSAPP", scope: "ALL_NON_ESSENTIAL", source: "STOP_KEYWORD", lifted: false, recordedAt: "2027-03-04T10:00:00.000Z" }),
 ];
 
+// ---- 1.72.0 provider onboarding lifecycle (OB-05, mandate section 31; additive). Producer Kiorex (the provider application and marketplace listing live
+// there); products emit ProviderCredentialStatusChanged for their staff credentials too. Ids, codes and dates only: no names, licence numbers, national ids
+// or documents. Every event carries correlationId (one onboarding journey) and causationId (the event or request that caused it). The Clinic-specific
+// ProviderVerificationDecided / ProviderVerificationUpdateRequested stay as they are; these are the cross-product lifecycle events.
+const PO_STATUSES = ["DRAFT", "AWAITING_SUBMISSION", "SUBMITTED", "AWAITING_DOCUMENTS", "DOCUMENTS_PROCESSING", "AWAITING_VERIFICATION", "VERIFICATION_IN_PROGRESS", "AWAITING_PROVIDER_ACTION", "AWAITING_MANUAL_REVIEW", "AWAITING_AGREEMENT", "AWAITING_PAYMENT", "PROVISIONING", "CONFIGURATION_IN_PROGRESS", "AWAITING_READINESS", "READY_FOR_ACTIVATION", "ACTIVATED", "RESTRICTED", "REJECTED", "SUSPENDED", "WITHDRAWN", "EXPIRED"];
+const PO_TRACE = {
+  eventVersion: { const: 1 },
+  correlationId: { type: "string", minLength: 1, maxLength: 128, description: "One onboarding journey (the application id or the request that started it); identical across every event of the journey." },
+  causationId: { type: "string", minLength: 1, maxLength: 128, description: "eventId or request id that caused this event, when known." },
+  actor: { type: "object", additionalProperties: false, required: ["type"], properties: { type: { enum: ["SYSTEM", "OPS", "PARTNER", "PRODUCT"] }, ref: { type: "string", minLength: 1, maxLength: 128, description: "Opaque staff or system reference; never a name." } } },
+};
+const PO_SCOPE = { type: "object", additionalProperties: false, required: ["level", "ref"], properties: { level: { enum: ["ORGANISATION", "FACILITY", "SERVICE", "PROFESSIONAL"] }, ref: { type: "string", minLength: 1, maxLength: 128 } } };
+const PROVIDER_ONBOARDING_EVENTS = [
+  { type: "ProviderApplicationStatusChanged", aggregateType: "ProviderApplication",
+    desc: "A provider application moved between engine states (submitted, waiting for documents, manual review, ready for activation, activated, rejected, expired...).",
+    props: { applicationId: ID, market: MARKET, verticals: { type: "array", minItems: 1, items: { enum: ["CLINIC", "NURSE", "PHYSIO", "PHARMACY", "LAB", "RADIOLOGY", "DENTAL"] } }, from: { enum: PO_STATUSES }, to: { enum: PO_STATUSES },
+      reasonCode: { type: "string", pattern: "^[A-Z][A-Z0-9_]{2,60}$" }, verificationMode: { enum: ["FIXTURE", "SIMULATED", "PRODUCTION"] }, policyPackVersion: { type: "string", maxLength: 60 }, parentApplicationId: ID, at: TS },
+    req: ["applicationId", "market", "to", "verificationMode", "at"],
+    ex: { applicationId: "pap_01JG2A0001", market: "EG", verticals: ["PHARMACY"], from: "SUBMITTED", to: "AWAITING_MANUAL_REVIEW", reasonCode: "FIXTURE_VERIFICATION", verificationMode: "FIXTURE", policyPackVersion: "eg-provider-onboarding-1.0.0", at: "2027-03-04T09:12:44.000Z" } },
+  { type: "ProviderCredentialStatusChanged", aggregateType: "ProviderCredential",
+    desc: "A credential of a professional, facility or legal entity changed state: VERIFIED by a person, EXPIRING (renewal window open), EXPIRED, REVOKED or REJECTED. EXPIRED and REVOKED restrict only the listings the credential backs (OB-18); nothing re-activates by itself.",
+    props: { evidenceId: ID, subjectType: { enum: ["PROFESSIONAL", "FACILITY", "LEGAL_ENTITY"] }, subjectRef: ID, orgRef: ID, product: { enum: ["CLINIC", "NURSE", "PHARMACY", "LAB", "RADIOLOGY", "DENTAL", "KIOREX"] },
+      credentialKind: { enum: ["PROFESSIONAL_LICENCE", "SYNDICATE_REGISTRATION", "SPECIALTY_CERTIFICATE", "RADIATION_SAFETY", "FACILITY_LICENCE", "COMMERCIAL_REGISTRATION", "OTHER"] },
+      status: { enum: ["VERIFIED", "EXPIRING", "EXPIRED", "REVOKED", "REJECTED"] }, validUntil: { type: "string", format: "date" }, verificationSource: { enum: ["FIXTURE", "SIMULATED", "PRODUCTION", "HUMAN"] }, at: TS },
+    req: ["evidenceId", "subjectType", "subjectRef", "credentialKind", "status", "verificationSource", "at"],
+    ex: { evidenceId: "cev_01JG2A0002", subjectType: "PROFESSIONAL", subjectRef: "pro_01JG2A0003", orgRef: "org_01JG2A0004", product: "PHARMACY", credentialKind: "SYNDICATE_REGISTRATION", status: "EXPIRED", validUntil: "2027-03-01", verificationSource: "HUMAN", at: "2027-03-02T00:00:05.000Z" } },
+  { type: "ProviderActivationChanged", aggregateType: "ProviderActivation",
+    desc: "An activation gate opened or closed for one scope (organisation, facility, service or professional): partial activation and restriction. A gate opens only when the engine says so with production or human verification; FIXTURE and SIMULATED never open MARKETPLACE_PARTICIPATION or REGULATED_CLINICAL.",
+    props: { applicationId: ID, scope: PO_SCOPE, gate: { enum: ["SOFTWARE_SUBSCRIPTION", "MARKETPLACE_PARTICIPATION", "PAYMENT_ACCEPTANCE", "PAYOUT_ELIGIBILITY", "REGULATED_CLINICAL"] },
+      state: { enum: ["ACTIVE", "RESTRICTED", "SUSPENDED", "INACTIVE"] }, reasonCodes: { type: "array", maxItems: 20, items: { type: "string", pattern: "^[A-Z][A-Z0-9_]{2,60}$" } }, approvedBy: { type: "array", maxItems: 2, items: ID, description: "Two-person approval references when the policy requires it." }, at: TS },
+    req: ["applicationId", "scope", "gate", "state", "at"],
+    ex: { applicationId: "pap_01JG2A0001", scope: { level: "FACILITY", ref: "fac_01JG2A0005" }, gate: "MARKETPLACE_PARTICIPATION", state: "RESTRICTED", reasonCodes: ["CREDENTIAL_EXPIRED"], at: "2027-03-02T00:00:06.000Z" } },
+].map(({ type, aggregateType, desc, props, req, ex }) => ({
+  type, producer: "kiorex", producers: type === "ProviderCredentialStatusChanged" ? ["kiorex", "kiorly-clinic", "kiorly-pharmacy", "kiorly-lab", "kiorly-radiology", "kiorly-dental"] : undefined,
+  aggregateType, status: "v2-draft", privacy: "NO_PATIENT_REFERENCE", scope: "CROSS_PRODUCT",
+  description: `${desc} Additive in 1.72.0 (provider onboarding, OB-05).`,
+  data: { properties: { ...props, ...PO_TRACE, ...AGG }, required: [...req, "eventVersion", "correlationId"] },
+  example: { aggregateId: ex.applicationId ?? ex.evidenceId, data: { ...ex, eventVersion: 1, correlationId: "pap_01JG2A0001", causationId: "req_01JG2A0009", actor: { type: "OPS", ref: "ops_01JG2A0010" }, aggregateType, aggregateId: ex.applicationId ?? ex.evidenceId } },
+})).map((e) => (e.producers ? e : (({ producers, ...r }) => r)(e)));
+
 export const EVENTS = [
   {
     type: "APPOINTMENT_CONFIRMED", producer: "kiorly-clinic", aggregateType: "Appointment", status: "emitted",
@@ -1510,6 +1550,7 @@ export const EVENTS = [
       },
     ];
   })(),
+  ...PROVIDER_ONBOARDING_EVENTS,
 ];
 
 export const ENVELOPE = {

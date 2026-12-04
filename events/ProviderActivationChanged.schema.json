@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/ProviderActivationChanged.schema.json",
+  "title": "ProviderActivationChanged",
+  "description": "An activation gate opened or closed for one scope (organisation, facility, service or professional): partial activation and restriction. A gate opens only when the engine says so with production or human verification; FIXTURE and SIMULATED never open MARKETPLACE_PARTICIPATION or REGULATED_CLINICAL. Additive in 1.72.0 (provider onboarding, OB-05).",
+  "x-producer": "kiorex",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "ProviderActivationChanged"
+    },
+    "aggregateType": {
+      "const": "ProviderActivation"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "applicationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "level",
+            "ref"
+          ],
+          "properties": {
+            "level": {
+              "enum": [
+                "ORGANISATION",
+                "FACILITY",
+                "SERVICE",
+                "PROFESSIONAL"
+              ]
+            },
+            "ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "gate": {
+          "enum": [
+            "SOFTWARE_SUBSCRIPTION",
+            "MARKETPLACE_PARTICIPATION",
+            "PAYMENT_ACCEPTANCE",
+            "PAYOUT_ELIGIBILITY",
+            "REGULATED_CLINICAL"
+          ]
+        },
+        "state": {
+          "enum": [
+            "ACTIVE",
+            "RESTRICTED",
+            "SUSPENDED",
+            "INACTIVE"
+          ]
+        },
+        "reasonCodes": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{2,60}$"
+          }
+        },
+        "approvedBy": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Two-person approval references when the policy requires it."
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "eventVersion": {
+          "const": 1
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "One onboarding journey (the application id or the request that started it); identical across every event of the journey."
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "eventId or request id that caused this event, when known."
+        },
+        "actor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "SYSTEM",
+                "OPS",
+                "PARTNER",
+                "PRODUCT"
+              ]
+            },
+            "ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Opaque staff or system reference; never a name."
+            }
+          }
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "applicationId",
+        "scope",
+        "gate",
+        "state",
+        "at",
+        "eventVersion",
+        "correlationId"
+      ]
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}
