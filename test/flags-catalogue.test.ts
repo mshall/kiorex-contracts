@@ -101,6 +101,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "clinic.credential_expiry_v2", "clinic.data_retention_v2", "clinic.onboarding_provider_policy",
       // 1.74.0: Clinic onboarding engine, credential events (OB-24), org import receiver (OB-25)
       "clinic.onboarding_engine", "clinic.credential_events", "clinic.org_import_receiver", "lab.credential_register", "lab.credential_events",
+      // 1.76.0: Pharmacy credential events (OB-26)
+      "pharmacy.credential_events",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -154,6 +156,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       // 1.13.2 (Kiorly Pay screens, funds-flow sign-off)
       // 1.74.0
       "clinic.onboarding_engine", "clinic.credential_events", "clinic.org_import_receiver", "lab.credential_register", "lab.credential_events",
+      // 1.76.0: Pharmacy credential events (OB-26)
+      "pharmacy.credential_events",
       // 1.73.0
       "clinic.credential_expiry_v2", "clinic.data_retention_v2", "clinic.onboarding_provider_policy",
       // 1.72.0: provider onboarding fences

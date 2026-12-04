@@ -11,7 +11,7 @@ const ajv = new Ajv2020({ strict: false, allErrors: true }); addFormats(ajv);
 const validate = ajv.compile(schema);
 const base = { templateRef: "consent-mri", version: 2, product: "RADIOLOGY", orgRef: "org_1", kind: "CONSENT", title: { en: "MRI consent", ar: "موافقة الرنين" }, fields: [{ id: "agree", kind: "YES_NO", label: { en: "I agree", ar: "أوافق" } }], status: "PUBLISHED", authoredBy: "PROVIDER" };
 describe("1.69.0 form-template wording body", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(69|70|71|72|73|74|75)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(69|70|71|72|73|74|75|76)\.\d+$/); });
   it("a template without a body still validates (unchanged)", () => { expect(validate(base), JSON.stringify(validate.errors)).toBe(true); });
   it("a body in both languages validates, long text included; requiresLegalReview may travel", () => {
     expect(validate({ ...base, body: { en: "I agree to the examination. ".repeat(600), ar: "أوافق على الفحص. ".repeat(600) }, requiresLegalReview: true }), JSON.stringify(validate.errors)).toBe(true);

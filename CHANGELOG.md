@@ -10,6 +10,11 @@ Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, t
 
 
 
+## 1.76.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+### Added
+- `pharmacy.credential_events` (OB-26: the Pharmacy sends ProviderCredentialStatusChanged for its pharmacist credential register only when ON): kiorly-pharmacy, scopes global/market/org, launch-locked, **default OFF**. Gated on the Kiorex consumer being proven end to end, like `clinic.credential_events`.
+
 ## 1.75.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 ### Added

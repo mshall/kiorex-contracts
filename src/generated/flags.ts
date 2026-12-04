@@ -3269,6 +3269,23 @@ export const FLAG_CATALOGUE = [
     "note": "World-class gap S12 (contracts 1.56.0, wave 0): credential and licence expiry alerts (the block on expired credentials is a safety control, never a flag). Founder default: ON."
   },
   {
+    "key": "pharmacy.credential_events",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Pharmacist licences and certificates are recorded and checked as today; no ProviderCredentialStatusChanged is sent to Kiorex",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder: OFF until the gate is recorded for the organisation through a Kiorex snapshot, once the Kiorex consumer of ProviderCredentialStatusChanged is proven end to end; launch-locked is the only class that is OFF with no snapshot",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Provider onboarding OB-26 (contracts 1.76.0): the pharmacist credential register emits ProviderCredentialStatusChanged (subjectType PROFESSIONAL, product PHARMACY; no names or licence numbers) only when ON. Default OFF."
+  },
+  {
     "key": "nurse.credential_alerts",
     "product": "kiorly-nurse",
     "scopes": [
@@ -4844,6 +4861,7 @@ export const FLAG_KEYS = [
   "dental.credential_alerts",
   "radiology.credential_alerts",
   "pharmacy.credential_alerts",
+  "pharmacy.credential_events",
   "nurse.credential_alerts",
   "clinic.physio_credential_alerts",
   "clinic.credential_alerts",
@@ -5112,6 +5130,7 @@ export const FLAGS = {
   DENTAL_CREDENTIAL_ALERTS: "dental.credential_alerts",
   RADIOLOGY_CREDENTIAL_ALERTS: "radiology.credential_alerts",
   PHARMACY_CREDENTIAL_ALERTS: "pharmacy.credential_alerts",
+  PHARMACY_CREDENTIAL_EVENTS: "pharmacy.credential_events",
   NURSE_CREDENTIAL_ALERTS: "nurse.credential_alerts",
   CLINIC_PHYSIO_CREDENTIAL_ALERTS: "clinic.physio_credential_alerts",
   CLINIC_CREDENTIAL_ALERTS: "clinic.credential_alerts",
