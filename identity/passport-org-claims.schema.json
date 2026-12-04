@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/identity/passport-org-claims.schema.json",
+  "title": "Kiorex Passport kx_orgs claim (scope kx_org)",
+  "description": "Organisation membership HINTS in Passport tokens (ADR-013: never grants clinical access; each product's own staff links decide). 1.55.0 adds the optional `products` list so every Kiorly product (clinic, pharmacy, lab, radiology, dental) recognises its own organisations. The clinic edition (Nurse) is not in the token: a Nurse organisation is product clinic.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["org_id", "role_hint"],
+    "additionalProperties": false,
+    "properties": {
+      "org_id": { "type": "string", "minLength": 1 },
+      "role_hint": { "type": "string", "description": "owner, admin, finance, doctor, physiotherapist, nurse, dispatcher, assistant, front_desk, receptionist, pharmacist, lab_technician, staff, radiologist, technologist, dentist, hygienist" },
+      "products": { "type": "array", "uniqueItems": true, "items": { "enum": ["clinic", "pharmacy", "lab", "radiology", "dental"] } }
+    }
+  },
+  "x-product-ref-claims": {
+    "description": "Organisation product refs held by Passport (organisation.product_refs) that make an organisation a product's organisation.",
+    "clinic": "kiorly_clinic_tenant_id", "pharmacy": "kiorly_pharmacy_tenant_id", "lab": "kiorly_lab_tenant_id", "radiology": "kiorly_radiology_tenant_id", "dental": "kiorly_dental_tenant_id"
+  }
+}

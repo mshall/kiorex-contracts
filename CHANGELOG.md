@@ -2,6 +2,14 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.55.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Kiorly Radiology and Kiorly Dental are first-class Kiorex Passport products. Nothing removed or renamed; 1.54.0 tokens validate unchanged.
+
+### Added
+- `identity/passport-org-claims.schema.json`: the `kx_orgs` claim (scope `kx_org`) as served by Passport, with the new optional `products` list per membership (`clinic`, `pharmacy`, `lab`, `radiology`, `dental`). Membership stays a hint (ADR-013); the clinic edition stays out of the token.
+- Organisation product refs `kiorly_radiology_tenant_id` and `kiorly_dental_tenant_id` (listed in the schema's `x-product-ref-claims`), next to the clinic, pharmacy and lab refs.
+
 ## 1.54.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Visit plans for Kiorly Nurse (independent nurses and agencies) and physiotherapy clinics. Nothing removed or renamed; 1.53.0 payloads validate unchanged.
