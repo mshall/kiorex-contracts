@@ -9,6 +9,12 @@ Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, t
 
 
 
+
+## 1.74.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+### Added
+- `clinic.onboarding_engine` (the Clinic onboarding engine adoption), `clinic.credential_events` (OB-24: credential events leave the Clinic only when ON) and `clinic.org_import_receiver` (OB-25: the org import receiver answers 403 when OFF): kiorly-clinic (Clinic and Nurse editions), scopes global/market/org, launch-locked, **default OFF**.
+
 ## 1.73.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 ### Added

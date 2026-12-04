@@ -4563,6 +4563,57 @@ export const FLAG_CATALOGUE = [
     "gateIds": [],
     "keyPattern": false,
     "note": "Provider onboarding OB-22 (contracts 1.73.0): default OFF"
+  },
+  {
+    "key": "clinic.onboarding_engine",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Onboarding, verification and staff invites work exactly as today",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder: OFF until the gate is recorded for the organisation through a Kiorex snapshot (Clinic and Nurse editions); launch-locked is the only class that is OFF with no snapshot",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Provider onboarding onboarding engine (contracts 1.74.0): default OFF"
+  },
+  {
+    "key": "clinic.credential_events",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "No credential events leave the Clinic",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder: OFF until the gate is recorded for the organisation through a Kiorex snapshot (Clinic and Nurse editions); launch-locked is the only class that is OFF with no snapshot",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Provider onboarding OB-24 (contracts 1.74.0): default OFF"
+  },
+  {
+    "key": "clinic.org_import_receiver",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "The receiver answers 403; imports work as today",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder: OFF until the gate is recorded for the organisation through a Kiorex snapshot (Clinic and Nurse editions); launch-locked is the only class that is OFF with no snapshot",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Provider onboarding OB-25 (contracts 1.74.0): default OFF"
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -4825,7 +4876,10 @@ export const FLAG_KEYS = [
   "kiorex.onboarding_whatsapp",
   "clinic.credential_expiry_v2",
   "clinic.data_retention_v2",
-  "clinic.onboarding_provider_policy"
+  "clinic.onboarding_provider_policy",
+  "clinic.onboarding_engine",
+  "clinic.credential_events",
+  "clinic.org_import_receiver"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -5089,6 +5143,9 @@ export const FLAGS = {
   CLINIC_CREDENTIAL_EXPIRY_V2: "clinic.credential_expiry_v2",
   CLINIC_DATA_RETENTION_V2: "clinic.data_retention_v2",
   CLINIC_ONBOARDING_PROVIDER_POLICY: "clinic.onboarding_provider_policy",
+  CLINIC_ONBOARDING_ENGINE: "clinic.onboarding_engine",
+  CLINIC_CREDENTIAL_EVENTS: "clinic.credential_events",
+  CLINIC_ORG_IMPORT_RECEIVER: "clinic.org_import_receiver",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */

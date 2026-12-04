@@ -4540,6 +4540,57 @@
       "gateIds": [],
       "keyPattern": false,
       "note": "Provider onboarding OB-22 (contracts 1.73.0): default OFF"
+    },
+    {
+      "key": "clinic.onboarding_engine",
+      "product": "kiorly-clinic",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Onboarding, verification and staff invites work exactly as today",
+      "dependsOn": [],
+      "launchLocked": true,
+      "gate": "Founder: OFF until the gate is recorded for the organisation through a Kiorex snapshot (Clinic and Nurse editions); launch-locked is the only class that is OFF with no snapshot",
+      "gateIds": [],
+      "keyPattern": false,
+      "note": "Provider onboarding onboarding engine (contracts 1.74.0): default OFF"
+    },
+    {
+      "key": "clinic.credential_events",
+      "product": "kiorly-clinic",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "No credential events leave the Clinic",
+      "dependsOn": [],
+      "launchLocked": true,
+      "gate": "Founder: OFF until the gate is recorded for the organisation through a Kiorex snapshot (Clinic and Nurse editions); launch-locked is the only class that is OFF with no snapshot",
+      "gateIds": [],
+      "keyPattern": false,
+      "note": "Provider onboarding OB-24 (contracts 1.74.0): default OFF"
+    },
+    {
+      "key": "clinic.org_import_receiver",
+      "product": "kiorly-clinic",
+      "scopes": [
+        "global",
+        "market",
+        "org"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "The receiver answers 403; imports work as today",
+      "dependsOn": [],
+      "launchLocked": true,
+      "gate": "Founder: OFF until the gate is recorded for the organisation through a Kiorex snapshot (Clinic and Nurse editions); launch-locked is the only class that is OFF with no snapshot",
+      "gateIds": [],
+      "keyPattern": false,
+      "note": "Provider onboarding OB-25 (contracts 1.74.0): default OFF"
     }
   ]
 }
