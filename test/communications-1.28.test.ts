@@ -13,7 +13,7 @@ const base = () => ({
 });
 
 describe("single communication layer 1.28.0 (ADR-101, additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59)\./); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60)\.\d+$/); expect(json("package.json").version).toMatch(/^1\.(28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60)\./); });
 
   it("purpose catalogue: unique codes, chains inside the channel list, SAFETY needs a local fallback, MARKETING never fails over", () => {
     const codes = COMMS_PURPOSES.map((p) => p.code);
@@ -114,7 +114,7 @@ describe("1.32.0 supplier purpose (additive)", () => {
   it("SUPPLIER_ORDER: e-mail then WhatsApp, supplier recipients, never for patients' products that have no suppliers", () => {
     const p = purposeOf("SUPPLIER_ORDER")!;
     expect(p.chain).toEqual(["EMAIL", "WHATSAPP"]);
-    expect(p.products).toEqual(["kiorly-pharmacy", "kiorly-lab", "kiorly-dental"]);
+    expect(p.products).toEqual(["kiorly-pharmacy", "kiorly-lab", "kiorly-dental"]); // unchanged by 1.60.0
     const r = { idempotencyKey: "po_01JF9B:send:1", orgId: "org_1", purpose: "SUPPLIER_ORDER", templateKey: "pharmacy.purchase_order", recipient: { ref: "sup_1", kind: "SUPPLIER", email: "orders@example.com" }, variables: { poNumber: "PO-1042" }, consent: { basis: "TRANSACTIONAL" } };
     expect(validateCommunicationRequest(r, { product: "kiorly-pharmacy", now: NOW })).toEqual({ valid: true, errors: [] });
     expect(validateCommunicationRequest(r, { product: "kiorly-clinic", now: NOW }).code).toBe("PURPOSE_NOT_ALLOWED");

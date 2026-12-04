@@ -10,7 +10,7 @@ const doc = json("openapi/kiorly-radiology-partner.v1.openapi.json");
 const compile = (name: string) => { const ajv = new (Ajv2020 as any)({ strict: false }); (addFormats as any)(ajv); return ajv.compile({ components: doc.components, $ref: `#/components/schemas/${name}` }); };
 
 describe("Radiology partner API 1.35.0", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60)\.\d+$/); });
   it("six operations, each secured by the Passport client-credentials scheme with the right scope", () => {
     const ops = Object.values<any>(doc.paths).flatMap((p) => Object.values<any>(p));
     expect(ops.map((o) => o.operationId).sort()).toEqual(["partnerBook", "partnerBookingStatus", "partnerCancel", "partnerListFacilities", "partnerListServices", "partnerListSlots", "partnerPatientReport", "partnerPatientReports", "partnerRelayEvent"]);

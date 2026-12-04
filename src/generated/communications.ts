@@ -160,7 +160,8 @@ export const COMMS_PURPOSES = [
     "products": [
       "kiorex",
       "kiorly-clinic",
-      "kiorly-dental"
+      "kiorly-dental",
+      "kiorly-radiology"
     ],
     "safetyCritical": false,
     "localFallbackRequired": false,
@@ -367,7 +368,8 @@ export const COMMS_PURPOSES = [
     "products": [
       "kiorly-clinic",
       "kiorly-pharmacy",
-      "kiorly-dental"
+      "kiorly-dental",
+      "kiorly-radiology"
     ],
     "safetyCritical": false,
     "localFallbackRequired": false,
@@ -444,7 +446,9 @@ export const COMMS_PURPOSES = [
     "products": [
       "kiorex",
       "kiorly-clinic",
-      "kiorly-dental"
+      "kiorly-dental",
+      "kiorly-radiology",
+      "kiorly-pharmacy"
     ],
     "safetyCritical": false,
     "localFallbackRequired": false,

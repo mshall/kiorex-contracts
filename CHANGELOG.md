@@ -2,6 +2,15 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.60.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Hub templates for Kiorly Radiology and Kiorly Pharmacy (wave 2). The hub already registers every catalogue template under every product prefix, with one product-neutral wording per purpose (the organisation is a variable); the purpose table did not list these products, so `templateKeyFor` returned nothing and their sends fell back to TEMPLATE_UNKNOWN. Nothing removed or renamed; Dental's keys and wording are unchanged.
+
+### Added
+- `kiorly-radiology` may use `WAITLIST_OFFER` (`radiology.waitlist_offer`: org, date, time required), `RECALL_REMINDER` (`radiology.recall_reminder`: org required) and `REVIEW_INVITATION` (`radiology.review_invitation`: org required).
+- `kiorly-pharmacy` may use `REVIEW_INVITATION` (`pharmacy.review_invitation`: org required); `RECALL_REMINDER` was already allowed.
+- Wording stays purpose-only (organisation, date, time), EN and AR, consent rules per purpose unchanged (REVIEW_INVITATION is marketing class and opt-in).
+
 ## 1.59.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Vertical world-class programme, wave 2: Kiorex receives the six cross-product vertical events (1.56.0) so products can switch emitting on (wave 3). Nothing removed or renamed; event schemas are unchanged.

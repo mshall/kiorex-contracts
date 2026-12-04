@@ -17,7 +17,7 @@ const NEW: Record<string, [string, string, string]> = {
 const walk = (o: unknown, f: (k: string, v: unknown) => void): void => { if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) { f(k, v); walk(v, f); } };
 
 describe("1.57.0 verticals patient-side reads", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(57|58|59)\.\d+$/); expect(api.info.version).toBe("0.2.0"); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(57|58|59|60)\.\d+$/); expect(api.info.version).toBe("0.2.0"); });
   it("every new route exists with its operation id, draft status, flag, organisation header and 403", () => {
     for (const [path, [m, id, flag]] of Object.entries(NEW)) {
       const o = api.paths[path]?.[m];
