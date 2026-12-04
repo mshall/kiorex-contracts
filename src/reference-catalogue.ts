@@ -9,7 +9,13 @@ import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import { signSnapshot, verifySnapshot } from "./hmac.js";
 
-export const REFERENCE_CATALOGUE_KINDS = ["DRUG_EG", "LAB_LOINC"] as const;
+/**
+ * 1.70.0 (additive): RAD_LOINC_PLAYBOOK, the LOINC/RSNA Radiology Playbook (imaging procedure codes: LOINC codes with their RadLex Playbook attributes), for Kiorly Radiology; and
+ * DENTAL_PROCEDURE_CURATED, a Kiorex-curated dental procedure list for Kiorly Dental. No free dental procedure coding system fits Egypt (CDT is licensed by the ADA for a fee; SNOMED CT needs a
+ * national or affiliate licence, and Egypt is not a SNOMED International member), so the dental kind carries codes the platform curates itself (prefix KXD-), with optional mappings to an
+ * external system only where a licence is on file. Neither kind ships content: the import path is empty until the founder records the dataset file and its licence check.
+ */
+export const REFERENCE_CATALOGUE_KINDS = ["DRUG_EG", "LAB_LOINC", "RAD_LOINC_PLAYBOOK", "DENTAL_PROCEDURE_CURATED"] as const;
 export type ReferenceCatalogueKind = (typeof REFERENCE_CATALOGUE_KINDS)[number];
 
 /** Path of the feed on the platform, below the global prefix. Signed like the flag snapshot (X-Kiorex-Product-Key, canonical request string; the secret is never sent). */
@@ -24,6 +30,8 @@ export const REFERENCE_LICENCE_CODES = [
   "WHO_EDL_PERMISSION",
   "SUPPLIER_OWN_DATA",
   "TEST_FIXTURE", // synthetic rows used by automated tests only; the platform refuses to approve an import with this licence outside a test run
+  "LOINC_RADLEX_LICENCE", // 1.70.0: the Radiology Playbook file, under the LOINC licence (https://loinc.org/license/) AND the RadLex licence of RSNA for its Playbook attributes; both recorded
+  "KIOREX_CURATED", // 1.70.0: a list the platform authored itself (codes KXD-...); any external code inside it needs its own licence record
 ] as const;
 export type ReferenceLicenceCode = (typeof REFERENCE_LICENCE_CODES)[number];
 
@@ -31,6 +39,9 @@ export type ReferenceLicenceCode = (typeof REFERENCE_LICENCE_CODES)[number];
 export const LOINC_REQUIRED_NOTICE =
   "This material contains content from LOINC (http://loinc.org). LOINC is copyright (c) Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC(R) is a registered United States trademark of Regenstrief Institute, Inc.";
 export const LOINC_LICENCE_URL = "http://loinc.org/license";
+
+/** 1.70.0: where the RadLex licence terms are published (RSNA). The attribution wording shown with Playbook content is confirmed with the licence check, not here. */
+export const RADLEX_LICENCE_URL = "https://www.rsna.org/practice-tools/data-tools-and-standards/radlex-radiology-lexicon";
 
 /** Link to the official public search, used as a deep link (no data is copied from it). */
 export const EDA_SEARCH_URL = "https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx";
@@ -92,12 +103,58 @@ export interface ReferenceLabTestPayload {
   whoEdlCategory?: string | null;
 }
 
+/** 1.70.0: typed payload of an imaging procedure (kind RAD_LOINC_PLAYBOOK): a LOINC code with the Radiology Playbook attributes. Values come from the file only. */
+export interface ReferenceRadiologyProcedurePayload {
+  loincNum: string;
+  longCommonName: string;
+  /** RadLex Playbook identifier (RPID...), when the file carries one. */
+  rpid?: string | null;
+  modality?: string | null;
+  modalitySubtype?: string | null;
+  anatomicRegion?: string | null;
+  anatomicFocus?: string | null;
+  laterality?: string | null;
+  view?: string | null;
+  timing?: string | null;
+  pharmaceutical?: string | null;
+  reason?: string | null;
+  loincStatus?: string | null;
+  loincVersion?: string | null;
+  playbookVersion?: string | null;
+  nameAr?: string | null;
+  arabicSource?: string | null;
+}
+
+export const DENTAL_PROCEDURE_CATEGORIES = ["DIAGNOSTIC", "PREVENTIVE", "RESTORATIVE", "ENDODONTIC", "PERIODONTIC", "PROSTHODONTIC", "IMPLANT", "ORAL_SURGERY", "ORTHODONTIC", "PAEDIATRIC", "ADJUNCTIVE", "OTHER"] as const;
+export type DentalProcedureCategory = (typeof DENTAL_PROCEDURE_CATEGORIES)[number];
+/** What a procedure is recorded against (teeth are named in FDI two-digit notation, ISO 3950). */
+export const DENTAL_TOOTH_SCOPES = ["MOUTH", "ARCH", "QUADRANT", "SEXTANT", "TOOTH", "SURFACE", "ROOT", "NONE"] as const;
+export type DentalToothScope = (typeof DENTAL_TOOTH_SCOPES)[number];
+/** Code of a curated dental procedure: KXD- and four digits (KXD-0101). */
+export const DENTAL_PROCEDURE_CODE_PATTERN = "^KXD-\\d{4}$";
+
+/** 1.70.0: typed payload of a curated dental procedure (kind DENTAL_PROCEDURE_CURATED). */
+export interface ReferenceDentalProcedurePayload {
+  procedureCode: string;
+  nameEn: string;
+  nameAr: string;
+  category: DentalProcedureCategory;
+  toothScope: DentalToothScope;
+  /** True when the surfaces (M, O, D, B/F, L/P) must be recorded with the tooth. */
+  surfacesRequired?: boolean | null;
+  descriptionEn?: string | null;
+  descriptionAr?: string | null;
+  /** An external code this procedure maps to (for example a national schedule), only when the platform holds a licence for that system; never CDT or SNOMED CT without one. */
+  mappedSystem?: string | null;
+  mappedCode?: string | null;
+}
+
 export interface ReferenceFeedItem {
   itemKey: string;
   /** Per item version number (1, 2, ...). */
   version: number;
   status: ReferenceItemStatus;
-  /** Registration number or LOINC code, as shown in the code column. */
+  /** Registration number, LOINC code or curated dental code, as shown in the code column. */
   code: string;
   nameEn: string;
   nameAr: string | null;
@@ -105,7 +162,7 @@ export interface ReferenceFeedItem {
   snapshotSeq: number;
   effectiveFrom: string;
   source: { name: string; asOf: string; licenceCode: ReferenceLicenceCode; sourceVersion: string | null };
-  payload: ReferenceDrugPayload | ReferenceLabTestPayload;
+  payload: ReferenceDrugPayload | ReferenceLabTestPayload | ReferenceRadiologyProcedurePayload | ReferenceDentalProcedurePayload;
 }
 
 export interface ReferenceCatalogueInfo {
@@ -244,6 +301,9 @@ export function normaliseSearchText(input: string | null | undefined): string {
   s = s.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   return s;
 }
+
+/** 1.70.0: a curated dental code is well formed (KXD- and four digits). */
+export const isValidDentalProcedureCode = (code: string): boolean => new RegExp(DENTAL_PROCEDURE_CODE_PATTERN).test(code);
 
 // ---------------------------------------------------------------------------------------------
 // Check digits

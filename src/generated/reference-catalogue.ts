@@ -42,9 +42,9 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @enum {string} */
-        ReferenceCatalogueKind: "DRUG_EG" | "LAB_LOINC";
+        ReferenceCatalogueKind: "DRUG_EG" | "LAB_LOINC" | "RAD_LOINC_PLAYBOOK" | "DENTAL_PROCEDURE_CURATED";
         /** @enum {string} */
-        ReferenceLicenceCode: "EDA_PERMISSION_PENDING" | "EDA_WRITTEN_PERMISSION" | "LOINC_LICENCE" | "WHO_EDL_PERMISSION" | "SUPPLIER_OWN_DATA" | "TEST_FIXTURE";
+        ReferenceLicenceCode: "EDA_PERMISSION_PENDING" | "EDA_WRITTEN_PERMISSION" | "LOINC_LICENCE" | "WHO_EDL_PERMISSION" | "SUPPLIER_OWN_DATA" | "TEST_FIXTURE" | "LOINC_RADLEX_LICENCE" | "KIOREX_CURATED";
         ReferenceCatalogueInfo: {
             kind: components["schemas"]["ReferenceCatalogueKind"];
             name: string;
@@ -74,7 +74,7 @@ export interface components {
                 licenceCode: components["schemas"]["ReferenceLicenceCode"];
                 sourceVersion: string | null;
             };
-            /** @description ReferenceDrugPayload for DRUG_EG, ReferenceLabTestPayload for LAB_LOINC (see src/reference-catalogue.ts) */
+            /** @description ReferenceDrugPayload for DRUG_EG, ReferenceLabTestPayload for LAB_LOINC, ReferenceRadiologyProcedurePayload for RAD_LOINC_PLAYBOOK, ReferenceDentalProcedurePayload for DENTAL_PROCEDURE_CURATED (see src/reference-catalogue.ts) */
             payload: {
                 [key: string]: unknown;
             };

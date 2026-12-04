@@ -44,8 +44,8 @@
   "components": {
     "securitySchemes": { "productKeyHmac": { "type": "apiKey", "in": "header", "name": "X-Kiorex-Product-Key" } },
     "schemas": {
-      "ReferenceCatalogueKind": { "type": "string", "enum": ["DRUG_EG", "LAB_LOINC"] },
-      "ReferenceLicenceCode": { "type": "string", "enum": ["EDA_PERMISSION_PENDING", "EDA_WRITTEN_PERMISSION", "LOINC_LICENCE", "WHO_EDL_PERMISSION", "SUPPLIER_OWN_DATA", "TEST_FIXTURE"] },
+      "ReferenceCatalogueKind": { "type": "string", "enum": ["DRUG_EG", "LAB_LOINC", "RAD_LOINC_PLAYBOOK", "DENTAL_PROCEDURE_CURATED"] },
+      "ReferenceLicenceCode": { "type": "string", "enum": ["EDA_PERMISSION_PENDING", "EDA_WRITTEN_PERMISSION", "LOINC_LICENCE", "WHO_EDL_PERMISSION", "SUPPLIER_OWN_DATA", "TEST_FIXTURE", "LOINC_RADLEX_LICENCE", "KIOREX_CURATED"] },
       "ReferenceCatalogueInfo": {
         "type": "object",
         "required": ["kind", "name", "attributionText", "exportAllowed", "snapshotSeq", "itemCount"],
@@ -80,7 +80,7 @@
             "required": ["name", "asOf", "licenceCode", "sourceVersion"],
             "properties": { "name": { "type": "string" }, "asOf": { "type": "string" }, "licenceCode": { "$ref": "#/components/schemas/ReferenceLicenceCode" }, "sourceVersion": { "type": ["string", "null"] } }
           },
-          "payload": { "type": "object", "description": "ReferenceDrugPayload for DRUG_EG, ReferenceLabTestPayload for LAB_LOINC (see src/reference-catalogue.ts)", "additionalProperties": true }
+          "payload": { "type": "object", "description": "ReferenceDrugPayload for DRUG_EG, ReferenceLabTestPayload for LAB_LOINC, ReferenceRadiologyProcedurePayload for RAD_LOINC_PLAYBOOK, ReferenceDentalProcedurePayload for DENTAL_PROCEDURE_CURATED (see src/reference-catalogue.ts)", "additionalProperties": true }
         }
       },
       "ReferenceFeedPage": {

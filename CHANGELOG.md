@@ -4,6 +4,18 @@ Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, t
 
 
 
+
+## 1.70.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Reference catalogue kinds for Kiorly Radiology and Kiorly Dental (E20 Clinical Terminology). Nothing removed or renamed; existing kinds keep their place.
+
+### Added
+- `REFERENCE_CATALOGUE_KINDS` gains `RAD_LOINC_PLAYBOOK` (LOINC/RSNA Radiology Playbook: LOINC imaging procedure codes with RadLex Playbook attributes) and `DENTAL_PROCEDURE_CURATED`.
+- `DENTAL_PROCEDURE_CURATED` is a Kiorex-curated list (codes `KXD-` and four digits), not a licensed standard: CDT is licensed by the ADA for a fee and SNOMED CT needs a national or affiliate licence that Egypt does not hold, and no free dental procedure system fits. Optional `mappedSystem` / `mappedCode` only where a licence is on file.
+- Payload types `ReferenceRadiologyProcedurePayload` and `ReferenceDentalProcedurePayload`; `DENTAL_PROCEDURE_CATEGORIES`, `DENTAL_TOOTH_SCOPES` (teeth in FDI notation, ISO 3950), `DENTAL_PROCEDURE_CODE_PATTERN`, `isValidDentalProcedureCode`.
+- Licence codes `LOINC_RADLEX_LICENCE` (LOINC licence plus the RSNA RadLex licence) and `KIOREX_CURATED`; `RADLEX_LICENCE_URL`.
+- No catalogue content ships: the platform import stays empty until the founder records the dataset file and its licence check.
+
 ## 1.69.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Worded forms can reach the patient app (S03, KVF 1.10.0). Nothing removed or renamed; a template without a body validates and digests as before.
