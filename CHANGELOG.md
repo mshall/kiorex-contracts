@@ -10,6 +10,11 @@ Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, t
 
 
 
+## 1.75.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+### Added
+- Flags `lab.credential_register` (OB-27: staff credential register on engines credentialExpiry, maker-checker verification, release gated on a valid signatory credential) and `lab.credential_events` (OB-28: ProviderCredentialStatusChanged from the Lab outbox, no PHI; depends on the register). Both launch-locked, default OFF.
+
 ## 1.74.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 ### Added

@@ -15,7 +15,7 @@ const page = (over: Partial<ReferenceFeedPage> = {}): Omit<ReferenceFeedPage, "s
 
 describe("reference catalogue contract 1.14.0 (additive)", () => {
   it("version, kinds and path", () => {
-    expect(CONTRACTS_VERSION).toMatch(/^1\.(14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74)\.\d+$/);
+    expect(CONTRACTS_VERSION).toMatch(/^1\.(14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75)\.\d+$/);
     expect(REFERENCE_CATALOGUE_KINDS.slice(0, 2)).toEqual(["DRUG_EG", "LAB_LOINC"]); // 1.70.0 appends RAD_LOINC_PLAYBOOK and DENTAL_PROCEDURE_CURATED
     expect(REFERENCE_FEED_PATH).toBe("/api/v1/reference/v1");
     expect(spec.paths["/reference/v1/{kind}/snapshot"].get.operationId).toBe("getReferenceSnapshotPage");

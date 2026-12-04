@@ -2261,6 +2261,44 @@ export const FLAG_CATALOGUE = [
     "note": "Kiorly Pay WS5 (contracts 1.49.0). The Lab is a thin client of the product API (@kiorex/pay-contract client): no provider code or credential in the Lab; payment status only from signed PaymentIntentStatusChanged / PaymentRefundStatusChanged callbacks; standalone (model A) and SaaS renewals (model C) use separate merchants and never share a ledger."
   },
   {
+    "key": "lab.credential_register",
+    "product": "kiorly-lab",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "The Lab works exactly as today: staff credentials are not recorded or checked, and report release, sign-off and result verification are not gated on a credential",
+    "dependsOn": [
+      "lab.module"
+    ],
+    "launchLocked": true,
+    "gate": "Founder enables per organisation once the lab has entered and a second admin has verified its signatories' licences and lab-scientist registrations (the release gate then refuses a signatory without a valid credential); NEEDS_COUNSEL_REVIEW of which credential backs which act",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Provider onboarding OB-27 (contracts 1.75.0): staff credential register on @kiorex/engines credentialExpiry, maker-checker verification, 90/60/30/14/7/0 reminders; a lapsed credential restricts only the capabilities it backs. Default OFF"
+  },
+  {
+    "key": "lab.credential_events",
+    "product": "kiorly-lab",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "No credential events leave the Lab",
+    "dependsOn": [
+      "lab.credential_register"
+    ],
+    "launchLocked": true,
+    "gate": "Founder: OFF until the gate is recorded for the organisation through a Kiorex snapshot; launch-locked is the only class that is OFF with no snapshot",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Provider onboarding OB-28 (contracts 1.75.0): ProviderCredentialStatusChanged through the Lab outbox (ids, kinds, states and dates only, no names or licence numbers). Default OFF"
+  },
+  {
     "key": "radiology.comms_via_hub",
     "product": "kiorly-radiology",
     "scopes": [
@@ -4750,6 +4788,8 @@ export const FLAG_KEYS = [
   "pharmacy.supplier_order_link",
   "lab.supplier_order_link",
   "lab.kiorly_pay",
+  "lab.credential_register",
+  "lab.credential_events",
   "radiology.comms_via_hub",
   "radiology.partner_api",
   "dental.comms_via_hub",
@@ -5016,6 +5056,8 @@ export const FLAGS = {
   PHARMACY_SUPPLIER_ORDER_LINK: "pharmacy.supplier_order_link",
   LAB_SUPPLIER_ORDER_LINK: "lab.supplier_order_link",
   LAB_KIORLY_PAY: "lab.kiorly_pay",
+  LAB_CREDENTIAL_REGISTER: "lab.credential_register",
+  LAB_CREDENTIAL_EVENTS: "lab.credential_events",
   RADIOLOGY_COMMS_VIA_HUB: "radiology.comms_via_hub",
   RADIOLOGY_PARTNER_API: "radiology.partner_api",
   DENTAL_COMMS_VIA_HUB: "dental.comms_via_hub",

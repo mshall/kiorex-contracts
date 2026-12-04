@@ -6,7 +6,7 @@ import { CONTRACTS_VERSION, FLAG_CATALOGUE, evaluateFlag, type FlagCatalogueEntr
 const KEYS = ["dental.vertical_events", "radiology.vertical_events", "pharmacy.vertical_events", "clinic.vertical_events"];
 const f = (k: string) => FLAG_CATALOGUE.find((x) => x.key === k) as FlagCatalogueEntry | undefined;
 describe("1.64.0 vertical-event emission flags", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(64|65|66|67|68|69|70|71|72|73|74)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(64|65|66|67|68|69|70|71|72|73|74|75)\.\d+$/); });
   it("one launch-locked flag per emitting product, gate VE-WC, OFF without a snapshot", () => {
     for (const k of KEYS) {
       expect(f(k), k).toMatchObject({ class: "Launch-locked", launchLocked: true, gateIds: ["VE-WC"] });

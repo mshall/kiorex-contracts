@@ -13,7 +13,7 @@ const page = (kind: ReferenceFeedPage["kind"], payload: ReferenceFeedPage["items
 });
 
 describe("reference catalogue kinds 1.70.0 (additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(70|71|72|73|74)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(70|71|72|73|74|75)\.\d+$/); });
   it("the two new kinds are appended; the existing kinds keep their place", () => {
     expect(REFERENCE_CATALOGUE_KINDS).toEqual(["DRUG_EG", "LAB_LOINC", "RAD_LOINC_PLAYBOOK", "DENTAL_PROCEDURE_CURATED"]);
     expect(spec.components.schemas.ReferenceCatalogueKind.enum).toEqual([...REFERENCE_CATALOGUE_KINDS]);
