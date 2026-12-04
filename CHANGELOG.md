@@ -3,6 +3,15 @@
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
 
+
+## 1.69.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Worded forms can reach the patient app (S03, KVF 1.10.0). Nothing removed or renamed; a template without a body validates and digests as before.
+
+### Added
+- `types/form-template` `body` (optional): the full wording the patient reads (e.g. a consent text), `{en, ar}` both required when present, 1 to 20000 characters each. KVF 1.10.0 includes it in `templateDigest`, so the patient signs against exactly the text the app shows.
+- `types/form-template` `requiresLegalReview` (optional boolean, KVF 1.10.0).
+
 ## 1.68.0 (minor; backward compatible)
 
 Survey links that fit real names (wc-pharmacy report: a 30-letter Arabic pharmacy name, or any providerRef with cuid ids, overflowed 256 characters and `signSurveyToken` threw).

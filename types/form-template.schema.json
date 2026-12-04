@@ -142,6 +142,27 @@
         }
       }
     },
+    "body": {
+      "type": "object",
+      "required": [
+        "en",
+        "ar"
+      ],
+      "additionalProperties": false,
+      "description": "1.69.0 (optional, KVF 1.10.0): the full wording the patient reads before answering or signing (e.g. a consent text), in both languages. Covered by the template digest the signature binds to, so the app shows exactly the text signed against.",
+      "properties": {
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "ar": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        }
+      }
+    },
     "requiresSignature": {
       "type": "boolean"
     },
@@ -158,6 +179,10 @@
         "PROVIDER"
       ],
       "description": "Always the provider: no platform-authored consent wording."
+    },
+    "requiresLegalReview": {
+      "type": "boolean",
+      "description": "1.69.0 (optional, KVF 1.10.0): whether publishing needs the legal-review reference. Default: every signed form; a consent form always does."
     }
   },
   "examples": [
