@@ -1491,6 +1491,23 @@ export const EVENTS = [
         { recordId: ID, product: VP, orgRef: ORG, instrumentRef: ID, instrumentVersion: { type: "integer", minimum: 1 }, completedBy: { enum: ["PATIENT", "CLINICIAN"] }, patientRef: RD_PKEY, scoredAt: TS },
         ["recordId", "product", "orgRef", "instrumentRef", "instrumentVersion", "completedBy", "patientRef", "scoredAt"],
         { recordId: "as_01JG0E0000", product: "PHYSIO", orgRef: "org_01JG0E0001", instrumentRef: "inst_local_pain_scale", instrumentVersion: 1, completedBy: "PATIENT", patientRef: "pt_01JG0E0002", scoredAt: T1 }),
+      // 1.67.0 patient feedback engine: Kiorex tells the products the public rating of a provider after every change. Ids and numbers only.
+      {
+        ...wc("ProviderRatingUpdated", "ProviderRating", "kiorex", null, "NO_PATIENT_REFERENCE", "x",
+          { ratingId: { type: "string", minLength: 1, maxLength: 160, description: "providerType:providerRef (stable per provider)." },
+            providerType: { enum: ["CLINIC_DOCTOR", "NURSE", "PHYSIO", "PHARMACY", "LAB", "RADIOLOGY", "DENTAL"] },
+            providerRef: { type: "string", minLength: 1, maxLength: 128, description: "Kiorex listing id (Clinic listing, pharmacy id, lab id, imaging facility id) or the product organisation reference." },
+            orgRef: { type: "string", minLength: 1, maxLength: 128, description: "Producing organisation reference in the product, when known." },
+            average: { type: "number", minimum: 0, maximum: 5, description: "Mean of the overall stars of the reviews that count (two decimals); 0 when count is 0." },
+            count: { type: "integer", minimum: 0 },
+            distribution: { type: "object", description: "Number of reviews per overall star.", properties: { "1": { type: "integer", minimum: 0 }, "2": { type: "integer", minimum: 0 }, "3": { type: "integer", minimum: 0 }, "4": { type: "integer", minimum: 0 }, "5": { type: "integer", minimum: 0 } }, required: ["1", "2", "3", "4", "5"], additionalProperties: false },
+            dimensions: { type: "object", description: "Average per rating dimension key (1-5, two decimals); only dimensions with at least one answer.", additionalProperties: { type: "number", minimum: 1, maximum: 5 }, propertyNames: { pattern: "^[a-z][a-z0-9_]{1,39}$" } },
+            lowScoreReviewRef: { type: "string", minLength: 1, maxLength: 64, description: "Set when the change was a new review with overall 1 or 2 stars: the opaque review id, so the product may open an internal complaint. No text, no patient." },
+            updatedAt: TS },
+          ["ratingId", "providerType", "providerRef", "average", "count", "distribution", "dimensions", "updatedAt"],
+          { ratingId: "RADIOLOGY:fac_01JG0F0001", providerType: "RADIOLOGY", providerRef: "fac_01JG0F0001", orgRef: "org_01JG0F0002", average: 4.62, count: 37, distribution: { "1": 0, "2": 1, "3": 2, "4": 7, "5": 27 }, dimensions: { overall: 4.62, comfort: 4.7, report_turnaround: 4.4 }, updatedAt: T1 }),
+        description: "The public rating of a provider changed on Kiorex (1.67.0, additive): a review was published, edited, hidden or restored. Ids and numbers only: never review text, tags, a patient, a visit or anything clinical. Consumers keep the latest per ratingId (compare updatedAt).",
+      },
     ];
   })(),
 ];

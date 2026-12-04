@@ -1517,6 +1517,14 @@
       ],
       "aggregateType": "Assessment",
       "status": "v2-draft"
+    },
+    {
+      "type": "ProviderRatingUpdated",
+      "aliases": [],
+      "file": "ProviderRatingUpdated",
+      "producer": "kiorex",
+      "aggregateType": "ProviderRating",
+      "status": "v2-draft"
     }
   ]
 }

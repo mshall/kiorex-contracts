@@ -2,6 +2,16 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.67.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+The patient feedback engine (assigned 1.65.0 by close-platform; released as 1.67.0 because 1.66.0 shipped first): the patient is asked once, by Kiorex, after any service. Nothing removed or renamed.
+
+### Added
+- Event `ProviderRatingUpdated` (producer kiorex, NO_PATIENT_REFERENCE, CROSS_PRODUCT): `ratingId`, `providerType` (CLINIC_DOCTOR, NURSE, PHYSIO, PHARMACY, LAB, RADIOLOGY, DENTAL), `providerRef`, `orgRef?`, `average`, `count`, `distribution` (1-5), `dimensions` (average per key), `lowScoreReviewRef?` (opaque id of a new 1-2 star review, so a product may open an internal complaint), `updatedAt`. Never text, tags, a patient or a visit.
+- Verticals fragment 0.4.0: `POST /ratings` (product side, signed by Kiorex): the ProviderRatingUpdated data plus `eventId`; idempotent on eventId, an older `updatedAt` is ignored.
+- `SurveyClaims.providerRef` (optional, wire key `r`): the provider's public Kiorex listing, so a survey link's review lands on that profile. Tokens without it are byte-for-byte unchanged.
+- Flags `kiorex.patient_feedback` (kiorex, Module, ON: survey links open the one review form; the 0-10 recommend answer still reaches the product's POST /surveys/{surveyRef}/responses unchanged) and `kiorex.review_ai_moderation` (kiorex, AI, OFF, depends on the engine; may only hold a comment for human review).
+
 ## 1.66.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Private patient reliability record. Founder decision 4 Dec 2026: providers never rate patients publicly ("Lets not build a patient full rating as this is gonna be badly impacting"); Kiorex keeps a private, fact-based record instead. Nothing removed or renamed.

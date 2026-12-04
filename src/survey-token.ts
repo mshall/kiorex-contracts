@@ -24,19 +24,25 @@ export interface SurveyClaims {
   /** Opaque survey reference at the product (one per visit or order). */ surveyRef: string;
   expiresAt: Date | string;
   /** Page language preference. */ locale?: "ar" | "en";
+  /**
+   * 1.67.0 (optional): the provider's public Kiorex listing reference (pharmacy id, lab id, imaging facility id, Clinic listing id or dental organisation), so the
+   * patient's review lands on that public profile. Without it Kiorex files the review under the product organisation. Opaque; never a person.
+   */
+  providerRef?: string;
 }
 const SIG_LEN = 43;
 const REF = /^[A-Za-z0-9_.:~-]{1,64}$/;
-type Wire = { p: string; k: string; o: string; n: string; s: string; e: number; l?: string };
+type Wire = { p: string; k: string; o: string; n: string; s: string; e: number; l?: string; r?: string };
 const mac = (secret: string, body: string) => createHmac("sha256", secret).update(`${SURVEY_TOKEN_PREFIX}\n${body}`).digest("base64url");
 
 export function signSurveyToken(secret: string, c: SurveyClaims): string {
   if (!secret || secret.length < 16) throw new Error("survey token: secret too short");
   if (!(SURVEY_PRODUCTS as readonly string[]).includes(c.product)) throw new Error("survey token: unknown product");
   for (const [k, v] of [["clientKey", c.clientKey], ["orgRef", c.orgRef], ["surveyRef", c.surveyRef]] as const) if (!REF.test(v)) throw new Error(`survey token: invalid ${k}`);
+  if (c.providerRef !== undefined && !REF.test(c.providerRef)) throw new Error("survey token: invalid providerRef");
   const orgName = c.orgName.trim().slice(0, 60);
   if (!orgName) throw new Error("survey token: orgName required");
-  const w: Wire = { p: c.product, k: c.clientKey, o: c.orgRef, n: orgName, s: c.surveyRef, e: Math.floor(new Date(c.expiresAt).getTime() / 1000), ...(c.locale ? { l: c.locale } : {}) };
+  const w: Wire = { p: c.product, k: c.clientKey, o: c.orgRef, n: orgName, s: c.surveyRef, e: Math.floor(new Date(c.expiresAt).getTime() / 1000), ...(c.locale ? { l: c.locale } : {}), ...(c.providerRef ? { r: c.providerRef } : {}) };
   const body = Buffer.from(JSON.stringify(w)).toString("base64url");
   const token = `${SURVEY_TOKEN_PREFIX}${body}${mac(secret, body)}`;
   if (!new RegExp(SURVEY_TOKEN_PATTERN).test(token)) throw new Error("survey token: too long (shorten the organisation name or references)");
@@ -49,8 +55,8 @@ export function readSurveyToken(token: unknown): (SurveyClaims & { expiresAt: Da
   const body = token.slice(SURVEY_TOKEN_PREFIX.length, token.length - SIG_LEN);
   let w: Wire;
   try { w = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as Wire; } catch { return null; }
-  if (!w || typeof w !== "object" || !(SURVEY_PRODUCTS as readonly string[]).includes(w.p) || !REF.test(w.k ?? "") || !REF.test(w.o ?? "") || !REF.test(w.s ?? "") || typeof w.n !== "string" || !w.n || w.n.length > 60 || !Number.isInteger(w.e)) return null;
-  return { product: w.p as SurveyProduct, clientKey: w.k, orgRef: w.o, orgName: w.n, surveyRef: w.s, expiresAt: new Date(w.e * 1000), ...(w.l === "ar" || w.l === "en" ? { locale: w.l } : {}) };
+  if (!w || typeof w !== "object" || !(SURVEY_PRODUCTS as readonly string[]).includes(w.p) || !REF.test(w.k ?? "") || !REF.test(w.o ?? "") || !REF.test(w.s ?? "") || typeof w.n !== "string" || !w.n || w.n.length > 60 || !Number.isInteger(w.e) || (w.r !== undefined && !REF.test(w.r))) return null;
+  return { product: w.p as SurveyProduct, clientKey: w.k, orgRef: w.o, orgName: w.n, surveyRef: w.s, expiresAt: new Date(w.e * 1000), ...(w.l === "ar" || w.l === "en" ? { locale: w.l } : {}), ...(w.r ? { providerRef: w.r } : {}) };
 }
 
 /** Verify with the current secret and, during rotation, the previous one. `EXPIRED` only after a valid signature; anything else is `INVALID` (indistinguishable on purpose). */

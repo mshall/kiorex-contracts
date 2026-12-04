@@ -91,6 +91,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "dental.vertical_events", "radiology.vertical_events", "pharmacy.vertical_events", "clinic.vertical_events",
       // 1.66.0: the private patient reliability record (founder 4 Dec 2026)
       "kiorex.patient_reliability", "kiorex.valued_patient_badge", "kiorex.reliability_deposit_rule",
+      // 1.67.0: the patient feedback engine and its optional AI moderation adapter (OFF)
+      "kiorex.patient_feedback", "kiorex.review_ai_moderation",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });

@@ -148,6 +148,10 @@
     "AssessmentScored": {
       "privacy": "PSEUDONYMOUS_PATIENT_REF",
       "scope": "CROSS_PRODUCT"
+    },
+    "ProviderRatingUpdated": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
     }
   }
 }

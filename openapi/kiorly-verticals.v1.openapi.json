@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Kiorly verticals cross-product API (draft fragment)",
-    "version": "0.3.0",
-    "description": "Contracts 1.56.0, additive, vertical world-class programme wave 0. The routes Kiorex (patient app, web widget) calls on a vertical product (Kiorly Dental, Radiology, Pharmacy, and Kiorly Clinic for NURSE-edition and pack_physio organisations) for online booking holds (S01), digital forms (S03), plan acceptance (S16) and insurance status (S06). Signed like the marketplace API (X-Kiorly-Client-Key, timestamp, nonce, HMAC signature). DRAFT: shapes for wave 1 and 2 to build against; nothing here is served until a product ships it behind its flag. Payers are MANUAL or MOCK only (no invented payer interface); deposits are recorded, never charged here; no tax-authority content (ADR-011); responses carry organisation-local patient keys, never names or contacts. 1.57.0 (additive, wave 2): the patient-side reads Kiorex needs (providers, services, free times, forms due with own scores, plans with estimate digest, home exercise programmes and adherence, the family view under a Kiorex grant) and an optional X-Kiorly-Org-Ref header on the 1.56.0 routes. Every route is signed and flag-gated, carries organisation-local patient keys only, and is DRAFT until a product serves it behind its flag."
+    "version": "0.4.0",
+    "description": "Contracts 1.56.0, additive, vertical world-class programme wave 0. The routes Kiorex (patient app, web widget) calls on a vertical product (Kiorly Dental, Radiology, Pharmacy, and Kiorly Clinic for NURSE-edition and pack_physio organisations) for online booking holds (S01), digital forms (S03), plan acceptance (S16) and insurance status (S06). Signed like the marketplace API (X-Kiorly-Client-Key, timestamp, nonce, HMAC signature). DRAFT: shapes for wave 1 and 2 to build against; nothing here is served until a product ships it behind its flag. Payers are MANUAL or MOCK only (no invented payer interface); deposits are recorded, never charged here; no tax-authority content (ADR-011); responses carry organisation-local patient keys, never names or contacts. 1.57.0 (additive, wave 2): the patient-side reads Kiorex needs (providers, services, free times, forms due with own scores, plans with estimate digest, home exercise programmes and adherence, the family view under a Kiorex grant) and an optional X-Kiorly-Org-Ref header on the 1.56.0 routes. Every route is signed and flag-gated, carries organisation-local patient keys only, and is DRAFT until a product serves it behind its flag. 1.67.0 (additive): POST /ratings, where Kiorex sends the public rating of the organisation's providers (ProviderRatingUpdated; ids and numbers only)."
   },
   "servers": [
     {
@@ -1599,6 +1599,191 @@
           },
           "409": {
             "description": "ALREADY_ANSWERED: another response was recorded for this survey"
+          }
+        }
+      }
+    },
+    "/ratings": {
+      "post": {
+        "operationId": "verticalRecordProviderRating",
+        "summary": "Kiorex sends the provider's public rating after it changes (1.67.0, ProviderRatingUpdated data): ids and numbers only; the product keeps the latest per ratingId",
+        "x-status": "draft",
+        "x-phase": "wave-2",
+        "x-contracts": "1.67.0",
+        "x-flag": "<vertical>.feedback (dental.feedback, radiology.feedback, pharmacy.feedback, clinic.feedback, nurse.feedback, clinic.physio_feedback)",
+        "description": "Signed by Kiorex like every route here. Body = the data of a ProviderRatingUpdated event plus its eventId. Idempotent on eventId; an older updatedAt than the stored one is acknowledged and ignored. No review text, tag, patient or visit ever travels. lowScoreReviewRef lets the product open an internal complaint or quality task for a new 1-2 star review.",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "eventId",
+                  "ratingId",
+                  "providerType",
+                  "providerRef",
+                  "average",
+                  "count",
+                  "distribution",
+                  "dimensions",
+                  "updatedAt"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "eventId": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 80
+                  },
+                  "ratingId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "description": "providerType:providerRef (stable per provider)."
+                  },
+                  "providerType": {
+                    "enum": [
+                      "CLINIC_DOCTOR",
+                      "NURSE",
+                      "PHYSIO",
+                      "PHARMACY",
+                      "LAB",
+                      "RADIOLOGY",
+                      "DENTAL"
+                    ]
+                  },
+                  "providerRef": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Kiorex listing id (Clinic listing, pharmacy id, lab id, imaging facility id) or the product organisation reference."
+                  },
+                  "orgRef": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Producing organisation reference in the product, when known."
+                  },
+                  "average": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 5,
+                    "description": "Mean of the overall stars of the reviews that count (two decimals); 0 when count is 0."
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "distribution": {
+                    "type": "object",
+                    "description": "Number of reviews per overall star.",
+                    "properties": {
+                      "1": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "2": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "3": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "4": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "5": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "dimensions": {
+                    "type": "object",
+                    "description": "Average per rating dimension key (1-5, two decimals); only dimensions with at least one answer.",
+                    "additionalProperties": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "propertyNames": {
+                      "pattern": "^[a-z][a-z0-9_]{1,39}$"
+                    }
+                  },
+                  "lowScoreReviewRef": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "Set when the change was a new review with overall 1 or 2 stars: the opaque review id, so the product may open an internal complaint. No text, no patient."
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded (or the same eventId replayed, or an older update ignored)"
+          },
+          "400": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FEATURE_DISABLED {key, scope}"
+          },
+          "404": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }

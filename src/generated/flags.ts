@@ -3510,6 +3510,38 @@ export const FLAG_CATALOGUE = [
     "note": "Vertical programme wave 2 (contracts 1.63.0): the shared Kiorex survey page behind review-invitation links (signed sv1 tokens, score and comment sent back to the product). Default ON."
   },
   {
+    "key": "kiorex.patient_feedback",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Module",
+    "whenOff": "No review form or rating dimensions; survey links keep the 0-10 survey page; existing single-star reviews still show",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "Patient feedback engine (contracts 1.67.0): one Kiorex review after any completed service (Clinic doctor, Nurse, Physio, Pharmacy, Lab, Radiology, Dental), star dimensions per provider type as configuration, offensive-language and personal-data filter before publishing, ops moderation queue, provider reply, ProviderRatingUpdated to the products. Survey links (sv1) open the review form. Default ON."
+  },
+  {
+    "key": "kiorex.review_ai_moderation",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "AI",
+    "whenOff": "Only the lexicon filter and human moderation apply",
+    "dependsOn": [
+      "kiorex.patient_feedback"
+    ],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "Optional AI moderation adapter for review comments (contracts 1.67.0): a second opinion that can only hold a comment for human review, never publish or delete one. Default OFF; no vendor wired."
+  },
+  {
     "key": "kiorex.patient_reliability",
     "product": "kiorex",
     "scopes": [
@@ -4568,6 +4600,8 @@ export const FLAG_KEYS = [
   "pharmacy.vertical_events",
   "clinic.vertical_events",
   "kiorex.survey_page",
+  "kiorex.patient_feedback",
+  "kiorex.review_ai_moderation",
   "kiorex.patient_reliability",
   "kiorex.valued_patient_badge",
   "kiorex.reliability_deposit_rule",
@@ -4819,6 +4853,8 @@ export const FLAGS = {
   PHARMACY_VERTICAL_EVENTS: "pharmacy.vertical_events",
   CLINIC_VERTICAL_EVENTS: "clinic.vertical_events",
   KIOREX_SURVEY_PAGE: "kiorex.survey_page",
+  KIOREX_PATIENT_FEEDBACK: "kiorex.patient_feedback",
+  KIOREX_REVIEW_AI_MODERATION: "kiorex.review_ai_moderation",
   KIOREX_PATIENT_RELIABILITY: "kiorex.patient_reliability",
   KIOREX_VALUED_PATIENT_BADGE: "kiorex.valued_patient_badge",
   KIOREX_RELIABILITY_DEPOSIT_RULE: "kiorex.reliability_deposit_rule",
