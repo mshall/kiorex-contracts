@@ -2,6 +2,23 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.57.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Vertical world-class programme, wave 2 (wc-patient; coordinator decision 4 Dec 2026: wave 2 sessions pin 1.57.0). The patient-side reads Kiorex needs to offer online booking, forms, plans, home exercises and the family view for Kiorly Dental, Radiology, Nurse and Physio. Nothing removed or renamed; 1.56.0 requests and answers are unchanged.
+
+### Added (`openapi/kiorly-verticals.v1.openapi.json`, fragment version 0.2.0, all DRAFT until a product serves them behind its flag)
+- `GET /providers?product=` (S01): organisations of the product with online booking ON.
+- `GET /services` and `GET /slots?serviceRef&from&to[&clinicianRef]` (S01): self-bookable services (referral-only services are never listed, FD-R03) with provider-set price and deposit (null when not shown; deposits are recorded by Kiorex, never charged by this API) and free times from the organisation's calendar (at most 31 days per call).
+- `GET /patients/{patientRef}/forms-due` (S03, T02): forms to fill and outcome questionnaires with the patient's own past scores (instruments listed only once their licence is confirmed).
+- `GET /patients/{patientRef}/plans` (S16): plans with phases, sessions planned and done, the estimate and `estimateSha256` (sha256 of the canonical estimate JSON), and the provider's acceptance wording (`APPROVED` wording only can be accepted remotely).
+- `GET /patients/{patientRef}/programmes` and `POST /programmes/{programmeRef}/adherence` (T03): home exercise programmes (the organisation's own media) and the patient's ticks, idempotent on `tickRef` / `Idempotency-Key`; today or yesterday only.
+- `GET /patients/{patientRef}/family-view?grantRef=` (N04): the schedule, care plan goals, family-facing visit summaries and invoice totals, only under an active Kiorex family grant that the product checks (409 GRANT_NOT_ACTIVE otherwise). Never diagnoses, medication, results, addresses or contact details.
+- `X-Kiorly-Org-Ref` header: required on the new organisation routes, optional on the 1.56.0 routes (deployments hosting several organisations).
+- Components: `Provider`, `Service`, `Slot`, `ScorePoint`, `FormDue`, `EstimateLine`, `PlanView`, `Exercise`, `Programme`, `FamilyView`.
+
+### Rules
+- Every route is HMAC-signed like the marketplace API, answers 403 FEATURE_DISABLED with the vertical's flag key (`x-flag` names it), and carries organisation-local patient keys only (`kxpr_...`), never a name, phone or national id.
+
 ## 1.56.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Vertical world-class programme, wave 0 (founder, 4 Dec 2026; workspace `_docs/verticals/WORLD_CLASS_GAP_AUDIT_2026-12-04.md`, `gap-table.json`). Every later wave pins this version. Nothing removed or renamed; 1.55.0 payloads, flags and evaluations are unchanged.

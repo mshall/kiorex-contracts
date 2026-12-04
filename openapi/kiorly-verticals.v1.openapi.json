@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Kiorly verticals cross-product API (draft fragment)",
-    "version": "0.1.0",
-    "description": "Contracts 1.56.0, additive, vertical world-class programme wave 0. The routes Kiorex (patient app, web widget) calls on a vertical product (Kiorly Dental, Radiology, Pharmacy, and Kiorly Clinic for NURSE-edition and pack_physio organisations) for online booking holds (S01), digital forms (S03), plan acceptance (S16) and insurance status (S06). Signed like the marketplace API (X-Kiorly-Client-Key, timestamp, nonce, HMAC signature). DRAFT: shapes for wave 1 and 2 to build against; nothing here is served until a product ships it behind its flag. Payers are MANUAL or MOCK only (no invented payer interface); deposits are recorded, never charged here; no tax-authority content (ADR-011); responses carry organisation-local patient keys, never names or contacts."
+    "version": "0.2.0",
+    "description": "Contracts 1.56.0, additive, vertical world-class programme wave 0. The routes Kiorex (patient app, web widget) calls on a vertical product (Kiorly Dental, Radiology, Pharmacy, and Kiorly Clinic for NURSE-edition and pack_physio organisations) for online booking holds (S01), digital forms (S03), plan acceptance (S16) and insurance status (S06). Signed like the marketplace API (X-Kiorly-Client-Key, timestamp, nonce, HMAC signature). DRAFT: shapes for wave 1 and 2 to build against; nothing here is served until a product ships it behind its flag. Payers are MANUAL or MOCK only (no invented payer interface); deposits are recorded, never charged here; no tax-authority content (ADR-011); responses carry organisation-local patient keys, never names or contacts. 1.57.0 (additive, wave 2): the patient-side reads Kiorex needs (providers, services, free times, forms due with own scores, plans with estimate digest, home exercise programmes and adherence, the family view under a Kiorex grant) and an optional X-Kiorly-Org-Ref header on the 1.56.0 routes. Every route is signed and flag-gated, carries organisation-local patient keys only, and is DRAFT until a product serves it behind its flag."
   },
   "servers": [
     {
@@ -126,7 +126,20 @@
           "409": {
             "description": "SLOT_UNAVAILABLE"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "description": "1.57.0 (additive): the provider organisation, for deployments that host several organisations. Optional here; when absent the organisation is taken from the hold, template or plan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        ]
       }
     },
     "/holds/{holdId}/confirm": {
@@ -144,6 +157,17 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "description": "1.57.0 (additive): the provider organisation, for deployments that host several organisations. Optional here; when absent the organisation is taken from the hold, template or plan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
             }
           }
         ],
@@ -213,6 +237,17 @@
               "minLength": 1,
               "maxLength": 128
             }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "description": "1.57.0 (additive): the provider organisation, for deployments that host several organisations. Optional here; when absent the organisation is taken from the hold, template or plan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
           }
         ],
         "responses": {
@@ -270,6 +305,17 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "description": "1.57.0 (additive): the provider organisation, for deployments that host several organisations. Optional here; when absent the organisation is taken from the hold, template or plan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
             }
           }
         ],
@@ -335,6 +381,17 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "description": "1.57.0 (additive): the provider organisation, for deployments that host several organisations. Optional here; when absent the organisation is taken from the hold, template or plan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
             }
           }
         ],
@@ -422,6 +479,17 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "description": "1.57.0 (additive): the provider organisation, for deployments that host several organisations. Optional here; when absent the organisation is taken from the hold, template or plan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
             }
           }
         ],
@@ -562,7 +630,20 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "description": "1.57.0 (additive): the provider organisation, for deployments that host several organisations. Optional here; when absent the organisation is taken from the hold, template or plan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        ]
       }
     },
     "/insurance/claims/{claimId}": {
@@ -580,6 +661,17 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            }
+          },
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": false,
+            "description": "1.57.0 (additive): the provider organisation, for deployments that host several organisations. Optional here; when absent the organisation is taken from the hold, template or plan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
             }
           }
         ],
@@ -626,6 +718,776 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/providers": {
+      "get": {
+        "operationId": "verticalListProviders",
+        "summary": "Organisations of a product that take online bookings (S01); only organisations with the vertical's online-booking flag ON are listed",
+        "x-status": "draft",
+        "x-phase": "wave-2",
+        "x-contracts": "1.57.0",
+        "x-flag": "<vertical>.online_booking",
+        "parameters": [
+          {
+            "name": "product",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "DENTAL",
+                "RADIOLOGY",
+                "NURSE",
+                "PHYSIO"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Provider"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FEATURE_DISABLED {key, scope} when the vertical's flag is off for the organisation (org-scoped flags are OFF outside their edition or pack)"
+          },
+          "404": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/services": {
+      "get": {
+        "operationId": "verticalListServices",
+        "summary": "Services this organisation lets patients book online (S01)",
+        "x-status": "draft",
+        "x-phase": "wave-2",
+        "x-contracts": "1.57.0",
+        "x-flag": "<vertical>.online_booking",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": true,
+            "description": "The provider organisation (organisation-local reference as listed by GET /providers). The product refuses an organisation the calling client may not reach.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Service"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FEATURE_DISABLED {key, scope} when the vertical's flag is off for the organisation (org-scoped flags are OFF outside their edition or pack)"
+          },
+          "404": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/slots": {
+      "get": {
+        "operationId": "verticalListSlots",
+        "summary": "Free times for a service from the organisation's calendar (S01); at most 31 days per call",
+        "x-status": "draft",
+        "x-phase": "wave-2",
+        "x-contracts": "1.57.0",
+        "x-flag": "<vertical>.online_booking",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": true,
+            "description": "The provider organisation (organisation-local reference as listed by GET /providers). The product refuses an organisation the calling client may not reach.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "serviceRef",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "clinicianRef",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Slot"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FEATURE_DISABLED {key, scope} when the vertical's flag is off for the organisation (org-scoped flags are OFF outside their edition or pack)"
+          },
+          "404": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/patients/{patientRef}/forms-due": {
+      "get": {
+        "operationId": "verticalFormsDue",
+        "summary": "Forms the patient should fill (intake, consent, questionnaires) and outcome questionnaires with their own past scores (S03, T02); instruments listed only once their licence is confirmed",
+        "x-status": "draft",
+        "x-phase": "wave-2",
+        "x-contracts": "1.57.0",
+        "x-flag": "<vertical>.digital_forms",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": true,
+            "description": "The provider organisation (organisation-local reference as listed by GET /providers). The product refuses an organisation the calling client may not reach.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "patientRef",
+            "in": "path",
+            "required": true,
+            "description": "The organisation-local patient key (Kiorex pseudonym kxpr_...), never a name, phone or national id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FormDue"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FEATURE_DISABLED {key, scope} when the vertical's flag is off for the organisation (org-scoped flags are OFF outside their edition or pack)"
+          },
+          "404": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/patients/{patientRef}/plans": {
+      "get": {
+        "operationId": "verticalPatientPlans",
+        "summary": "The patient's plans with phases, sessions planned and done, the estimate and its digest (S16)",
+        "x-status": "draft",
+        "x-phase": "wave-2",
+        "x-contracts": "1.57.0",
+        "x-flag": "kiorex.patient_plan_acceptance",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": true,
+            "description": "The provider organisation (organisation-local reference as listed by GET /providers). The product refuses an organisation the calling client may not reach.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "patientRef",
+            "in": "path",
+            "required": true,
+            "description": "The organisation-local patient key (Kiorex pseudonym kxpr_...), never a name, phone or national id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PlanView"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FEATURE_DISABLED {key, scope} when the vertical's flag is off for the organisation (org-scoped flags are OFF outside their edition or pack)"
+          },
+          "404": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/patients/{patientRef}/programmes": {
+      "get": {
+        "operationId": "verticalPatientProgrammes",
+        "summary": "The patient's home exercise programmes with the adherence log (T03)",
+        "x-status": "draft",
+        "x-phase": "wave-2",
+        "x-contracts": "1.57.0",
+        "x-flag": "clinic.physio_hep_app",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": true,
+            "description": "The provider organisation (organisation-local reference as listed by GET /providers). The product refuses an organisation the calling client may not reach.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "patientRef",
+            "in": "path",
+            "required": true,
+            "description": "The organisation-local patient key (Kiorex pseudonym kxpr_...), never a name, phone or national id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Programme"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FEATURE_DISABLED {key, scope} when the vertical's flag is off for the organisation (org-scoped flags are OFF outside their edition or pack)"
+          },
+          "404": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/programmes/{programmeRef}/adherence": {
+      "post": {
+        "operationId": "verticalLogAdherence",
+        "summary": "Record exercise rounds the patient ticked (T03); idempotent on tickRef (also sent as Idempotency-Key); today or yesterday only, never above the daily rounds",
+        "x-status": "draft",
+        "x-phase": "wave-2",
+        "x-contracts": "1.57.0",
+        "x-flag": "clinic.physio_hep_app",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": true,
+            "description": "The provider organisation (organisation-local reference as listed by GET /providers). The product refuses an organisation the calling client may not reach.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "programmeRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FEATURE_DISABLED {key, scope} when the vertical's flag is off for the organisation (org-scoped flags are OFF outside their edition or pack)"
+          },
+          "404": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TICK_REFUSED: date not allowed, exercise not due that day, or above the daily rounds"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "patientRef",
+                  "date",
+                  "exerciseRef",
+                  "done",
+                  "tickRef"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "patientRef": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "exerciseRef": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "done": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  },
+                  "tickRef": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 128
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/patients/{patientRef}/family-view": {
+      "get": {
+        "operationId": "verticalFamilyView",
+        "summary": "N04: what a family member may see of the patient's home care, under the owner's grant. The product checks the grant reference against Kiorex's grant (owner, member, scope VIEW, unexpired) before answering and answers only the fields of FamilyView",
+        "x-status": "draft",
+        "x-phase": "wave-2",
+        "x-contracts": "1.57.0",
+        "x-flag": "nurse.family_portal",
+        "parameters": [
+          {
+            "name": "X-Kiorly-Org-Ref",
+            "in": "header",
+            "required": true,
+            "description": "The provider organisation (organisation-local reference as listed by GET /providers). The product refuses an organisation the calling client may not reach.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "patientRef",
+            "in": "path",
+            "required": true,
+            "description": "The organisation-local patient key (Kiorex pseudonym kxpr_...), never a name, phone or national id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "grantRef",
+            "in": "query",
+            "required": true,
+            "description": "Kiorex family grant id (kx_cf_...); the product verifies it with Kiorex and logs each read",
+            "schema": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FEATURE_DISABLED {key, scope} when the vertical's flag is off for the organisation (org-scoped flags are OFF outside their edition or pack)"
+          },
+          "404": {
+            "description": "Error {code, message}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GRANT_NOT_ACTIVE: the grant is revoked, expired or not for this patient"
           }
         }
       }
@@ -689,6 +1551,745 @@
             "pattern": "^[A-Z]{3}$"
           }
         }
+      },
+      "Provider": {
+        "type": "object",
+        "required": [
+          "orgRef",
+          "name",
+          "timezone",
+          "homeVisits"
+        ],
+        "properties": {
+          "orgRef": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "nameAr": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "area": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "areaAr": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "homeVisits": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Service": {
+        "type": "object",
+        "required": [
+          "serviceRef",
+          "name",
+          "durationMinutes",
+          "atHome",
+          "priceMinor",
+          "currency",
+          "depositMinor",
+          "selfBookable"
+        ],
+        "properties": {
+          "serviceRef": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "nameAr": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 480
+          },
+          "atHome": {
+            "type": "boolean"
+          },
+          "priceMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Provider-set price; null when the provider shows no price (never invented)"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "depositMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Deposit the provider asks for; recorded by Kiorex, never charged by this API"
+          },
+          "selfBookable": {
+            "type": "boolean",
+            "description": "False for services that need a referral (Radiology FD-R03): never listed as bookable"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Slot": {
+        "type": "object",
+        "required": [
+          "startsAt",
+          "endsAt"
+        ],
+        "properties": {
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "clinicianRef": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScorePoint": {
+        "type": "object",
+        "required": [
+          "at",
+          "score",
+          "max"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "score": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "band": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "additionalProperties": false,
+        "description": "T02: a score the provider computed from a licensed instrument; only for the patient's own view"
+      },
+      "FormDue": {
+        "type": "object",
+        "required": [
+          "templateRef",
+          "version",
+          "kind",
+          "title",
+          "reason"
+        ],
+        "properties": {
+          "templateRef": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "enum": [
+              "INTAKE",
+              "CONSENT",
+              "QUESTIONNAIRE",
+              "OUTCOME"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "titleAr": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "dueBy": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "enum": [
+              "BEFORE_VISIT",
+              "OUTCOME_CHECK",
+              "CONSENT"
+            ]
+          },
+          "lastSubmittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scores": {
+            "type": "array",
+            "maxItems": 60,
+            "items": {
+              "$ref": "#/components/schemas/ScorePoint"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "EstimateLine": {
+        "type": "object",
+        "required": [
+          "code",
+          "label",
+          "quantity",
+          "unitMinor"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "labelAr": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "unitMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "patientShareMinor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "PlanView": {
+        "type": "object",
+        "required": [
+          "planRef",
+          "version",
+          "kind",
+          "title",
+          "state",
+          "phases",
+          "estimate",
+          "estimateSha256"
+        ],
+        "properties": {
+          "planRef": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "enum": [
+              "TREATMENT",
+              "CARE",
+              "PROGRAMME"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "titleAr": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "state": {
+            "enum": [
+              "PRESENTED",
+              "ACCEPTED",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "WITHDRAWN"
+            ]
+          },
+          "phases": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "required": [
+                "phase",
+                "title",
+                "items"
+              ],
+              "properties": {
+                "phase": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "titleAr": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "items": {
+                  "type": "array",
+                  "maxItems": 100,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "ref",
+                      "label",
+                      "sessionsPlanned",
+                      "sessionsDone",
+                      "status"
+                    ],
+                    "properties": {
+                      "ref": {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      "label": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "labelAr": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "sessionsPlanned": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "sessionsDone": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "status": {
+                        "type": "string",
+                        "maxLength": 40
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "estimate": {
+            "type": "object",
+            "required": [
+              "currency",
+              "lines",
+              "totalMinor",
+              "patientShareMinor"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "lines": {
+                "type": "array",
+                "maxItems": 200,
+                "items": {
+                  "$ref": "#/components/schemas/EstimateLine"
+                }
+              },
+              "totalMinor": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "patientShareMinor": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "validUntil": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "additionalProperties": false
+          },
+          "estimateSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "sha256 of the canonical JSON of `estimate` (keys sorted, no whitespace, undefined dropped); POST /plans/{planRef}/acceptance must send it back"
+          },
+          "acceptanceWording": {
+            "type": "object",
+            "required": [
+              "status",
+              "text"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "APPROVED",
+                  "DRAFT"
+                ],
+                "description": "Only APPROVED provider wording can be accepted remotely (counsel gate stays with the provider)"
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "textAr": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "Exercise": {
+        "type": "object",
+        "required": [
+          "ref",
+          "name",
+          "sets",
+          "perDay",
+          "days"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "nameAr": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "sets": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "reps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "holdSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7200
+          },
+          "perDay": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "description": "0 Sunday ... 6 Saturday"
+          },
+          "mediaUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The organisation's own media (short-lived, read-only); no third-party content"
+          },
+          "mediaKind": {
+            "enum": [
+              "IMAGE",
+              "VIDEO"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "notesAr": {
+            "type": "string",
+            "maxLength": 400
+          }
+        },
+        "additionalProperties": false
+      },
+      "Programme": {
+        "type": "object",
+        "required": [
+          "programmeRef",
+          "title",
+          "startsOn",
+          "timezone",
+          "exercises",
+          "log"
+        ],
+        "properties": {
+          "programmeRef": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "titleAr": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "exercises": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/Exercise"
+            }
+          },
+          "log": {
+            "type": "array",
+            "maxItems": 2000,
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "exerciseRef",
+                "done"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "exerciseRef": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "done": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "FamilyView": {
+        "type": "object",
+        "required": [
+          "schedule",
+          "carePlan",
+          "visitSummaries",
+          "invoices"
+        ],
+        "description": "N04: only what the owner's grant covers (schedule, care plan goals, visit summaries written for family, invoice totals). Never diagnoses, medication lists, results, addresses or contact details.",
+        "properties": {
+          "schedule": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "ref",
+                "startsAt",
+                "endsAt",
+                "state",
+                "kind"
+              ],
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "startsAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "endsAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "state": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "kind": {
+                  "enum": [
+                    "VISIT",
+                    "SHIFT"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "carePlan": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "title",
+              "goals"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "titleAr": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "goals": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "maxLength": 200
+                }
+              },
+              "goalsAr": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "maxLength": 200
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "visitSummaries": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "ref",
+                "at",
+                "summary"
+              ],
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "summary": {
+                  "type": "string",
+                  "maxLength": 600,
+                  "description": "The family-facing summary the provider wrote (the same text as the BUILT family-update link)"
+                },
+                "summaryAr": {
+                  "type": "string",
+                  "maxLength": 600
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "invoices": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "invoiceRef",
+                "issuedAt",
+                "totalMinor",
+                "balanceMinor",
+                "currency"
+              ],
+              "properties": {
+                "invoiceRef": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "issuedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "totalMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "balanceMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
       }
     }
   }
