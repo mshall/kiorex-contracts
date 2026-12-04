@@ -3419,6 +3419,21 @@ export const FLAG_CATALOGUE = [
     "note": "Vertical programme wave 2 (contracts 1.59.0): Kiorex consumes VerticalBookingHeld, VerticalBookingHoldResolved, FormSubmitted, InsuranceClaimStateChanged, SerialDispensed and AssessmentScored idempotently on eventId (receipts only, no answers, scores or clinical content). Default ON."
   },
   {
+    "key": "kiorex.survey_page",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Module",
+    "whenOff": "Survey links show \"this survey is not available\" and nothing is recorded; products keep their own in-app rating",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "Vertical programme wave 2 (contracts 1.63.0): the shared Kiorex survey page behind review-invitation links (signed sv1 tokens, score and comment sent back to the product). Default ON."
+  },
+  {
     "key": "dental.data_requests",
     "product": "kiorly-dental",
     "scopes": [
@@ -4410,6 +4425,7 @@ export const FLAG_KEYS = [
   "kiorex.patient_plan_acceptance",
   "kiorex.vertical_grant_verify",
   "kiorex.vertical_events",
+  "kiorex.survey_page",
   "dental.data_requests",
   "radiology.data_requests",
   "pharmacy.data_requests",
@@ -4653,6 +4669,7 @@ export const FLAGS = {
   KIOREX_PATIENT_PLAN_ACCEPTANCE: "kiorex.patient_plan_acceptance",
   KIOREX_VERTICAL_GRANT_VERIFY: "kiorex.vertical_grant_verify",
   KIOREX_VERTICAL_EVENTS: "kiorex.vertical_events",
+  KIOREX_SURVEY_PAGE: "kiorex.survey_page",
   DENTAL_DATA_REQUESTS: "dental.data_requests",
   RADIOLOGY_DATA_REQUESTS: "radiology.data_requests",
   PHARMACY_DATA_REQUESTS: "pharmacy.data_requests",

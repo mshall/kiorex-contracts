@@ -2,7 +2,19 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
-## 1.62.0 (minor; defaults change, no key removed or renamed)
+## 1.63.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+The shared Kiorex survey page behind review-invitation links (wave 2). Nothing removed or renamed.
+
+### Added
+- `src/survey-token.ts`: `signSurveyToken`, `readSurveyToken`, `verifySurveyToken` and `SURVEY_TOKEN_PATTERN`. Token "sv1" + base64url(claims) + HMAC-SHA256 signature with the secret the product already uses for its webhooks to Kiorex (selected by the client key in the claims; current and previous secret during rotation). Claims: product, client key, organisation reference and public name, survey reference, expiry, language; never a person.
+- Verticals fragment 0.3.0: `POST /surveys/{surveyRef}/responses` (product side, signed by Kiorex): `{responseId, nps 0-10, comment?, answeredAt}`, idempotent on responseId, 409 ALREADY_ANSWERED.
+- Flag `kiorex.survey_page` (kiorex, Module, ON).
+
+### Changed (backward compatible)
+- `linkToken` variable type: up to 256 characters (was 128), so a self-contained survey token fits the review invitation's `link`.
+
+; defaults change, no key removed or renamed)
 
 Founder decision FC-WC (4 Dec 2026, relayed by the programme coordinator): "For the clinic gaps apply them as well for the new features".
 

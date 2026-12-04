@@ -85,6 +85,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "kiorex.vertical_events",
       // 1.62.0 FC-WC: S06 for general clinics
       "clinic.insurance_claims",
+      // 1.63.0: the shared Kiorex survey page
+      "kiorex.survey_page",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });

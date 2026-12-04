@@ -760,8 +760,8 @@ export const COMMS_VARIABLE_TYPES = {
     "note": "Whole number."
   },
   "linkToken": {
-    "pattern": "^[A-Za-z0-9_-]{8,128}$",
-    "note": "Opaque signed link token."
+    "pattern": "^[A-Za-z0-9_-]{8,256}$",
+    "note": "Opaque signed link token (up to 256 characters since 1.63.0, for self-contained survey tokens)."
   },
   "reference": {
     "pattern": "^[A-Za-z0-9-]{1,40}$",

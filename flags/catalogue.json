@@ -3396,6 +3396,21 @@
       "note": "Vertical programme wave 2 (contracts 1.59.0): Kiorex consumes VerticalBookingHeld, VerticalBookingHoldResolved, FormSubmitted, InsuranceClaimStateChanged, SerialDispensed and AssessmentScored idempotently on eventId (receipts only, no answers, scores or clinical content). Default ON."
     },
     {
+      "key": "kiorex.survey_page",
+      "product": "kiorex",
+      "scopes": [
+        "global",
+        "market"
+      ],
+      "class": "Module",
+      "whenOff": "Survey links show \"this survey is not available\" and nothing is recorded; products keep their own in-app rating",
+      "dependsOn": [],
+      "launchLocked": false,
+      "gate": null,
+      "keyPattern": false,
+      "note": "Vertical programme wave 2 (contracts 1.63.0): the shared Kiorex survey page behind review-invitation links (signed sv1 tokens, score and comment sent back to the product). Default ON."
+    },
+    {
       "key": "dental.data_requests",
       "product": "kiorly-dental",
       "scopes": [
