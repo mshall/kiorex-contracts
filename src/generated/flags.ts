@@ -3397,6 +3397,21 @@ export const FLAG_CATALOGUE = [
     "note": "Vertical programme wave 2 (contracts 1.58.0), gap row N04: a vertical product verifies a Kiorex family grant (kx_cf_) before it answers GET /patients/{patientRef}/family-view. Default ON; the family view itself stays behind nurse.family_portal at the product."
   },
   {
+    "key": "kiorex.vertical_events",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Module",
+    "whenOff": "The six vertical events are acknowledged and recorded only (no dead letter, no read-model change); products may keep emitting",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "Vertical programme wave 2 (contracts 1.59.0): Kiorex consumes VerticalBookingHeld, VerticalBookingHoldResolved, FormSubmitted, InsuranceClaimStateChanged, SerialDispensed and AssessmentScored idempotently on eventId (receipts only, no answers, scores or clinical content). Default ON."
+  },
+  {
     "key": "dental.data_requests",
     "product": "kiorly-dental",
     "scopes": [
@@ -4394,6 +4409,7 @@ export const FLAG_KEYS = [
   "clinic.physio_telehealth",
   "kiorex.patient_plan_acceptance",
   "kiorex.vertical_grant_verify",
+  "kiorex.vertical_events",
   "dental.data_requests",
   "radiology.data_requests",
   "pharmacy.data_requests",
@@ -4635,6 +4651,7 @@ export const FLAGS = {
   CLINIC_PHYSIO_TELEHEALTH: "clinic.physio_telehealth",
   KIOREX_PATIENT_PLAN_ACCEPTANCE: "kiorex.patient_plan_acceptance",
   KIOREX_VERTICAL_GRANT_VERIFY: "kiorex.vertical_grant_verify",
+  KIOREX_VERTICAL_EVENTS: "kiorex.vertical_events",
   DENTAL_DATA_REQUESTS: "dental.data_requests",
   RADIOLOGY_DATA_REQUESTS: "radiology.data_requests",
   PHARMACY_DATA_REQUESTS: "pharmacy.data_requests",

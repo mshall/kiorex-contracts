@@ -3374,6 +3374,21 @@
       "note": "Vertical programme wave 2 (contracts 1.58.0), gap row N04: a vertical product verifies a Kiorex family grant (kx_cf_) before it answers GET /patients/{patientRef}/family-view. Default ON; the family view itself stays behind nurse.family_portal at the product."
     },
     {
+      "key": "kiorex.vertical_events",
+      "product": "kiorex",
+      "scopes": [
+        "global",
+        "market"
+      ],
+      "class": "Module",
+      "whenOff": "The six vertical events are acknowledged and recorded only (no dead letter, no read-model change); products may keep emitting",
+      "dependsOn": [],
+      "launchLocked": false,
+      "gate": null,
+      "keyPattern": false,
+      "note": "Vertical programme wave 2 (contracts 1.59.0): Kiorex consumes VerticalBookingHeld, VerticalBookingHoldResolved, FormSubmitted, InsuranceClaimStateChanged, SerialDispensed and AssessmentScored idempotently on eventId (receipts only, no answers, scores or clinical content). Default ON."
+    },
+    {
       "key": "dental.data_requests",
       "product": "kiorly-dental",
       "scopes": [

@@ -2,6 +2,13 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.59.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Vertical world-class programme, wave 2: Kiorex receives the six cross-product vertical events (1.56.0) so products can switch emitting on (wave 3). Nothing removed or renamed; event schemas are unchanged.
+
+### Added
+- Flag `kiorex.vertical_events` (kiorex, Module, default ON): Kiorex consumes `VerticalBookingHeld`, `VerticalBookingHoldResolved`, `FormSubmitted`, `InsuranceClaimStateChanged`, `SerialDispensed` and `AssessmentScored` idempotently on `eventId`. Where an event matches a patient-facing read model (a hold or booking the patient made in the Kiorex app, a form receipt for a patient known by their organisation-local key) it updates it; every other event is acknowledged and recorded. Off: all six are acknowledged and recorded only (never dead-lettered).
+
 ## 1.58.1 (patch)
 
 ### Fixed
