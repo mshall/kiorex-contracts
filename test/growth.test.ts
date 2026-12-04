@@ -39,7 +39,8 @@ describe("1.10.0 growth contract is an additive minor", () => {
   });
 
   it("every 1.9.0 flag keeps every field; every 1.9.0 OpenAPI path, method, operationId and schema name is still there", () => {
-    for (const [key, old] of Object.entries<any>(baseline.flags)) expect(cat.flags.find((f: any) => f.key === key), key).toEqual(old);
+    // 1.70.1 exception: AI-class flags became launch-locked with a gate (founder rule); every other field of every 1.9.0 flag is unchanged
+    for (const [key, old] of Object.entries<any>(baseline.flags)) { const now = cat.flags.find((f: any) => f.key === key); expect(now, key).toEqual(old.class === "AI" ? { ...old, launchLocked: true, gate: now?.gate } : old); }
     for (const [name, old] of Object.entries<any>(baseline.openapi)) {
       const s = readJson(`openapi/${name}.v1.openapi.json`);
       for (const [path, methods] of Object.entries<any>(old.paths)) {

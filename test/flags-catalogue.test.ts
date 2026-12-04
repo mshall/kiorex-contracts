@@ -27,7 +27,7 @@ describe("flag catalogue (KX-08 §09)", () => {
       for (const s of f.scopes) expect(["global", "market", "org"]).toContain(s);
       expect(["Module", "Commercial", "Integration", "AI", "Launch-locked"]).toContain(f.class);
       expect(f.whenOff.length).toBeGreaterThan(5);
-      expect(f.launchLocked).toBe(f.class === "Launch-locked");
+      expect(f.launchLocked).toBe(f.class === "Launch-locked" || f.class === "AI"); // 1.70.1: an AI-class flag is always launch-locked (founder rule: AI OFF by default)
       if (f.launchLocked) expect(f.gate, f.key).toBeTruthy();
       else expect(f.gate, f.key).toBeNull();
     }
@@ -144,6 +144,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "pharmacy.kiorly_pay",
       "clinic.kiorly_pay_gateway", "clinic.session_plans",
       // 1.13.2 (Kiorly Pay screens, funds-flow sign-off)
+      // 1.70.1: every AI-class flag is launch-locked OFF (founder rule: clinical AI OFF; verification report 4 Dec 2026)
+      "ai_assistant", "clinic.ai_scribe", "clinic.no_show_risk", "pharmacy.forecasting", "patients.voice_draft", "patients.id_ocr_draft", "kiorex.review_ai_moderation",
       "clinic.pay_collections",
       // 1.20.0 Kiorly Dental
       "dental.enabled", "dental.marketplace", "dental.imaging", "dental.messaging", "dental.erx_handoff", "dental.patient_app", "dental.ai",

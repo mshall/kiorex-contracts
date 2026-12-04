@@ -5,6 +5,18 @@ Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, t
 
 
 
+
+## 1.70.1 (patch; registry publish deferred, consumers use the vendored tarball)
+
+AI features never default ON (founder rule: clinical AI is OFF; verification report 4 Dec 2026).
+
+### Changed
+- Every AI-class flag is now launch-locked OFF, so with no Kiorex snapshot it evaluates OFF (`no_snapshot_launch_locked`); a snapshot turns it on only with its gate satisfied. Keys: `ai_assistant`, `clinic.ai_scribe`, `clinic.no_show_risk`, `pharmacy.forecasting`, `patients.voice_draft`, `patients.id_ocr_draft`, `kiorex.review_ai_moderation` (the last one already said "Default OFF" in its note but evaluated ON).
+- Consumers: a product that relied on the code default to show one of these features now shows it OFF until Kiorex records the gate. Keys, classes and scopes are unchanged.
+
+### Added
+- `test/ai-flags-off-1.70.1.test.ts`: every AI-class flag is launch-locked with a written gate and evaluates OFF with no snapshot.
+
 ## 1.70.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Reference catalogue kinds for Kiorly Radiology and Kiorly Dental (E20 Clinical Terminology). Nothing removed or renamed; existing kinds keep their place.

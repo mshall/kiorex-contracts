@@ -183,8 +183,8 @@ export const FLAG_CATALOGUE = [
     "class": "AI",
     "whenOff": "Widget hidden; chat returns 403",
     "dependsOn": [],
-    "launchLocked": false,
-    "gate": null,
+    "launchLocked": true,
+    "gate": "Founder rule: AI features stay OFF until the founder approves each one (clinical AI OFF by default); enabled only through a Kiorex snapshot with the gate recorded (contracts 1.70.1, verification report 4 Dec 2026)",
     "keyPattern": false,
     "note": "existing key"
   },
@@ -199,8 +199,8 @@ export const FLAG_CATALOGUE = [
     "class": "AI",
     "whenOff": "Record button hidden; signed notes unaffected",
     "dependsOn": [],
-    "launchLocked": false,
-    "gate": null,
+    "launchLocked": true,
+    "gate": "Founder rule: AI features stay OFF until the founder approves each one (clinical AI OFF by default); enabled only through a Kiorex snapshot with the gate recorded (contracts 1.70.1, verification report 4 Dec 2026)",
     "keyPattern": false
   },
   {
@@ -231,8 +231,8 @@ export const FLAG_CATALOGUE = [
     "class": "AI",
     "whenOff": "Risk chip hidden",
     "dependsOn": [],
-    "launchLocked": false,
-    "gate": null,
+    "launchLocked": true,
+    "gate": "Founder rule: AI features stay OFF until the founder approves each one (clinical AI OFF by default); enabled only through a Kiorex snapshot with the gate recorded (contracts 1.70.1, verification report 4 Dec 2026)",
     "keyPattern": false
   },
   {
@@ -605,8 +605,8 @@ export const FLAG_CATALOGUE = [
     "dependsOn": [
       "pharmacy.module"
     ],
-    "launchLocked": false,
-    "gate": null,
+    "launchLocked": true,
+    "gate": "Founder rule: AI features stay OFF until the founder approves each one (clinical AI OFF by default); enabled only through a Kiorex snapshot with the gate recorded (contracts 1.70.1, verification report 4 Dec 2026)",
     "keyPattern": false
   },
   {
@@ -1967,8 +1967,8 @@ export const FLAG_CATALOGUE = [
     "class": "AI",
     "whenOff": "Voice-to-draft hidden; staff type the registration; saved drafts stay reviewable",
     "dependsOn": [],
-    "launchLocked": false,
-    "gate": null,
+    "launchLocked": true,
+    "gate": "Founder rule: AI features stay OFF until the founder approves each one (clinical AI OFF by default); enabled only through a Kiorex snapshot with the gate recorded (contracts 1.70.1, verification report 4 Dec 2026)",
     "keyPattern": false,
     "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)"
   },
@@ -1983,8 +1983,8 @@ export const FLAG_CATALOGUE = [
     "class": "AI",
     "whenOff": "ID-card scan prefill hidden; staff type the fields; saved drafts stay reviewable",
     "dependsOn": [],
-    "launchLocked": false,
-    "gate": null,
+    "launchLocked": true,
+    "gate": "Founder rule: AI features stay OFF until the founder approves each one (clinical AI OFF by default); enabled only through a Kiorex snapshot with the gate recorded (contracts 1.70.1, verification report 4 Dec 2026)",
     "keyPattern": false,
     "note": "Patient identity programme (1.21.0): ships ON per ADR-023. The EG National ID checksum, duplicate guard, consent and audit rules are safety controls and never flags (ADR-025)"
   },
@@ -3536,8 +3536,8 @@ export const FLAG_CATALOGUE = [
     "dependsOn": [
       "kiorex.patient_feedback"
     ],
-    "launchLocked": false,
-    "gate": null,
+    "launchLocked": true,
+    "gate": "Founder rule: AI features stay OFF until the founder approves each one (clinical AI OFF by default); enabled only through a Kiorex snapshot with the gate recorded (contracts 1.70.1, verification report 4 Dec 2026)",
     "keyPattern": false,
     "note": "Optional AI moderation adapter for review comments (contracts 1.67.0): a second opinion that can only hold a comment for human review, never publish or delete one. Default OFF; no vendor wired."
   },

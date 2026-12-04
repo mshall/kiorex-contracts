@@ -41,7 +41,7 @@ describe("Patient identity contract additions 1.21.0 (additive)", () => {
     for (const k of FLAGS_NEW) {
       const f = FLAG_CATALOGUE.find((x) => x.key === k) as any;
       expect(f, k).toBeTruthy();
-      expect(f.launchLocked).toBe(false);
+      expect(f.launchLocked).toBe(f.class === "AI"); // 1.70.1: the two AI drafting flags (voice, ID OCR) are launch-locked OFF; the rest stay default ON
       expect(f.product).toBe(k.startsWith("kiorex.") ? "kiorex" : "kiorly-clinic");
     }
   });

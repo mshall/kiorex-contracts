@@ -106,7 +106,7 @@ describe("evaluateFlag - expiry", () => {
 describe("evaluateFlag - fail-static / code defaults", () => {
   it("no snapshot: ON, except launch-locked which is OFF until a snapshot confirms the gate", () => {
     expect(evaluateFlag(null, "kiorex.marketplace", ctx)).toMatchObject({ enabled: true, reason: "default" });
-    expect(evaluateFlag(undefined, "clinic.no_show_risk", ctx).enabled).toBe(true);
+    expect(evaluateFlag(undefined, "clinic.no_show_risk", ctx)).toMatchObject({ enabled: false, reason: "no_snapshot_launch_locked" }); // 1.70.1: AI-class, launch-locked
     expect(evaluateFlag(null, "kiorex.telemedicine", ctx)).toMatchObject({ enabled: false, reason: "no_snapshot_launch_locked" });
     expect(evaluateFlag(null, "kiorex.ai_navigation", ctx).enabled).toBe(false);
   });
