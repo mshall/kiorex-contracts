@@ -103,6 +103,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "clinic.onboarding_engine", "clinic.credential_events", "clinic.org_import_receiver", "lab.credential_register", "lab.credential_events",
       // 1.76.0: Pharmacy credential events (OB-26)
       "pharmacy.credential_events",
+      // 1.77.0: applicant portal (OB-14) and AI consultant (OB-35)
+      "kiorex.provider_applicant_portal", "kiorex.onboarding_ai_consultant",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -158,6 +160,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "clinic.onboarding_engine", "clinic.credential_events", "clinic.org_import_receiver", "lab.credential_register", "lab.credential_events",
       // 1.76.0: Pharmacy credential events (OB-26)
       "pharmacy.credential_events",
+      // 1.77.0
+      "kiorex.provider_applicant_portal", "kiorex.onboarding_ai_consultant",
       // 1.73.0
       "clinic.credential_expiry_v2", "clinic.data_retention_v2", "clinic.onboarding_provider_policy",
       // 1.72.0: provider onboarding fences

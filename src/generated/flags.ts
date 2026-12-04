@@ -4669,6 +4669,40 @@ export const FLAG_CATALOGUE = [
     "gateIds": [],
     "keyPattern": false,
     "note": "Provider onboarding OB-25 (contracts 1.74.0): default OFF"
+  },
+  {
+    "key": "kiorex.provider_applicant_portal",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Applicants cannot start or change applications; ops routes are unchanged",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder: the applicant portal (OB-14) is reviewed (Arabic, accessibility, document upload with malware scan) before providers use it",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Provider onboarding OB-14 (contracts 1.77.0): default OFF"
+  },
+  {
+    "key": "kiorex.onboarding_ai_consultant",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "AI",
+    "whenOff": "No AI implementation advice; applicants and ops use the written guidance",
+    "dependsOn": [
+      "kiorex.provider_applicant_portal"
+    ],
+    "launchLocked": true,
+    "gate": "OB-35: counsel and founder approve the non-clinical AI consultant (recommendations only, approved models, PHI guard)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Provider onboarding OB-35 (contracts 1.77.0): AI class, launch-locked OFF; clinical AI stays OFF"
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -4937,7 +4971,9 @@ export const FLAG_KEYS = [
   "clinic.onboarding_provider_policy",
   "clinic.onboarding_engine",
   "clinic.credential_events",
-  "clinic.org_import_receiver"
+  "clinic.org_import_receiver",
+  "kiorex.provider_applicant_portal",
+  "kiorex.onboarding_ai_consultant"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -5207,6 +5243,8 @@ export const FLAGS = {
   CLINIC_ONBOARDING_ENGINE: "clinic.onboarding_engine",
   CLINIC_CREDENTIAL_EVENTS: "clinic.credential_events",
   CLINIC_ORG_IMPORT_RECEIVER: "clinic.org_import_receiver",
+  KIOREX_PROVIDER_APPLICANT_PORTAL: "kiorex.provider_applicant_portal",
+  KIOREX_ONBOARDING_AI_CONSULTANT: "kiorex.onboarding_ai_consultant",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */

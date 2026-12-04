@@ -10,6 +10,13 @@ Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, t
 
 
 
+
+## 1.77.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+### Added
+- `kiorex.provider_applicant_portal` (OB-14): kiorex, scopes global/market, launch-locked, **default OFF** (a new applicant-facing surface). OFF: applicants cannot start or change applications; ops routes unchanged.
+- `kiorex.onboarding_ai_consultant` (OB-35): kiorex, class AI, launch-locked OFF (every AI-class flag is, since 1.70.1), depends on the portal flag. Non-clinical recommendations only; clinical AI stays OFF.
+
 ## 1.76.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 ### Added

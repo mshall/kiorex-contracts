@@ -1,0 +1,13 @@
+import { describe, expect, it } from "vitest";
+import { CONTRACTS_VERSION, evaluateFlag } from "../src/index.js";
+
+/** 1.77.0: the applicant portal and the AI consultant are OFF with no snapshot; the consultant also needs the portal. */
+describe("onboarding flags 1.77.0 (additive)", () => {
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(7[7-9])\.\d+$/); });
+  it("both OFF by default; the consultant stays OFF while the portal is OFF even with its own gate", () => {
+    for (const k of ["kiorex.provider_applicant_portal", "kiorex.onboarding_ai_consultant"]) expect(evaluateFlag(null, k, { market: "EG" }), k).toMatchObject({ enabled: false, reason: "no_snapshot_launch_locked" });
+    const snap = (portal: boolean) => ({ flags: [{ key: "kiorex.onboarding_ai_consultant", launchLocked: true, gateSatisfied: true, dependsOn: ["kiorex.provider_applicant_portal"], values: {} }, { key: "kiorex.provider_applicant_portal", launchLocked: true, gateSatisfied: portal, values: {} }] }) as never;
+    expect(evaluateFlag(snap(false), "kiorex.onboarding_ai_consultant", {}).enabled).toBe(false);
+    expect(evaluateFlag(snap(true), "kiorex.onboarding_ai_consultant", {}).enabled).toBe(true);
+  });
+});
