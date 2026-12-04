@@ -6,7 +6,7 @@ const ORDINARY = ["dental.lab_work_orders", "dental.staff_app"];
 const by = (k: string) => FLAG_CATALOGUE.find((f) => f.key === k) as any;
 
 describe("Kiorly Dental flags 1.20.0 (additive, ADR-095)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58)\.\d+$/); });
 
   it("exactly the nine dental keys exist; vendor, regulator and counsel dependent ones are launch-locked, the two ordinary capabilities are not", () => {
     expect(FLAG_CATALOGUE.filter((f) => f.key.startsWith("dental.") && f.key !== "dental.comms_via_hub" /* ADR-101 (1.28.0) cross-product flag, tested in communications-1.28 */ && f.key !== "dental.kiorly_pay" /* Kiorly Pay WS5 (1.50.0), tested in kiorly-pay-radiology-dental-1.50 */ && !/World-class gap/.test((f as { note?: string }).note ?? "") /* 1.56.0 wave 0, tested in vertical-wave0-1.56 */).map((f) => f.key).sort()).toEqual([...KEYS].sort());

@@ -3382,6 +3382,21 @@ export const FLAG_CATALOGUE = [
     "note": "World-class gap S16 (contracts 1.56.0, wave 0): patients accept treatment or care plans and their estimates in the Kiorex app (Dental, Nurse, Physio). Founder default: ON."
   },
   {
+    "key": "kiorex.vertical_grant_verify",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Module",
+    "whenOff": "Products cannot verify family grants: the family view stays closed (409 GRANT_NOT_ACTIVE) and nothing else changes",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "Vertical programme wave 2 (contracts 1.58.0), gap row N04: a vertical product verifies a Kiorex family grant (kx_cf_) before it answers GET /patients/{patientRef}/family-view. Default ON; the family view itself stays behind nurse.family_portal at the product."
+  },
+  {
     "key": "dental.data_requests",
     "product": "kiorly-dental",
     "scopes": [
@@ -4378,6 +4393,7 @@ export const FLAG_KEYS = [
   "nurse.telehealth",
   "clinic.physio_telehealth",
   "kiorex.patient_plan_acceptance",
+  "kiorex.vertical_grant_verify",
   "dental.data_requests",
   "radiology.data_requests",
   "pharmacy.data_requests",
@@ -4618,6 +4634,7 @@ export const FLAGS = {
   NURSE_TELEHEALTH: "nurse.telehealth",
   CLINIC_PHYSIO_TELEHEALTH: "clinic.physio_telehealth",
   KIOREX_PATIENT_PLAN_ACCEPTANCE: "kiorex.patient_plan_acceptance",
+  KIOREX_VERTICAL_GRANT_VERIFY: "kiorex.vertical_grant_verify",
   DENTAL_DATA_REQUESTS: "dental.data_requests",
   RADIOLOGY_DATA_REQUESTS: "radiology.data_requests",
   PHARMACY_DATA_REQUESTS: "pharmacy.data_requests",

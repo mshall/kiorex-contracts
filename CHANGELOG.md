@@ -2,6 +2,15 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.58.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Vertical world-class programme, wave 2 (N04). Products had no way to check the Kiorex family grant that `GET /patients/{patientRef}/family-view` (1.57.0) requires. Nothing removed or renamed; 1.57.0 requests and answers are unchanged.
+
+### Added
+- `openapi/kiorex-vertical-grants.v1.openapi.json` (DRAFT): Kiorex-hosted `POST /api/v1/vertical/grants/verify {grantRef, orgRef, patientRef}` -> `{grantRef, status: ACTIVE | PENDING | EXPIRED | REVOKED | UNKNOWN, scopes, expiresAt?, checkedAt}`. Signed like the Health Passport partner routes (single-use nonce; Clinic per-organisation key with `X-Kiorly-Org-Ref`, Dental and Radiology by partner registration). No PHI and nothing about the family member. `UNKNOWN` also covers a grant for another patient or an organisation where the owner has no confirmed booking.
+- Flag `kiorex.vertical_grant_verify` (kiorex, Module, default ON): 403 FEATURE_DISABLED when off.
+- The family-view route now says how to use it: answer only on `ACTIVE` with `VIEW`; otherwise, and when Kiorex is unreachable or answers 403, 409 GRANT_NOT_ACTIVE (fail closed).
+
 ## 1.57.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Vertical world-class programme, wave 2 (wc-patient; coordinator decision 4 Dec 2026: wave 2 sessions pin 1.57.0). The patient-side reads Kiorex needs to offer online booking, forms, plans, home exercises and the family view for Kiorly Dental, Radiology, Nurse and Physio. Nothing removed or renamed; 1.56.0 requests and answers are unchanged.

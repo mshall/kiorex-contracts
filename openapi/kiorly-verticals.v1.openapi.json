@@ -1489,7 +1489,8 @@
           "409": {
             "description": "GRANT_NOT_ACTIVE: the grant is revoked, expired or not for this patient"
           }
-        }
+        },
+        "description": "1.58.0: verify grantRef with Kiorex first (POST /api/v1/vertical/grants/verify, openapi/kiorex-vertical-grants.v1.openapi.json) and answer only when the status is ACTIVE and the scopes include VIEW; otherwise 409 GRANT_NOT_ACTIVE (also when Kiorex cannot be reached or answers 403)."
       }
     }
   },
