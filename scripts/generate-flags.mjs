@@ -30,6 +30,11 @@ export interface FlagCatalogueEntry {
   readonly gateIds?: readonly string[];
   /** nurse.* flags evaluate only for NURSE-edition organizations (KX-08 §08). Rev 2.3. */
   readonly edition?: "NURSE";
+  /**
+   * 1.56.0 (vertical world-class programme): the flag is effective only for organisations of these Clinic editions or specialty packs, and OFF for every other
+   * organisation (general clinics), whatever the global default. Evaluate with EvalContext.edition / EvalContext.packs; missing context fails closed (OFF).
+   */
+  readonly orgScope?: { readonly editions?: readonly string[]; readonly packs?: readonly string[] };
   readonly keyPattern: boolean;
   readonly note?: string;
 }

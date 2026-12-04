@@ -16,6 +16,11 @@ export interface FlagCatalogueEntry {
   readonly gateIds?: readonly string[];
   /** nurse.* flags evaluate only for NURSE-edition organizations (KX-08 §08). Rev 2.3. */
   readonly edition?: "NURSE";
+  /**
+   * 1.56.0 (vertical world-class programme): the flag is effective only for organisations of these Clinic editions or specialty packs, and OFF for every other
+   * organisation (general clinics), whatever the global default. Evaluate with EvalContext.edition / EvalContext.packs; missing context fails closed (OFF).
+   */
+  readonly orgScope?: { readonly editions?: readonly string[]; readonly packs?: readonly string[] };
   readonly keyPattern: boolean;
   readonly note?: string;
 }
@@ -2418,6 +2423,1764 @@ export const FLAG_CATALOGUE = [
     "gateIds": [],
     "keyPattern": false,
     "note": "Kiorly Pay WS5 (contracts 1.51.0). The Pharmacy is a thin client of the product API (@kiorex/pay-contract client): till card and wallet payments, customer-credit pay links, refunds and SaaS renewals; no provider code or credential in the Pharmacy; status only from signed PaymentIntentStatusChanged / PaymentRefundStatusChanged callbacks; nothing clinical (no prescription, dispensing or patient value) goes to the gateway; standalone (model A) and SaaS renewals (model C) use separate merchants and never share a ledger."
+  },
+  {
+    "key": "dental.online_booking",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Bookings by staff only; booked visits are honoured",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S01 (contracts 1.56.0, wave 0): online self-booking with a held slot; deposits recorded, never charged. Founder default: ON."
+  },
+  {
+    "key": "radiology.online_booking",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Bookings by staff only; booked visits are honoured",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S01 (contracts 1.56.0, wave 0): online self-booking with a held slot; deposits recorded, never charged. Founder default: ON."
+  },
+  {
+    "key": "nurse.online_booking",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Bookings by staff only; booked visits are honoured",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S01 (contracts 1.56.0, wave 0): online self-booking with a held slot; deposits recorded, never charged. Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "clinic.physio_online_booking",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Bookings by staff only; booked visits are honoured",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S01 (contracts 1.56.0, wave 0): online self-booking with a held slot; deposits recorded, never charged. Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "dental.waitlist",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No waitlist; existing entries are kept, no offers are sent",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S02 (contracts 1.56.0, wave 0): waitlist and freed-slot offers. Founder default: ON."
+  },
+  {
+    "key": "radiology.waitlist",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No waitlist; existing entries are kept, no offers are sent",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S02 (contracts 1.56.0, wave 0): waitlist and freed-slot offers. Founder default: ON."
+  },
+  {
+    "key": "clinic.physio_waitlist",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No waitlist; existing entries are kept, no offers are sent",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S02 (contracts 1.56.0, wave 0): waitlist and freed-slot offers. Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "dental.digital_forms",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Paper or in-app staff entry only; submitted forms stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S03 (contracts 1.56.0, wave 0): digital intake and consent forms (provider-authored wording). Founder default: ON."
+  },
+  {
+    "key": "radiology.digital_forms",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Paper or in-app staff entry only; submitted forms stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S03 (contracts 1.56.0, wave 0): digital intake and consent forms (provider-authored wording). Founder default: ON."
+  },
+  {
+    "key": "pharmacy.digital_forms",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Paper or in-app staff entry only; submitted forms stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S03 (contracts 1.56.0, wave 0): digital intake and consent forms (provider-authored wording). Founder default: ON."
+  },
+  {
+    "key": "nurse.digital_forms",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Paper or in-app staff entry only; submitted forms stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S03 (contracts 1.56.0, wave 0): digital intake and consent forms (provider-authored wording). Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "clinic.physio_digital_forms",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Paper or in-app staff entry only; submitted forms stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S03 (contracts 1.56.0, wave 0): digital intake and consent forms (provider-authored wording). Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "clinic.digital_forms",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Paper or in-app staff entry only; submitted forms stay readable",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder decision: clinic-affecting feature for general clinics (vertical world-class programme, founder list 4 Dec 2026); OFF until the founder enables it for general clinics",
+    "gateIds": [
+      "FC-WC"
+    ],
+    "keyPattern": false,
+    "note": "World-class gap S03 (contracts 1.56.0, wave 0): digital intake and consent forms (provider-authored wording) for general clinics. Founder default: OFF until its gate is recorded."
+  },
+  {
+    "key": "dental.instalments",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Single payments only; existing plans stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S05 (contracts 1.56.0, wave 0): payment plans recorded against an invoice (no money moves through Kiorly). Founder default: ON."
+  },
+  {
+    "key": "nurse.instalments",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Single payments only; existing plans stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S05 (contracts 1.56.0, wave 0): payment plans recorded against an invoice (no money moves through Kiorly). Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "clinic.physio_instalments",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Single payments only; existing plans stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S05 (contracts 1.56.0, wave 0): payment plans recorded against an invoice (no money moves through Kiorly). Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "dental.insurance_claims",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Self-pay only; recorded claims stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S06 (contracts 1.56.0, wave 0): insurance eligibility, pre-authorisation and claims, manual and mock payers only (real payer adapters stay behind KX_WIRE_INSURANCE). Founder default: ON."
+  },
+  {
+    "key": "radiology.insurance_claims",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Self-pay only; recorded claims stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S06 (contracts 1.56.0, wave 0): insurance eligibility, pre-authorisation and claims, manual and mock payers only (real payer adapters stay behind KX_WIRE_INSURANCE). Founder default: ON."
+  },
+  {
+    "key": "clinic.physio_insurance",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Self-pay only; recorded claims stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S06/T07 (contracts 1.56.0, wave 0): physiotherapy insurance: eligibility, pre-authorisation, session counts and claims, manual and mock payers only. Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "dental.followup_reminders",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No recall reminders; recall dates stay recorded",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S07 (contracts 1.56.0, wave 0): follow-up and recall-date reminders (patient care reminders; the drug recall quarantine is a safety control, not this flag) through the Kiorex hub. Founder default: ON."
+  },
+  {
+    "key": "pharmacy.followup_reminders",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No recall reminders; recall dates stay recorded",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S07 (contracts 1.56.0, wave 0): follow-up and recall-date reminders (patient care reminders; the drug recall quarantine is a safety control, not this flag) through the Kiorex hub. Founder default: ON."
+  },
+  {
+    "key": "radiology.followup_reminders",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No recall reminders; recall dates stay recorded",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S07 (contracts 1.56.0, wave 0): follow-up and recall-date reminders (patient care reminders; the drug recall quarantine is a safety control, not this flag) through the Kiorex hub. Founder default: ON."
+  },
+  {
+    "key": "clinic.physio_followup_reminders",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No recall reminders; recall dates stay recorded",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S07 (contracts 1.56.0, wave 0): follow-up and recall-date reminders (patient care reminders; the drug recall quarantine is a safety control, not this flag) through the Kiorex hub. Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "dental.feedback",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No feedback requests; received feedback stays readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S08 (contracts 1.56.0, wave 0): post-visit patient feedback. Founder default: ON."
+  },
+  {
+    "key": "radiology.feedback",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No feedback requests; received feedback stays readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S08 (contracts 1.56.0, wave 0): post-visit patient feedback. Founder default: ON."
+  },
+  {
+    "key": "pharmacy.feedback",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No feedback requests; received feedback stays readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S08 (contracts 1.56.0, wave 0): post-visit patient feedback. Founder default: ON."
+  },
+  {
+    "key": "nurse.feedback",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No feedback requests; received feedback stays readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S08 (contracts 1.56.0, wave 0): post-visit patient feedback. Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "clinic.physio_feedback",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No feedback requests; received feedback stays readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S08 (contracts 1.56.0, wave 0): post-visit patient feedback. Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "clinic.feedback",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "No feedback requests; received feedback stays readable",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder decision: clinic-affecting feature for general clinics (vertical world-class programme, founder list 4 Dec 2026); OFF until the founder enables it for general clinics",
+    "gateIds": [
+      "FC-WC"
+    ],
+    "keyPattern": false,
+    "note": "World-class gap S08 (contracts 1.56.0, wave 0): post-visit patient feedback for general clinics. Founder default: OFF until its gate is recorded."
+  },
+  {
+    "key": "dental.analytics",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No dashboards; reports and exports still work",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S09 (contracts 1.56.0, wave 0): operational dashboards (no PHI in aggregates). Founder default: ON."
+  },
+  {
+    "key": "radiology.analytics",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No dashboards; reports and exports still work",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S09 (contracts 1.56.0, wave 0): operational dashboards (no PHI in aggregates). Founder default: ON."
+  },
+  {
+    "key": "pharmacy.analytics",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No dashboards; reports and exports still work",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S09 (contracts 1.56.0, wave 0): operational dashboards (no PHI in aggregates). Founder default: ON."
+  },
+  {
+    "key": "nurse.analytics",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No dashboards; reports and exports still work",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S09 (contracts 1.56.0, wave 0): operational dashboards (no PHI in aggregates). Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "clinic.physio_analytics",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No dashboards; reports and exports still work",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S09 (contracts 1.56.0, wave 0): operational dashboards (no PHI in aggregates). Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "dental.inventory",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No stock tracking; recorded stock stays readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S10 (contracts 1.56.0, wave 0): consumables inventory with lots and expiry. Founder default: ON."
+  },
+  {
+    "key": "radiology.inventory",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No stock tracking; recorded stock stays readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S10 (contracts 1.56.0, wave 0): consumables inventory with lots and expiry. Founder default: ON."
+  },
+  {
+    "key": "nurse.inventory",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No stock tracking; recorded stock stays readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S10 (contracts 1.56.0, wave 0): consumables inventory with lots and expiry. Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "clinic.physio_inventory",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No stock tracking; recorded stock stays readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S10 (contracts 1.56.0, wave 0): consumables inventory with lots and expiry. Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "dental.equipment",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No equipment register; recorded items stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S11 (contracts 1.56.0, wave 0): equipment register, maintenance and downtime. Founder default: ON."
+  },
+  {
+    "key": "radiology.equipment",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No equipment register; recorded items stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S11 (contracts 1.56.0, wave 0): equipment register, maintenance and downtime. Founder default: ON."
+  },
+  {
+    "key": "clinic.physio_equipment",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No equipment register; recorded items stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S11 (contracts 1.56.0, wave 0): equipment register, maintenance and downtime. Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "dental.credential_alerts",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No expiry alerts; the safety block still applies",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S12 (contracts 1.56.0, wave 0): credential and licence expiry alerts (the block on expired credentials is a safety control, never a flag). Founder default: ON."
+  },
+  {
+    "key": "radiology.credential_alerts",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No expiry alerts; the safety block still applies",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S12 (contracts 1.56.0, wave 0): credential and licence expiry alerts (the block on expired credentials is a safety control, never a flag). Founder default: ON."
+  },
+  {
+    "key": "pharmacy.credential_alerts",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No expiry alerts; the safety block still applies",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S12 (contracts 1.56.0, wave 0): credential and licence expiry alerts (the block on expired credentials is a safety control, never a flag). Founder default: ON."
+  },
+  {
+    "key": "nurse.credential_alerts",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No expiry alerts; the safety block still applies",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S12 (contracts 1.56.0, wave 0): credential and licence expiry alerts (the block on expired credentials is a safety control, never a flag). Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "clinic.physio_credential_alerts",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No expiry alerts; the safety block still applies",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S12 (contracts 1.56.0, wave 0): credential and licence expiry alerts (the block on expired credentials is a safety control, never a flag). Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "clinic.credential_alerts",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "No expiry alerts; the safety block still applies",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder decision: clinic-affecting feature for general clinics (vertical world-class programme, founder list 4 Dec 2026); OFF until the founder enables it for general clinics",
+    "gateIds": [
+      "FC-WC"
+    ],
+    "keyPattern": false,
+    "note": "World-class gap S12 (contracts 1.56.0, wave 0): credential and licence expiry alerts (the block on expired credentials is a safety control, never a flag) for general clinics. Founder default: OFF until its gate is recorded."
+  },
+  {
+    "key": "clinic.field_offline",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Online only",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ],
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S14 (contracts 1.56.0, wave 0): offline field mode for home visits. Founder default: ON for NURSE-edition and pack_physio organisations only."
+  },
+  {
+    "key": "dental.telehealth",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "In-person visits only",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S15 (contracts 1.56.0, wave 0): video visits through the existing telehealth engine. Founder default: ON."
+  },
+  {
+    "key": "nurse.telehealth",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "In-person visits only",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S15 (contracts 1.56.0, wave 0): video visits through the existing telehealth engine. Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "clinic.physio_telehealth",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "In-person visits only",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S15 (contracts 1.56.0, wave 0): video visits through the existing telehealth engine. Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "kiorex.patient_plan_acceptance",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Plans are accepted in person",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S16 (contracts 1.56.0, wave 0): patients accept treatment or care plans and their estimates in the Kiorex app (Dental, Nurse, Physio). Founder default: ON."
+  },
+  {
+    "key": "dental.data_requests",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Requests are handled by staff offline",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S19 (contracts 1.56.0, wave 0): patient data access and export requests (retention enforcement is compliance, never a flag). Founder default: ON."
+  },
+  {
+    "key": "radiology.data_requests",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Requests are handled by staff offline",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S19 (contracts 1.56.0, wave 0): patient data access and export requests (retention enforcement is compliance, never a flag). Founder default: ON."
+  },
+  {
+    "key": "pharmacy.data_requests",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Requests are handled by staff offline",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S19 (contracts 1.56.0, wave 0): patient data access and export requests (retention enforcement is compliance, never a flag). Founder default: ON."
+  },
+  {
+    "key": "nurse.data_requests",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Requests are handled by staff offline",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S19 (contracts 1.56.0, wave 0): patient data access and export requests (retention enforcement is compliance, never a flag). Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "clinic.physio_data_requests",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Requests are handled by staff offline",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S19 (contracts 1.56.0, wave 0): patient data access and export requests (retention enforcement is compliance, never a flag). Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "clinic.data_requests",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Requests are handled by staff offline",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder decision: clinic-affecting feature for general clinics (vertical world-class programme, founder list 4 Dec 2026); OFF until the founder enables it for general clinics",
+    "gateIds": [
+      "FC-WC"
+    ],
+    "keyPattern": false,
+    "note": "World-class gap S19 (contracts 1.56.0, wave 0): patient data access and export requests (retention enforcement is compliance, never a flag) for general clinics. Founder default: OFF until its gate is recorded."
+  },
+  {
+    "key": "dental.referrer_portal",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Referrers are updated by staff",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S21 (contracts 1.56.0, wave 0): referring-provider portal (status and results for referrals they sent). Founder default: ON."
+  },
+  {
+    "key": "radiology.referrer_portal",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Referrers are updated by staff",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S21 (contracts 1.56.0, wave 0): referring-provider portal (status and results for referrals they sent). Founder default: ON."
+  },
+  {
+    "key": "clinic.physio_referrer_portal",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Referrers are updated by staff",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S21 (contracts 1.56.0, wave 0): referring-provider portal (status and results for referrals they sent). Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "dental.dictation",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Typing only",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Clinical-use and provider decision for dictation (always OFF: clinical AI)",
+    "gateIds": [
+      "AI-CLINICAL"
+    ],
+    "keyPattern": false,
+    "note": "World-class gap S22 (clinical AI capability; contracts 1.56.0, wave 0): speech dictation into notes and reports (provider and clinical-use decision). Founder default: OFF until its gate is recorded."
+  },
+  {
+    "key": "radiology.dictation",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Typing only",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Clinical-use and provider decision for dictation (always OFF: clinical AI)",
+    "gateIds": [
+      "AI-CLINICAL"
+    ],
+    "keyPattern": false,
+    "note": "World-class gap S22 (clinical AI capability; contracts 1.56.0, wave 0): speech dictation into notes and reports (provider and clinical-use decision). Founder default: OFF until its gate is recorded."
+  },
+  {
+    "key": "nurse.dictation",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Typing only",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Clinical-use and provider decision for dictation (always OFF: clinical AI)",
+    "gateIds": [
+      "AI-CLINICAL"
+    ],
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S22 (clinical AI capability; contracts 1.56.0, wave 0): speech dictation into notes and reports (provider and clinical-use decision). Founder default: OFF until its gate is recorded."
+  },
+  {
+    "key": "clinic.physio_dictation",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Typing only",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Clinical-use and provider decision for dictation (always OFF: clinical AI)",
+    "gateIds": [
+      "AI-CLINICAL"
+    ],
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S22 (clinical AI capability; contracts 1.56.0, wave 0): speech dictation into notes and reports (provider and clinical-use decision). Founder default: OFF until its gate is recorded."
+  },
+  {
+    "key": "dental.self_checkin",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Front-desk check-in only",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S23 (contracts 1.56.0, wave 0): patient self check-in (QR or kiosk). Founder default: ON."
+  },
+  {
+    "key": "radiology.self_checkin",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Front-desk check-in only",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S23 (contracts 1.56.0, wave 0): patient self check-in (QR or kiosk). Founder default: ON."
+  },
+  {
+    "key": "clinic.physio_self_checkin",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Front-desk check-in only",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S23 (contracts 1.56.0, wave 0): patient self check-in (QR or kiosk). Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "nurse.route_planning",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Manual ordering of the day's visits",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap S25 (contracts 1.56.0, wave 0): route planning for home visits and deliveries (mock maps by default). Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "pharmacy.route_planning",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Manual ordering of the day's visits",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S25 (contracts 1.56.0, wave 0): route planning for home visits and deliveries (mock maps by default). Founder default: ON."
+  },
+  {
+    "key": "dental.provider_splits",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No split reports",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap D04 (contracts 1.56.0, wave 0): production per provider and provider splits (reporting only). Founder default: ON."
+  },
+  {
+    "key": "dental.rx_templates",
+    "product": "kiorly-dental",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Free-text prescriptions only",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap D09 (contracts 1.56.0, wave 0): prescription templates (eRx hand-off stays OFF under dental.erx_handoff). Founder default: ON."
+  },
+  {
+    "key": "radiology.structured_reporting",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Free-text reports only",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap R02 (contracts 1.56.0, wave 0): structured reporting structure; built-in clinical template content stays OFF until E-10 review. Founder default: ON."
+  },
+  {
+    "key": "radiology.dose_tracking",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No dose records",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap R03 (contracts 1.56.0, wave 0): radiation dose recording and reports. Founder default: ON."
+  },
+  {
+    "key": "radiology.protocolling",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Default protocol per service",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap R04 (contracts 1.56.0, wave 0): exam protocolling by the radiologist. Founder default: ON."
+  },
+  {
+    "key": "radiology.outside_import",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No outside studies",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap R06 (contracts 1.56.0, wave 0): import of outside studies for comparison. Founder default: ON."
+  },
+  {
+    "key": "radiology.prep_instructions",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Staff give instructions",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap R11 (contracts 1.56.0, wave 0): patient preparation instructions per service. Founder default: ON."
+  },
+  {
+    "key": "radiology.screening_programme",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No screening programmes",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap R12 (contracts 1.56.0, wave 0): screening programmes (recall cohorts). Founder default: ON."
+  },
+  {
+    "key": "pharmacy.serial_scan",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No serial capture",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap P01 (contracts 1.56.0, wave 0): GS1 serial scan and storage at receipt and dispensing (national track-and-trace adapters stay behind KX_WIRE_TRACK_TRACE). Founder default: ON."
+  },
+  {
+    "key": "pharmacy.delivery",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Pick-up only",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap P02 (contracts 1.56.0, wave 0): home delivery management. Founder default: ON."
+  },
+  {
+    "key": "pharmacy.med_sync",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No synchronisation",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap P03 (contracts 1.56.0, wave 0): medication synchronisation for chronic patients. Founder default: ON."
+  },
+  {
+    "key": "pharmacy.refill_requests",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Refills at the counter only",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap P04 (contracts 1.56.0, wave 0): refill requests from patients. Founder default: ON."
+  },
+  {
+    "key": "pharmacy.clinical_services",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No clinical services",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap P05 (contracts 1.56.0, wave 0): pharmacy clinical services (checks and consultations, records only). Founder default: ON."
+  },
+  {
+    "key": "radiology.edge_gateway",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Manual upload and PACS links only",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Modality validation record E-3",
+    "gateIds": [
+      "E-3"
+    ],
+    "keyPattern": false,
+    "note": "World-class gap R07 (integration capability; contracts 1.56.0, wave 0): on-site DICOM edge gateway. Founder default: OFF until its gate is recorded."
+  },
+  {
+    "key": "radiology.teleradiology",
+    "product": "kiorly-radiology",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Reading by the centre's own radiologists",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Human gate FD-R07",
+    "gateIds": [
+      "FD-R07"
+    ],
+    "keyPattern": false,
+    "note": "World-class gap R09 (contracts 1.56.0, wave 0): teleradiology reading by external radiologists. Founder default: OFF until its gate is recorded."
+  },
+  {
+    "key": "pharmacy.storefront",
+    "product": "kiorly-pharmacy",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "No online ordering",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Human gate NH-PH-004 (online ordering rules)",
+    "gateIds": [
+      "NH-PH-004"
+    ],
+    "keyPattern": false,
+    "note": "World-class gap P06 (contracts 1.56.0, wave 0): online storefront. Founder default: OFF until its gate is recorded."
+  },
+  {
+    "key": "nurse.assessments",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Free-text assessments",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap N01 (contracts 1.56.0, wave 0): structured nursing assessments with scores (triggered safety prompts are never flags). Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "nurse.wound_care",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Free-text wound notes",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap N02 (contracts 1.56.0, wave 0): wound care documentation with measurements and photos. Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "nurse.visit_verification",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No visit verification",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap N03 (contracts 1.56.0, wave 0): electronic visit verification (arrival and departure evidence). Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "nurse.family_portal",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Family updates by message only",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap N04 (contracts 1.56.0, wave 0): family portal for visit updates (consented). Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "nurse.shift_offers",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Shifts assigned by the agency",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap N07 (contracts 1.56.0, wave 0): open shift offers to nurses. Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "nurse.procedure_checklists",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No checklists",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "edition": "NURSE",
+    "orgScope": {
+      "editions": [
+        "NURSE"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap N08 (contracts 1.56.0, wave 0): procedure checklists (structure; built-in clinical content stays OFF until CMO review). Founder default: ON for NURSE-edition organisations only."
+  },
+  {
+    "key": "clinic.physio_outcomes",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "No outcome measures",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap T02 (contracts 1.56.0, wave 0): outcome measures (each instrument enabled only after its licence is confirmed). Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "clinic.physio_hep_app",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Printed programmes only",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap T03 (contracts 1.56.0, wave 0): home exercise programmes in the patient app (the clinic's own media). Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "clinic.group_sessions",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "One patient per appointment",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "orgScope": {
+      "packs": [
+        "pack_physio"
+      ]
+    },
+    "keyPattern": false,
+    "note": "World-class gap T05 (contracts 1.56.0, wave 0): group sessions (one slot, several patients). Founder default: ON for pack_physio organisations only."
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -2562,7 +4325,102 @@ export const FLAG_KEYS = [
   "account.otp_via_hub",
   "radiology.kiorly_pay",
   "dental.kiorly_pay",
-  "pharmacy.kiorly_pay"
+  "pharmacy.kiorly_pay",
+  "dental.online_booking",
+  "radiology.online_booking",
+  "nurse.online_booking",
+  "clinic.physio_online_booking",
+  "dental.waitlist",
+  "radiology.waitlist",
+  "clinic.physio_waitlist",
+  "dental.digital_forms",
+  "radiology.digital_forms",
+  "pharmacy.digital_forms",
+  "nurse.digital_forms",
+  "clinic.physio_digital_forms",
+  "clinic.digital_forms",
+  "dental.instalments",
+  "nurse.instalments",
+  "clinic.physio_instalments",
+  "dental.insurance_claims",
+  "radiology.insurance_claims",
+  "clinic.physio_insurance",
+  "dental.followup_reminders",
+  "pharmacy.followup_reminders",
+  "radiology.followup_reminders",
+  "clinic.physio_followup_reminders",
+  "dental.feedback",
+  "radiology.feedback",
+  "pharmacy.feedback",
+  "nurse.feedback",
+  "clinic.physio_feedback",
+  "clinic.feedback",
+  "dental.analytics",
+  "radiology.analytics",
+  "pharmacy.analytics",
+  "nurse.analytics",
+  "clinic.physio_analytics",
+  "dental.inventory",
+  "radiology.inventory",
+  "nurse.inventory",
+  "clinic.physio_inventory",
+  "dental.equipment",
+  "radiology.equipment",
+  "clinic.physio_equipment",
+  "dental.credential_alerts",
+  "radiology.credential_alerts",
+  "pharmacy.credential_alerts",
+  "nurse.credential_alerts",
+  "clinic.physio_credential_alerts",
+  "clinic.credential_alerts",
+  "clinic.field_offline",
+  "dental.telehealth",
+  "nurse.telehealth",
+  "clinic.physio_telehealth",
+  "kiorex.patient_plan_acceptance",
+  "dental.data_requests",
+  "radiology.data_requests",
+  "pharmacy.data_requests",
+  "nurse.data_requests",
+  "clinic.physio_data_requests",
+  "clinic.data_requests",
+  "dental.referrer_portal",
+  "radiology.referrer_portal",
+  "clinic.physio_referrer_portal",
+  "dental.dictation",
+  "radiology.dictation",
+  "nurse.dictation",
+  "clinic.physio_dictation",
+  "dental.self_checkin",
+  "radiology.self_checkin",
+  "clinic.physio_self_checkin",
+  "nurse.route_planning",
+  "pharmacy.route_planning",
+  "dental.provider_splits",
+  "dental.rx_templates",
+  "radiology.structured_reporting",
+  "radiology.dose_tracking",
+  "radiology.protocolling",
+  "radiology.outside_import",
+  "radiology.prep_instructions",
+  "radiology.screening_programme",
+  "pharmacy.serial_scan",
+  "pharmacy.delivery",
+  "pharmacy.med_sync",
+  "pharmacy.refill_requests",
+  "pharmacy.clinical_services",
+  "radiology.edge_gateway",
+  "radiology.teleradiology",
+  "pharmacy.storefront",
+  "nurse.assessments",
+  "nurse.wound_care",
+  "nurse.visit_verification",
+  "nurse.family_portal",
+  "nurse.shift_offers",
+  "nurse.procedure_checklists",
+  "clinic.physio_outcomes",
+  "clinic.physio_hep_app",
+  "clinic.group_sessions"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -2708,6 +4566,101 @@ export const FLAGS = {
   RADIOLOGY_KIORLY_PAY: "radiology.kiorly_pay",
   DENTAL_KIORLY_PAY: "dental.kiorly_pay",
   PHARMACY_KIORLY_PAY: "pharmacy.kiorly_pay",
+  DENTAL_ONLINE_BOOKING: "dental.online_booking",
+  RADIOLOGY_ONLINE_BOOKING: "radiology.online_booking",
+  NURSE_ONLINE_BOOKING: "nurse.online_booking",
+  CLINIC_PHYSIO_ONLINE_BOOKING: "clinic.physio_online_booking",
+  DENTAL_WAITLIST: "dental.waitlist",
+  RADIOLOGY_WAITLIST: "radiology.waitlist",
+  CLINIC_PHYSIO_WAITLIST: "clinic.physio_waitlist",
+  DENTAL_DIGITAL_FORMS: "dental.digital_forms",
+  RADIOLOGY_DIGITAL_FORMS: "radiology.digital_forms",
+  PHARMACY_DIGITAL_FORMS: "pharmacy.digital_forms",
+  NURSE_DIGITAL_FORMS: "nurse.digital_forms",
+  CLINIC_PHYSIO_DIGITAL_FORMS: "clinic.physio_digital_forms",
+  CLINIC_DIGITAL_FORMS: "clinic.digital_forms",
+  DENTAL_INSTALMENTS: "dental.instalments",
+  NURSE_INSTALMENTS: "nurse.instalments",
+  CLINIC_PHYSIO_INSTALMENTS: "clinic.physio_instalments",
+  DENTAL_INSURANCE_CLAIMS: "dental.insurance_claims",
+  RADIOLOGY_INSURANCE_CLAIMS: "radiology.insurance_claims",
+  CLINIC_PHYSIO_INSURANCE: "clinic.physio_insurance",
+  DENTAL_FOLLOWUP_REMINDERS: "dental.followup_reminders",
+  PHARMACY_FOLLOWUP_REMINDERS: "pharmacy.followup_reminders",
+  RADIOLOGY_FOLLOWUP_REMINDERS: "radiology.followup_reminders",
+  CLINIC_PHYSIO_FOLLOWUP_REMINDERS: "clinic.physio_followup_reminders",
+  DENTAL_FEEDBACK: "dental.feedback",
+  RADIOLOGY_FEEDBACK: "radiology.feedback",
+  PHARMACY_FEEDBACK: "pharmacy.feedback",
+  NURSE_FEEDBACK: "nurse.feedback",
+  CLINIC_PHYSIO_FEEDBACK: "clinic.physio_feedback",
+  CLINIC_FEEDBACK: "clinic.feedback",
+  DENTAL_ANALYTICS: "dental.analytics",
+  RADIOLOGY_ANALYTICS: "radiology.analytics",
+  PHARMACY_ANALYTICS: "pharmacy.analytics",
+  NURSE_ANALYTICS: "nurse.analytics",
+  CLINIC_PHYSIO_ANALYTICS: "clinic.physio_analytics",
+  DENTAL_INVENTORY: "dental.inventory",
+  RADIOLOGY_INVENTORY: "radiology.inventory",
+  NURSE_INVENTORY: "nurse.inventory",
+  CLINIC_PHYSIO_INVENTORY: "clinic.physio_inventory",
+  DENTAL_EQUIPMENT: "dental.equipment",
+  RADIOLOGY_EQUIPMENT: "radiology.equipment",
+  CLINIC_PHYSIO_EQUIPMENT: "clinic.physio_equipment",
+  DENTAL_CREDENTIAL_ALERTS: "dental.credential_alerts",
+  RADIOLOGY_CREDENTIAL_ALERTS: "radiology.credential_alerts",
+  PHARMACY_CREDENTIAL_ALERTS: "pharmacy.credential_alerts",
+  NURSE_CREDENTIAL_ALERTS: "nurse.credential_alerts",
+  CLINIC_PHYSIO_CREDENTIAL_ALERTS: "clinic.physio_credential_alerts",
+  CLINIC_CREDENTIAL_ALERTS: "clinic.credential_alerts",
+  CLINIC_FIELD_OFFLINE: "clinic.field_offline",
+  DENTAL_TELEHEALTH: "dental.telehealth",
+  NURSE_TELEHEALTH: "nurse.telehealth",
+  CLINIC_PHYSIO_TELEHEALTH: "clinic.physio_telehealth",
+  KIOREX_PATIENT_PLAN_ACCEPTANCE: "kiorex.patient_plan_acceptance",
+  DENTAL_DATA_REQUESTS: "dental.data_requests",
+  RADIOLOGY_DATA_REQUESTS: "radiology.data_requests",
+  PHARMACY_DATA_REQUESTS: "pharmacy.data_requests",
+  NURSE_DATA_REQUESTS: "nurse.data_requests",
+  CLINIC_PHYSIO_DATA_REQUESTS: "clinic.physio_data_requests",
+  CLINIC_DATA_REQUESTS: "clinic.data_requests",
+  DENTAL_REFERRER_PORTAL: "dental.referrer_portal",
+  RADIOLOGY_REFERRER_PORTAL: "radiology.referrer_portal",
+  CLINIC_PHYSIO_REFERRER_PORTAL: "clinic.physio_referrer_portal",
+  DENTAL_DICTATION: "dental.dictation",
+  RADIOLOGY_DICTATION: "radiology.dictation",
+  NURSE_DICTATION: "nurse.dictation",
+  CLINIC_PHYSIO_DICTATION: "clinic.physio_dictation",
+  DENTAL_SELF_CHECKIN: "dental.self_checkin",
+  RADIOLOGY_SELF_CHECKIN: "radiology.self_checkin",
+  CLINIC_PHYSIO_SELF_CHECKIN: "clinic.physio_self_checkin",
+  NURSE_ROUTE_PLANNING: "nurse.route_planning",
+  PHARMACY_ROUTE_PLANNING: "pharmacy.route_planning",
+  DENTAL_PROVIDER_SPLITS: "dental.provider_splits",
+  DENTAL_RX_TEMPLATES: "dental.rx_templates",
+  RADIOLOGY_STRUCTURED_REPORTING: "radiology.structured_reporting",
+  RADIOLOGY_DOSE_TRACKING: "radiology.dose_tracking",
+  RADIOLOGY_PROTOCOLLING: "radiology.protocolling",
+  RADIOLOGY_OUTSIDE_IMPORT: "radiology.outside_import",
+  RADIOLOGY_PREP_INSTRUCTIONS: "radiology.prep_instructions",
+  RADIOLOGY_SCREENING_PROGRAMME: "radiology.screening_programme",
+  PHARMACY_SERIAL_SCAN: "pharmacy.serial_scan",
+  PHARMACY_DELIVERY: "pharmacy.delivery",
+  PHARMACY_MED_SYNC: "pharmacy.med_sync",
+  PHARMACY_REFILL_REQUESTS: "pharmacy.refill_requests",
+  PHARMACY_CLINICAL_SERVICES: "pharmacy.clinical_services",
+  RADIOLOGY_EDGE_GATEWAY: "radiology.edge_gateway",
+  RADIOLOGY_TELERADIOLOGY: "radiology.teleradiology",
+  PHARMACY_STOREFRONT: "pharmacy.storefront",
+  NURSE_ASSESSMENTS: "nurse.assessments",
+  NURSE_WOUND_CARE: "nurse.wound_care",
+  NURSE_VISIT_VERIFICATION: "nurse.visit_verification",
+  NURSE_FAMILY_PORTAL: "nurse.family_portal",
+  NURSE_SHIFT_OFFERS: "nurse.shift_offers",
+  NURSE_PROCEDURE_CHECKLISTS: "nurse.procedure_checklists",
+  CLINIC_PHYSIO_OUTCOMES: "clinic.physio_outcomes",
+  CLINIC_PHYSIO_HEP_APP: "clinic.physio_hep_app",
+  CLINIC_GROUP_SESSIONS: "clinic.group_sessions",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */

@@ -1442,6 +1442,48 @@ export const EVENTS = [
     },
     example: { aggregateId: ex.intentId && type === "PaymentIntentStatusChanged" ? ex.intentId : ex.refundId, data: { ...ex, merchantRef: { product: "CLINIC", orgId: "org_01JF3Z7AAA", branchId: "br_01JF3Z7BBB" }, subject: { type: "appointment", id: "apt_01JF3Z8Q0K" }, amountMinor: type === "PaymentIntentStatusChanged" ? 15000 : 5000, currency: "EGP", sequence: 3, occurredAt: "2027-03-04T09:12:44.000Z", aggregateType, aggregateId: ex.intentId && type === "PaymentIntentStatusChanged" ? ex.intentId : ex.refundId } },
   })),
+  // 1.56.0 vertical world-class programme, wave 0 (additive): cross-product facts for vertical bookings, forms, insurance claims, serialised dispensing and
+  // scored assessments. Ids, states and organisation-local patient keys only: never names, contacts, answers, scores, findings, notes or free text (rule 6).
+  ...(() => {
+    const VP = { enum: ["DENTAL", "RADIOLOGY", "PHARMACY", "NURSE", "PHYSIO", "CLINIC"], description: "Vertical the fact belongs to (NURSE and PHYSIO are Kiorly Clinic organisations of the NURSE edition or with pack_physio)." };
+    const ORG = { type: "string", minLength: 1, maxLength: 128, description: "Producing organisation (tenant) reference." };
+    const wc = (type, aggregateType, producer, producers, privacy, description, properties, required, example) => ({
+      type, producer, ...(producers ? { producers } : {}), aggregateType, status: "v2-draft", group: "verticals-wc", scope: "CROSS_PRODUCT", privacy,
+      description: `${description} (1.56.0, additive). ${privacy === "NO_PATIENT_REFERENCE" ? "No patient reference." : "Patient appears only as an organisation-local opaque key."} Never names, contacts, answers, scores, findings, notes or free text.`,
+      data: { properties: { ...properties, ...AGG }, required, additionalProperties: false },
+      example: { aggregateId: example[Object.keys(example)[0]], data: example },
+    });
+    const VERT = ["kiorly-dental", "kiorly-radiology", "kiorly-clinic"];
+    return [
+      wc("VerticalBookingHeld", "VerticalBookingHold", "kiorly-dental", VERT, "PSEUDONYMOUS_PATIENT_REF", "A slot was held for an online self-booking in a vertical product (S01); a deposit, when the provider requires one, is recorded and never charged here",
+        { holdId: ID, product: VP, orgRef: ORG, serviceRef: ID, startsAt: TS, endsAt: TS, holdExpiresAt: TS, channel: { enum: ["KIOREX_APP", "WEB_WIDGET", "STAFF"] }, patientRef: RD_PKEY, depositRequiredMinor: RD_MINOR, currency: RD_CUR },
+        ["holdId", "product", "orgRef", "serviceRef", "startsAt", "endsAt", "holdExpiresAt", "channel"],
+        { holdId: "hold_01JG0A0000", product: "DENTAL", orgRef: "org_01JG0A0001", serviceRef: "svc_01JG0A0002", startsAt: T1, endsAt: "2027-03-04T09:30:00.000Z", holdExpiresAt: "2027-03-03T21:10:00.000Z", channel: "KIOREX_APP", patientRef: "pt_01JG0A0003" }),
+      wc("VerticalBookingHoldResolved", "VerticalBookingHold", "kiorly-dental", VERT, "NO_PATIENT_REFERENCE", "A vertical booking hold ended: confirmed into a booking, expired or released",
+        { holdId: ID, product: VP, orgRef: ORG, outcome: { enum: ["CONFIRMED", "EXPIRED", "RELEASED"] }, bookingRef: ID, resolvedAt: TS },
+        ["holdId", "product", "orgRef", "outcome", "resolvedAt"],
+        { holdId: "hold_01JG0A0000", product: "DENTAL", orgRef: "org_01JG0A0001", outcome: "CONFIRMED", bookingRef: "bk_01JG0A0004", resolvedAt: T1 }),
+      wc("FormSubmitted", "FormSubmission", "kiorly-dental", ["kiorly-dental", "kiorly-radiology", "kiorly-pharmacy", "kiorly-clinic"], "PSEUDONYMOUS_PATIENT_REF", "A patient or staff member submitted a digital intake, consent or questionnaire form (S03); only the sealed hash of the answers travels",
+        { submissionId: ID, product: VP, orgRef: ORG, templateRef: ID, templateVersion: { type: "integer", minimum: 1 }, kind: { enum: ["INTAKE", "CONSENT", "QUESTIONNAIRE", "MEDICAL_HISTORY"] }, channel: { enum: ["PATIENT_APP", "KIOSK", "STAFF"] }, patientRef: RD_PKEY, answersSha256: RD_HASH, submittedAt: TS },
+        ["submissionId", "product", "orgRef", "templateRef", "templateVersion", "kind", "channel", "patientRef", "answersSha256", "submittedAt"],
+        { submissionId: "fs_01JG0B0000", product: "RADIOLOGY", orgRef: "org_01JG0B0001", templateRef: "ft_01JG0B0002", templateVersion: 3, kind: "CONSENT", channel: "KIOSK", patientRef: "pt_01JG0B0003", answersSha256: "a".repeat(64), submittedAt: T1 }),
+      wc("InsuranceClaimStateChanged", "InsuranceClaim", "kiorly-dental", ["kiorly-dental", "kiorly-radiology", "kiorly-pharmacy", "kiorly-clinic"], "PSEUDONYMOUS_PATIENT_REF", "An insurance eligibility check, pre-authorisation or claim changed state (S06); payers are MANUAL or MOCK until a real payer adapter exists (no invented payer interface)",
+        { claimId: ID, product: VP, orgRef: ORG, payerRef: { type: "string", minLength: 1, maxLength: 128, description: "Payer registered by the organisation (or a mock payer id)." }, payerMode: { enum: ["MANUAL", "MOCK", "REAL"], description: "REAL only once a payer adapter passed its sandbox evidence." },
+          stage: { enum: ["ELIGIBILITY", "PREAUTHORISATION", "CLAIM"] }, status: { enum: ["DRAFT", "SUBMITTED", "IN_REVIEW", "APPROVED", "PARTIALLY_APPROVED", "REJECTED", "PAID", "CANCELLED"] },
+          amountMinor: RD_MINOR, approvedMinor: RD_MINOR, currency: RD_CUR, patientRef: RD_PKEY, changedAt: TS },
+        ["claimId", "product", "orgRef", "payerRef", "payerMode", "stage", "status", "currency", "patientRef", "changedAt"],
+        { claimId: "clm_01JG0C0000", product: "DENTAL", orgRef: "org_01JG0C0001", payerRef: "payer_mock_1", payerMode: "MOCK", stage: "CLAIM", status: "SUBMITTED", amountMinor: 150000, currency: "EGP", patientRef: "pt_01JG0C0002", changedAt: T1 }),
+      wc("SerialDispensed", "SerialisedPack", "kiorly-pharmacy", null, "NO_PATIENT_REFERENCE", "A serialised medicine pack (GS1 GTIN + serial) was dispensed (P01); national track-and-trace verification is MOCK or NOT_CHECKED until an adapter is verified",
+        { packId: ID, orgRef: ORG, gtin: { type: "string", pattern: "^[0-9]{14}$" }, serial: { type: "string", minLength: 1, maxLength: 20 }, lot: { type: "string", minLength: 1, maxLength: 20 }, expiry: { type: "string", format: "date" },
+          verification: { enum: ["NOT_CHECKED", "VERIFIED_MOCK", "VERIFIED", "FAILED"] }, dispensedAt: TS },
+        ["packId", "orgRef", "gtin", "serial", "lot", "expiry", "verification", "dispensedAt"],
+        { packId: "pk_01JG0D0000", orgRef: "org_01JG0D0001", gtin: "06223000000017", serial: "SN0001", lot: "L2027A", expiry: "2028-01-31", verification: "NOT_CHECKED", dispensedAt: T1 }),
+      wc("AssessmentScored", "Assessment", "kiorly-clinic", ["kiorly-clinic", "kiorly-dental", "kiorly-radiology"], "PSEUDONYMOUS_PATIENT_REF", "A structured assessment or outcome measure was completed and scored (N01, T02); the score itself is read through the product API by an authorised reader",
+        { recordId: ID, product: VP, orgRef: ORG, instrumentRef: ID, instrumentVersion: { type: "integer", minimum: 1 }, completedBy: { enum: ["PATIENT", "CLINICIAN"] }, patientRef: RD_PKEY, scoredAt: TS },
+        ["recordId", "product", "orgRef", "instrumentRef", "instrumentVersion", "completedBy", "patientRef", "scoredAt"],
+        { recordId: "as_01JG0E0000", product: "PHYSIO", orgRef: "org_01JG0E0001", instrumentRef: "inst_local_pain_scale", instrumentVersion: 1, completedBy: "PATIENT", patientRef: "pt_01JG0E0002", scoredAt: T1 }),
+    ];
+  })(),
 ];
 
 export const ENVELOPE = {

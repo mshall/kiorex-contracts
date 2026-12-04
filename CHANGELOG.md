@@ -2,6 +2,17 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.56.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Vertical world-class programme, wave 0 (founder, 4 Dec 2026; workspace `_docs/verticals/WORLD_CLASS_GAP_AUDIT_2026-12-04.md`, `gap-table.json`). Every later wave pins this version. Nothing removed or renamed; 1.55.0 payloads, flags and evaluations are unchanged.
+
+### Added
+- **Flags (95)** in `flags/catalogue.json`, one per gap row and vertical (`dental.*`, `radiology.*`, `pharmacy.*`, `nurse.*`, `clinic.physio_*`, `clinic.field_offline`, `clinic.group_sessions`, `kiorex.patient_plan_acceptance`, and the general-clinic side `clinic.digital_forms`, `clinic.feedback`, `clinic.credential_alerts`, `clinic.data_requests`). 84 ship ON; 11 are launch-locked OFF: four dictation flags (clinical AI), `radiology.edge_gateway` (E-3), `radiology.teleradiology` (FD-R07), `pharmacy.storefront` (NH-PH-004) and the four general-clinic flags (founder decision, gate `FC-WC`). 37 are organisation-scoped. Patient recall reminders are `*.followup_reminders` (the token `recall` belongs to the drug-recall quarantine safety control).
+- **Organisation scope** (schema extension): optional `orgScope {editions?, packs?}` on a catalogue entry; `EvalContext.edition` and `EvalContext.packs`; new reason `out_of_org_scope`. Nurse flags are scoped to the NURSE edition and physiotherapy flags to `pack_physio`, so general clinics and every other organisation see them OFF. Documented in `docs/FLAGS.md`.
+- **Events (6, CROSS_PRODUCT, v2-draft)**: `VerticalBookingHeld`, `VerticalBookingHoldResolved` (S01), `FormSubmitted` (S03, answers hash only), `InsuranceClaimStateChanged` (S06, MANUAL or MOCK payers), `SerialDispensed` (P01, GS1, no patient reference), `AssessmentScored` (N01, T02, no score). Ids, states, organisation-local patient keys and hashes only.
+- **Shared types** in `types/` (packaged): `insurance-eligibility`, `insurance-preauthorisation`, `insurance-claim` (MANUAL, MOCK or REAL payer mode; no invented payer interface), `form-template` (provider-authored wording only), `form-submission`, `credential`, `gs1-serial`.
+- **API fragment** `openapi/kiorly-verticals.v1.openapi.json` (draft): booking holds, form templates and submissions, plan acceptance, eligibility and claim status, as Kiorex calls them on a vertical product.
+
 ## 1.55.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Kiorly Radiology and Kiorly Dental are first-class Kiorex Passport products. Nothing removed or renamed; 1.54.0 tokens validate unchanged.

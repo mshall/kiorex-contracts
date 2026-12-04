@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/VerticalBookingHeld.schema.json",
+  "title": "VerticalBookingHeld",
+  "description": "A slot was held for an online self-booking in a vertical product (S01); a deposit, when the provider requires one, is recorded and never charged here (1.56.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, answers, scores, findings, notes or free text.",
+  "x-producer": "kiorly-dental",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "VerticalBookingHeld"
+    },
+    "aggregateType": {
+      "const": "VerticalBookingHold"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "holdId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product": {
+          "enum": [
+            "DENTAL",
+            "RADIOLOGY",
+            "PHARMACY",
+            "NURSE",
+            "PHYSIO",
+            "CLINIC"
+          ],
+          "description": "Vertical the fact belongs to (NURSE and PHYSIO are Kiorly Clinic organisations of the NURSE edition or with pack_physio)."
+        },
+        "orgRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Producing organisation (tenant) reference."
+        },
+        "serviceRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "startsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "holdExpiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "channel": {
+          "enum": [
+            "KIOREX_APP",
+            "WEB_WIDGET",
+            "STAFF"
+          ]
+        },
+        "patientRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+        },
+        "depositRequiredMinor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Amount in minor units of the organisation's currency."
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "holdId",
+        "product",
+        "orgRef",
+        "serviceRef",
+        "startsAt",
+        "endsAt",
+        "holdExpiresAt",
+        "channel"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

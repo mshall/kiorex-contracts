@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/types/form-submission.schema.json",
+  "title": "FormSubmission",
+  "description": "A completed form. Answers stay inside the producing organisation and travel only over authorised, scoped API calls; events carry only answersSha256 (contracts 1.56.0, additive; vertical world-class programme wave 0).",
+  "type": "object",
+  "required": [
+    "submissionId",
+    "templateRef",
+    "templateVersion",
+    "orgRef",
+    "patientRef",
+    "channel",
+    "answers",
+    "answersSha256",
+    "submittedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "submissionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "templateRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "templateVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "orgRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "patientRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Organisation-local opaque patient key (never a name, number or contact)."
+    },
+    "channel": {
+      "enum": [
+        "PATIENT_APP",
+        "KIOSK",
+        "STAFF"
+      ]
+    },
+    "answers": {
+      "type": "object",
+      "maxProperties": 200,
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "array",
+          "null"
+        ]
+      }
+    },
+    "signature": {
+      "type": "object",
+      "required": [
+        "signedAt",
+        "sha256"
+      ],
+      "properties": {
+        "signedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "answersSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "submittedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "submissionId": "fs_1",
+      "templateRef": "ft_1",
+      "templateVersion": 1,
+      "orgRef": "org_1",
+      "patientRef": "pt_1",
+      "channel": "PATIENT_APP",
+      "answers": {
+        "history": "synthetic"
+      },
+      "answersSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "submittedAt": "2027-03-04T09:00:00.000Z"
+    }
+  ]
+}

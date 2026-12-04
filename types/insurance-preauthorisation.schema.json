@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/types/insurance-preauthorisation.schema.json",
+  "title": "InsurancePreauthorisation",
+  "description": "A pre-authorisation request for planned services. MANUAL and MOCK payers only until a real adapter exists (contracts 1.56.0, additive; vertical world-class programme wave 0).",
+  "type": "object",
+  "required": [
+    "preauthId",
+    "product",
+    "orgRef",
+    "patientRef",
+    "payer",
+    "items",
+    "currency",
+    "status",
+    "updatedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "preauthId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "product": {
+      "enum": [
+        "DENTAL",
+        "RADIOLOGY",
+        "PHARMACY",
+        "NURSE",
+        "PHYSIO",
+        "CLINIC"
+      ]
+    },
+    "orgRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "patientRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Organisation-local opaque patient key (never a name, number or contact)."
+    },
+    "payer": {
+      "type": "object",
+      "required": [
+        "payerRef",
+        "mode"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "payerRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mode": {
+          "enum": [
+            "MANUAL",
+            "MOCK",
+            "REAL"
+          ],
+          "description": "REAL only once a payer adapter passed its sandbox evidence (rule 2); no payer interface is invented here."
+        },
+        "planRef": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "memberRef": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "The member number as the payer issued it; stored by the provider, never sent in events."
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "serviceRef",
+          "quantity",
+          "amountMinor"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "serviceRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "codeSystem": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "The provider's own code system (e.g. its fee schedule); a national coding system only when a market pack names it."
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Integer minor units of `currency`."
+          },
+          "approvedMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Integer minor units of `currency`."
+          }
+        }
+      }
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "SUBMITTED",
+        "IN_REVIEW",
+        "APPROVED",
+        "PARTIALLY_APPROVED",
+        "REJECTED",
+        "EXPIRED",
+        "CANCELLED"
+      ]
+    },
+    "payerReference": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "sessionsApproved": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Physiotherapy and other session-based care."
+    },
+    "validUntil": {
+      "type": "string",
+      "format": "date"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "preauthId": "pa_1",
+      "product": "PHYSIO",
+      "orgRef": "org_1",
+      "patientRef": "pt_1",
+      "payer": {
+        "payerRef": "payer_mock_1",
+        "mode": "MOCK"
+      },
+      "items": [
+        {
+          "serviceRef": "svc_1",
+          "quantity": 10,
+          "amountMinor": 40000
+        }
+      ],
+      "currency": "EGP",
+      "status": "APPROVED",
+      "sessionsApproved": 8,
+      "updatedAt": "2027-03-04T09:00:00.000Z"
+    }
+  ]
+}

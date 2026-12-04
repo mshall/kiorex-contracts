@@ -1,0 +1,18 @@
+{
+  "eventId": "01JF3ZEVTASSESSME",
+  "type": "AssessmentScored",
+  "aggregateType": "Assessment",
+  "aggregateId": "as_01JG0E0000",
+  "target": "KIOREX",
+  "occurredAt": "2027-03-04T09:12:44.000Z",
+  "data": {
+    "recordId": "as_01JG0E0000",
+    "product": "PHYSIO",
+    "orgRef": "org_01JG0E0001",
+    "instrumentRef": "inst_local_pain_scale",
+    "instrumentVersion": 1,
+    "completedBy": "PATIENT",
+    "patientRef": "pt_01JG0E0002",
+    "scoredAt": "2027-03-04T09:00:00.000Z"
+  }
+}

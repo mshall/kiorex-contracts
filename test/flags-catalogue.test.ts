@@ -77,6 +77,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "dental.kiorly_pay",
       "pharmacy.kiorly_pay",
       "clinic.kiorly_pay_gateway", "clinic.session_plans",
+      // 1.56.0 vertical world-class programme (wave 0): one flag per gap row and vertical
+      "dental.online_booking", "radiology.online_booking", "nurse.online_booking", "clinic.physio_online_booking", "dental.waitlist", "radiology.waitlist", "clinic.physio_waitlist", "dental.digital_forms", "radiology.digital_forms", "pharmacy.digital_forms", "nurse.digital_forms", "clinic.physio_digital_forms", "clinic.digital_forms", "dental.instalments", "nurse.instalments", "clinic.physio_instalments", "dental.insurance_claims", "radiology.insurance_claims", "clinic.physio_insurance", "dental.followup_reminders", "pharmacy.followup_reminders", "radiology.followup_reminders", "clinic.physio_followup_reminders", "dental.feedback", "radiology.feedback", "pharmacy.feedback", "nurse.feedback", "clinic.physio_feedback", "clinic.feedback", "dental.analytics", "radiology.analytics", "pharmacy.analytics", "nurse.analytics", "clinic.physio_analytics", "dental.inventory", "radiology.inventory", "nurse.inventory", "clinic.physio_inventory", "dental.equipment", "radiology.equipment", "clinic.physio_equipment", "dental.credential_alerts", "radiology.credential_alerts", "pharmacy.credential_alerts", "nurse.credential_alerts", "clinic.physio_credential_alerts", "clinic.credential_alerts", "clinic.field_offline", "dental.telehealth", "nurse.telehealth", "clinic.physio_telehealth", "kiorex.patient_plan_acceptance", "dental.data_requests", "radiology.data_requests", "pharmacy.data_requests", "nurse.data_requests", "clinic.physio_data_requests", "clinic.data_requests", "dental.referrer_portal", "radiology.referrer_portal", "clinic.physio_referrer_portal", "dental.dictation", "radiology.dictation", "nurse.dictation", "clinic.physio_dictation", "dental.self_checkin", "radiology.self_checkin", "clinic.physio_self_checkin", "nurse.route_planning", "pharmacy.route_planning", "dental.provider_splits", "dental.rx_templates", "radiology.structured_reporting", "radiology.dose_tracking", "radiology.protocolling", "radiology.outside_import", "radiology.prep_instructions", "radiology.screening_programme", "pharmacy.serial_scan", "pharmacy.delivery", "pharmacy.med_sync", "pharmacy.refill_requests", "pharmacy.clinical_services", "radiology.edge_gateway", "radiology.teleradiology", "pharmacy.storefront", "nurse.assessments", "nurse.wound_care", "nurse.visit_verification", "nurse.family_portal", "nurse.shift_offers", "nurse.procedure_checklists", "clinic.physio_outcomes", "clinic.physio_hep_app", "clinic.group_sessions",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -130,6 +132,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "clinic.pay_collections",
       // 1.20.0 Kiorly Dental
       "dental.enabled", "dental.marketplace", "dental.imaging", "dental.messaging", "dental.erx_handoff", "dental.patient_app", "dental.ai",
+      // 1.56.0 wave 0: human gates, clinical AI, integration validation, and the general-clinic side of clinic-affecting rows (founder list)
+      "clinic.digital_forms", "clinic.feedback", "clinic.credential_alerts", "clinic.data_requests", "dental.dictation", "radiology.dictation", "nurse.dictation", "clinic.physio_dictation", "radiology.edge_gateway", "radiology.teleradiology", "pharmacy.storefront",
     ].sort());
   });
 });

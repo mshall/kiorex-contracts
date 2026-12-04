@@ -120,6 +120,30 @@
     "PaymentRefundStatusChanged": {
       "privacy": "NO_PATIENT_REFERENCE",
       "scope": "CROSS_PRODUCT"
+    },
+    "VerticalBookingHeld": {
+      "privacy": "PSEUDONYMOUS_PATIENT_REF",
+      "scope": "CROSS_PRODUCT"
+    },
+    "VerticalBookingHoldResolved": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
+    },
+    "FormSubmitted": {
+      "privacy": "PSEUDONYMOUS_PATIENT_REF",
+      "scope": "CROSS_PRODUCT"
+    },
+    "InsuranceClaimStateChanged": {
+      "privacy": "PSEUDONYMOUS_PATIENT_REF",
+      "scope": "CROSS_PRODUCT"
+    },
+    "SerialDispensed": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
+    },
+    "AssessmentScored": {
+      "privacy": "PSEUDONYMOUS_PATIENT_REF",
+      "scope": "CROSS_PRODUCT"
     }
   }
 }

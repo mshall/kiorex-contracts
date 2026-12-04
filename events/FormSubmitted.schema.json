@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/FormSubmitted.schema.json",
+  "title": "FormSubmitted",
+  "description": "A patient or staff member submitted a digital intake, consent or questionnaire form (S03); only the sealed hash of the answers travels (1.56.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, answers, scores, findings, notes or free text.",
+  "x-producer": "kiorly-dental",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "FormSubmitted"
+    },
+    "aggregateType": {
+      "const": "FormSubmission"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "submissionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product": {
+          "enum": [
+            "DENTAL",
+            "RADIOLOGY",
+            "PHARMACY",
+            "NURSE",
+            "PHYSIO",
+            "CLINIC"
+          ],
+          "description": "Vertical the fact belongs to (NURSE and PHYSIO are Kiorly Clinic organisations of the NURSE edition or with pack_physio)."
+        },
+        "orgRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Producing organisation (tenant) reference."
+        },
+        "templateRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "templateVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "enum": [
+            "INTAKE",
+            "CONSENT",
+            "QUESTIONNAIRE",
+            "MEDICAL_HISTORY"
+          ]
+        },
+        "channel": {
+          "enum": [
+            "PATIENT_APP",
+            "KIOSK",
+            "STAFF"
+          ]
+        },
+        "patientRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+        },
+        "answersSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "submissionId",
+        "product",
+        "orgRef",
+        "templateRef",
+        "templateVersion",
+        "kind",
+        "channel",
+        "patientRef",
+        "answersSha256",
+        "submittedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

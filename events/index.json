@@ -1429,6 +1429,81 @@
       "producer": "kiorex",
       "aggregateType": "PaymentRefund",
       "status": "v2-draft"
+    },
+    {
+      "type": "VerticalBookingHeld",
+      "aliases": [],
+      "file": "VerticalBookingHeld",
+      "producer": "kiorly-dental",
+      "producers": [
+        "kiorly-dental",
+        "kiorly-radiology",
+        "kiorly-clinic"
+      ],
+      "aggregateType": "VerticalBookingHold",
+      "status": "v2-draft"
+    },
+    {
+      "type": "VerticalBookingHoldResolved",
+      "aliases": [],
+      "file": "VerticalBookingHoldResolved",
+      "producer": "kiorly-dental",
+      "producers": [
+        "kiorly-dental",
+        "kiorly-radiology",
+        "kiorly-clinic"
+      ],
+      "aggregateType": "VerticalBookingHold",
+      "status": "v2-draft"
+    },
+    {
+      "type": "FormSubmitted",
+      "aliases": [],
+      "file": "FormSubmitted",
+      "producer": "kiorly-dental",
+      "producers": [
+        "kiorly-dental",
+        "kiorly-radiology",
+        "kiorly-pharmacy",
+        "kiorly-clinic"
+      ],
+      "aggregateType": "FormSubmission",
+      "status": "v2-draft"
+    },
+    {
+      "type": "InsuranceClaimStateChanged",
+      "aliases": [],
+      "file": "InsuranceClaimStateChanged",
+      "producer": "kiorly-dental",
+      "producers": [
+        "kiorly-dental",
+        "kiorly-radiology",
+        "kiorly-pharmacy",
+        "kiorly-clinic"
+      ],
+      "aggregateType": "InsuranceClaim",
+      "status": "v2-draft"
+    },
+    {
+      "type": "SerialDispensed",
+      "aliases": [],
+      "file": "SerialDispensed",
+      "producer": "kiorly-pharmacy",
+      "aggregateType": "SerialisedPack",
+      "status": "v2-draft"
+    },
+    {
+      "type": "AssessmentScored",
+      "aliases": [],
+      "file": "AssessmentScored",
+      "producer": "kiorly-clinic",
+      "producers": [
+        "kiorly-clinic",
+        "kiorly-dental",
+        "kiorly-radiology"
+      ],
+      "aggregateType": "Assessment",
+      "status": "v2-draft"
     }
   ]
 }

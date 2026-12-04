@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/VerticalBookingHoldResolved.schema.json",
+  "title": "VerticalBookingHoldResolved",
+  "description": "A vertical booking hold ended: confirmed into a booking, expired or released (1.56.0, additive). No patient reference. Never names, contacts, answers, scores, findings, notes or free text.",
+  "x-producer": "kiorly-dental",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "VerticalBookingHoldResolved"
+    },
+    "aggregateType": {
+      "const": "VerticalBookingHold"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "holdId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product": {
+          "enum": [
+            "DENTAL",
+            "RADIOLOGY",
+            "PHARMACY",
+            "NURSE",
+            "PHYSIO",
+            "CLINIC"
+          ],
+          "description": "Vertical the fact belongs to (NURSE and PHYSIO are Kiorly Clinic organisations of the NURSE edition or with pack_physio)."
+        },
+        "orgRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Producing organisation (tenant) reference."
+        },
+        "outcome": {
+          "enum": [
+            "CONFIRMED",
+            "EXPIRED",
+            "RELEASED"
+          ]
+        },
+        "bookingRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resolvedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "holdId",
+        "product",
+        "orgRef",
+        "outcome",
+        "resolvedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

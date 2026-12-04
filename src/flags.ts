@@ -29,17 +29,22 @@ export interface EvalContext {
   now?: Date | number;
   /** Rule 4 (plan entitlement). Pass false when the customer's plan lacks the capability. Default: entitled. */
   entitled?: boolean;
+  /** 1.56.0: the organisation's Clinic edition (CLINIC | NURSE) and specialty packs (e.g. pack_physio), for flags with an orgScope. */
+  edition?: string;
+  packs?: readonly string[];
 }
 
 export interface CodeDefault {
   launchLocked?: boolean;
   dependsOn?: readonly string[];
+  /** 1.56.0: effective only for organisations of these editions or packs (see FlagCatalogueEntry.orgScope). */
+  orgScope?: { readonly editions?: readonly string[]; readonly packs?: readonly string[] };
 }
 export type CodeDefaults = Readonly<Record<string, CodeDefault>>;
 
 /** Code defaults derived from the catalogue: ON, except launch-locked -> OFF until a snapshot confirms the gate. */
 export const CATALOGUE_CODE_DEFAULTS: CodeDefaults = Object.fromEntries(
-  FLAG_CATALOGUE.map((f) => [f.key, { launchLocked: f.launchLocked, dependsOn: f.dependsOn }]),
+  FLAG_CATALOGUE.map((f) => [f.key, { launchLocked: f.launchLocked, dependsOn: f.dependsOn, ...("orgScope" in f && f.orgScope ? { orgScope: f.orgScope } : {}) }]),
 );
 
 export type FlagReason =
@@ -48,7 +53,8 @@ export type FlagReason =
   | "not_entitled" //            rule 4 (HTTP 402, not 403)
   | "awaiting_gate" //           rule 5: launch-locked, gate evidence not recorded
   | "no_snapshot_launch_locked" // fail-static: no snapshot yet and launch-locked
-  | "dependency_off"; //         rule 6
+  | "dependency_off" //         rule 6
+  | "out_of_org_scope"; //       1.56.0: the organisation is not of the flag's edition or pack (general clinics)
 
 export interface FlagDecision {
   key: string;
@@ -118,6 +124,14 @@ export function evaluateFlag(
     }
 
     if (entitled === false) return { key: k, enabled: false, reason: "not_entitled", ...(expired ? { expired } : {}) };
+
+    // 1.56.0: an org-scoped flag (Nurse edition, physiotherapy pack) is OFF for every other organisation; no context = not in scope (fail closed)
+    const scopeRule = fallback?.orgScope;
+    if (scopeRule && (scopeRule.editions?.length || scopeRule.packs?.length)) {
+      const inEdition = !!ctx.edition && (scopeRule.editions ?? []).some((e) => upper(e) === upper(ctx.edition));
+      const inPack = (scopeRule.packs ?? []).some((p) => (ctx.packs ?? []).includes(p));
+      if (!inEdition && !inPack) return { key: k, enabled: false, reason: "out_of_org_scope", scope: "org" };
+    }
 
     if (launchLocked) {
       if (!flag) return { key: k, enabled: false, reason: "no_snapshot_launch_locked", scope: "global" };

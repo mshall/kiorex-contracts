@@ -92,4 +92,108 @@ Snapshot of `flags/catalogue.json` (KX-08 section 09; default state **ON**). Rul
 | `patients.onboarding_analytics` | kiorly-clinic | Module | global, market, org |  | no | Registration funnel analytics stop updating; stored aggregates stay readable |
 | `kiorex.health_passport` | kiorex | Module | global, market |  | no | New health passports cannot be issued or redeemed; existing records and consents stay readable and exportable |
 
+## Organisation scope and the vertical world-class flags (1.56.0)
+
+Additive in 1.56.0. A catalogue entry may carry `orgScope: { editions?: string[], packs?: string[] }`. Such a flag is effective only for an organisation of one of those Clinic editions (for example `NURSE`) or with one of those specialty packs (for example `pack_physio`); for every other organisation, general clinics included, `evaluateFlag` answers OFF with reason `out_of_org_scope` (scope `org`). Pass the organisation's `edition` and `packs` in the evaluation context; a missing context fails closed. Global, market and organisation OFF values, entitlement, launch gates and dependencies apply as before, and entries without `orgScope` are unchanged.
+
+Founder defaults (4 Dec 2026): features of the vertical world-class programme ship ON for Dental, Radiology and Pharmacy; Nurse and Physiotherapy features in the Clinic are scoped to NURSE-edition or `pack_physio` organisations; the general-clinic side of clinic-affecting rows (S03, S08, S12, S19) is launch-locked behind the founder decision (gate `FC-WC`); human gates, clinical AI and integration validation stay OFF (launch-locked). Live payments, controlled drugs and eRx legal validity have no flag here and stay OFF under their existing flags. Safety controls are never flags (ADR-025). Source: workspace `_docs/verticals/gap-table.json`.
+
+| Key | Gap row | Product | Default | Organisations | When OFF |
+|---|---|---|---|---|---|
+| `dental.online_booking` | S01 | kiorly-dental | ON | all organisations of the product | Bookings by staff only; booked visits are honoured |
+| `radiology.online_booking` | S01 | kiorly-radiology | ON | all organisations of the product | Bookings by staff only; booked visits are honoured |
+| `nurse.online_booking` | S01 | kiorly-nurse | ON | edition NURSE only | Bookings by staff only; booked visits are honoured |
+| `clinic.physio_online_booking` | S01 | kiorly-clinic | ON | pack pack_physio only | Bookings by staff only; booked visits are honoured |
+| `dental.waitlist` | S02 | kiorly-dental | ON | all organisations of the product | No waitlist; existing entries are kept, no offers are sent |
+| `radiology.waitlist` | S02 | kiorly-radiology | ON | all organisations of the product | No waitlist; existing entries are kept, no offers are sent |
+| `clinic.physio_waitlist` | S02 | kiorly-clinic | ON | pack pack_physio only | No waitlist; existing entries are kept, no offers are sent |
+| `dental.digital_forms` | S03 | kiorly-dental | ON | all organisations of the product | Paper or in-app staff entry only; submitted forms stay readable |
+| `radiology.digital_forms` | S03 | kiorly-radiology | ON | all organisations of the product | Paper or in-app staff entry only; submitted forms stay readable |
+| `pharmacy.digital_forms` | S03 | kiorly-pharmacy | ON | all organisations of the product | Paper or in-app staff entry only; submitted forms stay readable |
+| `nurse.digital_forms` | S03 | kiorly-nurse | ON | edition NURSE only | Paper or in-app staff entry only; submitted forms stay readable |
+| `clinic.physio_digital_forms` | S03 | kiorly-clinic | ON | pack pack_physio only | Paper or in-app staff entry only; submitted forms stay readable |
+| `clinic.digital_forms` | S03 | kiorly-clinic | OFF until gate: Founder decision: clinic-affecting feature for general clinics (vertical world-class programme, founder list 4 Dec 2026); OFF until the founder enables it for general clinics | all organisations of the product | Paper or in-app staff entry only; submitted forms stay readable |
+| `dental.instalments` | S05 | kiorly-dental | ON | all organisations of the product | Single payments only; existing plans stay readable |
+| `nurse.instalments` | S05 | kiorly-nurse | ON | edition NURSE only | Single payments only; existing plans stay readable |
+| `clinic.physio_instalments` | S05 | kiorly-clinic | ON | pack pack_physio only | Single payments only; existing plans stay readable |
+| `dental.insurance_claims` | S06 | kiorly-dental | ON | all organisations of the product | Self-pay only; recorded claims stay readable |
+| `radiology.insurance_claims` | S06 | kiorly-radiology | ON | all organisations of the product | Self-pay only; recorded claims stay readable |
+| `clinic.physio_insurance` | S06/T07 | kiorly-clinic | ON | pack pack_physio only | Self-pay only; recorded claims stay readable |
+| `dental.followup_reminders` | S07 | kiorly-dental | ON | all organisations of the product | No recall reminders; recall dates stay recorded |
+| `pharmacy.followup_reminders` | S07 | kiorly-pharmacy | ON | all organisations of the product | No recall reminders; recall dates stay recorded |
+| `radiology.followup_reminders` | S07 | kiorly-radiology | ON | all organisations of the product | No recall reminders; recall dates stay recorded |
+| `clinic.physio_followup_reminders` | S07 | kiorly-clinic | ON | pack pack_physio only | No recall reminders; recall dates stay recorded |
+| `dental.feedback` | S08 | kiorly-dental | ON | all organisations of the product | No feedback requests; received feedback stays readable |
+| `radiology.feedback` | S08 | kiorly-radiology | ON | all organisations of the product | No feedback requests; received feedback stays readable |
+| `pharmacy.feedback` | S08 | kiorly-pharmacy | ON | all organisations of the product | No feedback requests; received feedback stays readable |
+| `nurse.feedback` | S08 | kiorly-nurse | ON | edition NURSE only | No feedback requests; received feedback stays readable |
+| `clinic.physio_feedback` | S08 | kiorly-clinic | ON | pack pack_physio only | No feedback requests; received feedback stays readable |
+| `clinic.feedback` | S08 | kiorly-clinic | OFF until gate: Founder decision: clinic-affecting feature for general clinics (vertical world-class programme, founder list 4 Dec 2026); OFF until the founder enables it for general clinics | all organisations of the product | No feedback requests; received feedback stays readable |
+| `dental.analytics` | S09 | kiorly-dental | ON | all organisations of the product | No dashboards; reports and exports still work |
+| `radiology.analytics` | S09 | kiorly-radiology | ON | all organisations of the product | No dashboards; reports and exports still work |
+| `pharmacy.analytics` | S09 | kiorly-pharmacy | ON | all organisations of the product | No dashboards; reports and exports still work |
+| `nurse.analytics` | S09 | kiorly-nurse | ON | edition NURSE only | No dashboards; reports and exports still work |
+| `clinic.physio_analytics` | S09 | kiorly-clinic | ON | pack pack_physio only | No dashboards; reports and exports still work |
+| `dental.inventory` | S10 | kiorly-dental | ON | all organisations of the product | No stock tracking; recorded stock stays readable |
+| `radiology.inventory` | S10 | kiorly-radiology | ON | all organisations of the product | No stock tracking; recorded stock stays readable |
+| `nurse.inventory` | S10 | kiorly-nurse | ON | edition NURSE only | No stock tracking; recorded stock stays readable |
+| `clinic.physio_inventory` | S10 | kiorly-clinic | ON | pack pack_physio only | No stock tracking; recorded stock stays readable |
+| `dental.equipment` | S11 | kiorly-dental | ON | all organisations of the product | No equipment register; recorded items stay readable |
+| `radiology.equipment` | S11 | kiorly-radiology | ON | all organisations of the product | No equipment register; recorded items stay readable |
+| `clinic.physio_equipment` | S11 | kiorly-clinic | ON | pack pack_physio only | No equipment register; recorded items stay readable |
+| `dental.credential_alerts` | S12 | kiorly-dental | ON | all organisations of the product | No expiry alerts; the safety block still applies |
+| `radiology.credential_alerts` | S12 | kiorly-radiology | ON | all organisations of the product | No expiry alerts; the safety block still applies |
+| `pharmacy.credential_alerts` | S12 | kiorly-pharmacy | ON | all organisations of the product | No expiry alerts; the safety block still applies |
+| `nurse.credential_alerts` | S12 | kiorly-nurse | ON | edition NURSE only | No expiry alerts; the safety block still applies |
+| `clinic.physio_credential_alerts` | S12 | kiorly-clinic | ON | pack pack_physio only | No expiry alerts; the safety block still applies |
+| `clinic.credential_alerts` | S12 | kiorly-clinic | OFF until gate: Founder decision: clinic-affecting feature for general clinics (vertical world-class programme, founder list 4 Dec 2026); OFF until the founder enables it for general clinics | all organisations of the product | No expiry alerts; the safety block still applies |
+| `clinic.field_offline` | S14 | kiorly-clinic | ON | edition NURSE or pack pack_physio only | Online only |
+| `dental.telehealth` | S15 | kiorly-dental | ON | all organisations of the product | In-person visits only |
+| `nurse.telehealth` | S15 | kiorly-nurse | ON | edition NURSE only | In-person visits only |
+| `clinic.physio_telehealth` | S15 | kiorly-clinic | ON | pack pack_physio only | In-person visits only |
+| `kiorex.patient_plan_acceptance` | S16 | kiorex | ON | all organisations of the product | Plans are accepted in person |
+| `dental.data_requests` | S19 | kiorly-dental | ON | all organisations of the product | Requests are handled by staff offline |
+| `radiology.data_requests` | S19 | kiorly-radiology | ON | all organisations of the product | Requests are handled by staff offline |
+| `pharmacy.data_requests` | S19 | kiorly-pharmacy | ON | all organisations of the product | Requests are handled by staff offline |
+| `nurse.data_requests` | S19 | kiorly-nurse | ON | edition NURSE only | Requests are handled by staff offline |
+| `clinic.physio_data_requests` | S19 | kiorly-clinic | ON | pack pack_physio only | Requests are handled by staff offline |
+| `clinic.data_requests` | S19 | kiorly-clinic | OFF until gate: Founder decision: clinic-affecting feature for general clinics (vertical world-class programme, founder list 4 Dec 2026); OFF until the founder enables it for general clinics | all organisations of the product | Requests are handled by staff offline |
+| `dental.referrer_portal` | S21 | kiorly-dental | ON | all organisations of the product | Referrers are updated by staff |
+| `radiology.referrer_portal` | S21 | kiorly-radiology | ON | all organisations of the product | Referrers are updated by staff |
+| `clinic.physio_referrer_portal` | S21 | kiorly-clinic | ON | pack pack_physio only | Referrers are updated by staff |
+| `dental.dictation` | S22 | kiorly-dental | OFF until gate: Clinical-use and provider decision for dictation (always OFF: clinical AI) | all organisations of the product | Typing only |
+| `radiology.dictation` | S22 | kiorly-radiology | OFF until gate: Clinical-use and provider decision for dictation (always OFF: clinical AI) | all organisations of the product | Typing only |
+| `nurse.dictation` | S22 | kiorly-nurse | OFF until gate: Clinical-use and provider decision for dictation (always OFF: clinical AI) | edition NURSE only | Typing only |
+| `clinic.physio_dictation` | S22 | kiorly-clinic | OFF until gate: Clinical-use and provider decision for dictation (always OFF: clinical AI) | pack pack_physio only | Typing only |
+| `dental.self_checkin` | S23 | kiorly-dental | ON | all organisations of the product | Front-desk check-in only |
+| `radiology.self_checkin` | S23 | kiorly-radiology | ON | all organisations of the product | Front-desk check-in only |
+| `clinic.physio_self_checkin` | S23 | kiorly-clinic | ON | pack pack_physio only | Front-desk check-in only |
+| `nurse.route_planning` | S25 | kiorly-nurse | ON | edition NURSE only | Manual ordering of the day's visits |
+| `pharmacy.route_planning` | S25 | kiorly-pharmacy | ON | all organisations of the product | Manual ordering of the day's visits |
+| `dental.provider_splits` | D04 | kiorly-dental | ON | all organisations of the product | No split reports |
+| `dental.rx_templates` | D09 | kiorly-dental | ON | all organisations of the product | Free-text prescriptions only |
+| `radiology.structured_reporting` | R02 | kiorly-radiology | ON | all organisations of the product | Free-text reports only |
+| `radiology.dose_tracking` | R03 | kiorly-radiology | ON | all organisations of the product | No dose records |
+| `radiology.protocolling` | R04 | kiorly-radiology | ON | all organisations of the product | Default protocol per service |
+| `radiology.outside_import` | R06 | kiorly-radiology | ON | all organisations of the product | No outside studies |
+| `radiology.prep_instructions` | R11 | kiorly-radiology | ON | all organisations of the product | Staff give instructions |
+| `radiology.screening_programme` | R12 | kiorly-radiology | ON | all organisations of the product | No screening programmes |
+| `pharmacy.serial_scan` | P01 | kiorly-pharmacy | ON | all organisations of the product | No serial capture |
+| `pharmacy.delivery` | P02 | kiorly-pharmacy | ON | all organisations of the product | Pick-up only |
+| `pharmacy.med_sync` | P03 | kiorly-pharmacy | ON | all organisations of the product | No synchronisation |
+| `pharmacy.refill_requests` | P04 | kiorly-pharmacy | ON | all organisations of the product | Refills at the counter only |
+| `pharmacy.clinical_services` | P05 | kiorly-pharmacy | ON | all organisations of the product | No clinical services |
+| `radiology.edge_gateway` | R07 | kiorly-radiology | OFF until gate: Modality validation record E-3 | all organisations of the product | Manual upload and PACS links only |
+| `radiology.teleradiology` | R09 | kiorly-radiology | OFF until gate: Human gate FD-R07 | all organisations of the product | Reading by the centre's own radiologists |
+| `pharmacy.storefront` | P06 | kiorly-pharmacy | OFF until gate: Human gate NH-PH-004 (online ordering rules) | all organisations of the product | No online ordering |
+| `nurse.assessments` | N01 | kiorly-nurse | ON | edition NURSE only | Free-text assessments |
+| `nurse.wound_care` | N02 | kiorly-nurse | ON | edition NURSE only | Free-text wound notes |
+| `nurse.visit_verification` | N03 | kiorly-nurse | ON | edition NURSE only | No visit verification |
+| `nurse.family_portal` | N04 | kiorly-nurse | ON | edition NURSE only | Family updates by message only |
+| `nurse.shift_offers` | N07 | kiorly-nurse | ON | edition NURSE only | Shifts assigned by the agency |
+| `nurse.procedure_checklists` | N08 | kiorly-nurse | ON | edition NURSE only | No checklists |
+| `clinic.physio_outcomes` | T02 | kiorly-clinic | ON | pack pack_physio only | No outcome measures |
+| `clinic.physio_hep_app` | T03 | kiorly-clinic | ON | pack pack_physio only | Printed programmes only |
+| `clinic.group_sessions` | T05 | kiorly-clinic | ON | pack pack_physio only | One patient per appointment |
+
 Back to the [README](../README.md) · [Docs index](INDEX.md)

@@ -1,0 +1,20 @@
+{
+  "eventId": "01JF3ZEVTINSURANC",
+  "type": "InsuranceClaimStateChanged",
+  "aggregateType": "InsuranceClaim",
+  "aggregateId": "clm_01JG0C0000",
+  "occurredAt": "2027-03-04T09:12:44.000Z",
+  "data": {
+    "claimId": "clm_01JG0C0000",
+    "product": "DENTAL",
+    "orgRef": "org_01JG0C0001",
+    "payerRef": "payer_mock_1",
+    "payerMode": "MOCK",
+    "stage": "CLAIM",
+    "status": "SUBMITTED",
+    "amountMinor": 150000,
+    "currency": "EGP",
+    "patientRef": "pt_01JG0C0002",
+    "changedAt": "2027-03-04T09:00:00.000Z"
+  }
+}

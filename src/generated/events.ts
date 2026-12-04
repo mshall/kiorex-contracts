@@ -15808,6 +15808,629 @@ export const EVENT_SCHEMAS = {
       "aggregateType",
       "data"
     ]
+  },
+  "VerticalBookingHeld": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/VerticalBookingHeld.schema.json",
+    "title": "VerticalBookingHeld",
+    "description": "A slot was held for an online self-booking in a vertical product (S01); a deposit, when the provider requires one, is recorded and never charged here (1.56.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, answers, scores, findings, notes or free text.",
+    "x-producer": "kiorly-dental",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "VerticalBookingHeld"
+      },
+      "aggregateType": {
+        "const": "VerticalBookingHold"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "holdId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "product": {
+            "enum": [
+              "DENTAL",
+              "RADIOLOGY",
+              "PHARMACY",
+              "NURSE",
+              "PHYSIO",
+              "CLINIC"
+            ],
+            "description": "Vertical the fact belongs to (NURSE and PHYSIO are Kiorly Clinic organisations of the NURSE edition or with pack_physio)."
+          },
+          "orgRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) reference."
+          },
+          "serviceRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "holdExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "channel": {
+            "enum": [
+              "KIOREX_APP",
+              "WEB_WIDGET",
+              "STAFF"
+            ]
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+          },
+          "depositRequiredMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Amount in minor units of the organisation's currency."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "holdId",
+          "product",
+          "orgRef",
+          "serviceRef",
+          "startsAt",
+          "endsAt",
+          "holdExpiresAt",
+          "channel"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "VerticalBookingHoldResolved": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/VerticalBookingHoldResolved.schema.json",
+    "title": "VerticalBookingHoldResolved",
+    "description": "A vertical booking hold ended: confirmed into a booking, expired or released (1.56.0, additive). No patient reference. Never names, contacts, answers, scores, findings, notes or free text.",
+    "x-producer": "kiorly-dental",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "VerticalBookingHoldResolved"
+      },
+      "aggregateType": {
+        "const": "VerticalBookingHold"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "holdId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "product": {
+            "enum": [
+              "DENTAL",
+              "RADIOLOGY",
+              "PHARMACY",
+              "NURSE",
+              "PHYSIO",
+              "CLINIC"
+            ],
+            "description": "Vertical the fact belongs to (NURSE and PHYSIO are Kiorly Clinic organisations of the NURSE edition or with pack_physio)."
+          },
+          "orgRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) reference."
+          },
+          "outcome": {
+            "enum": [
+              "CONFIRMED",
+              "EXPIRED",
+              "RELEASED"
+            ]
+          },
+          "bookingRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "holdId",
+          "product",
+          "orgRef",
+          "outcome",
+          "resolvedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "FormSubmitted": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/FormSubmitted.schema.json",
+    "title": "FormSubmitted",
+    "description": "A patient or staff member submitted a digital intake, consent or questionnaire form (S03); only the sealed hash of the answers travels (1.56.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, answers, scores, findings, notes or free text.",
+    "x-producer": "kiorly-dental",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "FormSubmitted"
+      },
+      "aggregateType": {
+        "const": "FormSubmission"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "submissionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "product": {
+            "enum": [
+              "DENTAL",
+              "RADIOLOGY",
+              "PHARMACY",
+              "NURSE",
+              "PHYSIO",
+              "CLINIC"
+            ],
+            "description": "Vertical the fact belongs to (NURSE and PHYSIO are Kiorly Clinic organisations of the NURSE edition or with pack_physio)."
+          },
+          "orgRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) reference."
+          },
+          "templateRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "templateVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "enum": [
+              "INTAKE",
+              "CONSENT",
+              "QUESTIONNAIRE",
+              "MEDICAL_HISTORY"
+            ]
+          },
+          "channel": {
+            "enum": [
+              "PATIENT_APP",
+              "KIOSK",
+              "STAFF"
+            ]
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+          },
+          "answersSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "submissionId",
+          "product",
+          "orgRef",
+          "templateRef",
+          "templateVersion",
+          "kind",
+          "channel",
+          "patientRef",
+          "answersSha256",
+          "submittedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "InsuranceClaimStateChanged": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/InsuranceClaimStateChanged.schema.json",
+    "title": "InsuranceClaimStateChanged",
+    "description": "An insurance eligibility check, pre-authorisation or claim changed state (S06); payers are MANUAL or MOCK until a real payer adapter exists (no invented payer interface) (1.56.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, answers, scores, findings, notes or free text.",
+    "x-producer": "kiorly-dental",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "InsuranceClaimStateChanged"
+      },
+      "aggregateType": {
+        "const": "InsuranceClaim"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "claimId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "product": {
+            "enum": [
+              "DENTAL",
+              "RADIOLOGY",
+              "PHARMACY",
+              "NURSE",
+              "PHYSIO",
+              "CLINIC"
+            ],
+            "description": "Vertical the fact belongs to (NURSE and PHYSIO are Kiorly Clinic organisations of the NURSE edition or with pack_physio)."
+          },
+          "orgRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) reference."
+          },
+          "payerRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Payer registered by the organisation (or a mock payer id)."
+          },
+          "payerMode": {
+            "enum": [
+              "MANUAL",
+              "MOCK",
+              "REAL"
+            ],
+            "description": "REAL only once a payer adapter passed its sandbox evidence."
+          },
+          "stage": {
+            "enum": [
+              "ELIGIBILITY",
+              "PREAUTHORISATION",
+              "CLAIM"
+            ]
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "SUBMITTED",
+              "IN_REVIEW",
+              "APPROVED",
+              "PARTIALLY_APPROVED",
+              "REJECTED",
+              "PAID",
+              "CANCELLED"
+            ]
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Amount in minor units of the organisation's currency."
+          },
+          "approvedMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Amount in minor units of the organisation's currency."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "claimId",
+          "product",
+          "orgRef",
+          "payerRef",
+          "payerMode",
+          "stage",
+          "status",
+          "currency",
+          "patientRef",
+          "changedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "SerialDispensed": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/SerialDispensed.schema.json",
+    "title": "SerialDispensed",
+    "description": "A serialised medicine pack (GS1 GTIN + serial) was dispensed (P01); national track-and-trace verification is MOCK or NOT_CHECKED until an adapter is verified (1.56.0, additive). No patient reference. Never names, contacts, answers, scores, findings, notes or free text.",
+    "x-producer": "kiorly-pharmacy",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "SerialDispensed"
+      },
+      "aggregateType": {
+        "const": "SerialisedPack"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "packId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "orgRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) reference."
+          },
+          "gtin": {
+            "type": "string",
+            "pattern": "^[0-9]{14}$"
+          },
+          "serial": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "lot": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date"
+          },
+          "verification": {
+            "enum": [
+              "NOT_CHECKED",
+              "VERIFIED_MOCK",
+              "VERIFIED",
+              "FAILED"
+            ]
+          },
+          "dispensedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "packId",
+          "orgRef",
+          "gtin",
+          "serial",
+          "lot",
+          "expiry",
+          "verification",
+          "dispensedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
+  "AssessmentScored": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/AssessmentScored.schema.json",
+    "title": "AssessmentScored",
+    "description": "A structured assessment or outcome measure was completed and scored (N01, T02); the score itself is read through the product API by an authorised reader (1.56.0, additive). Patient appears only as an organisation-local opaque key. Never names, contacts, answers, scores, findings, notes or free text.",
+    "x-producer": "kiorly-clinic",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "AssessmentScored"
+      },
+      "aggregateType": {
+        "const": "Assessment"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "product": {
+            "enum": [
+              "DENTAL",
+              "RADIOLOGY",
+              "PHARMACY",
+              "NURSE",
+              "PHYSIO",
+              "CLINIC"
+            ],
+            "description": "Vertical the fact belongs to (NURSE and PHYSIO are Kiorly Clinic organisations of the NURSE edition or with pack_physio)."
+          },
+          "orgRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) reference."
+          },
+          "instrumentRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "instrumentVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "completedBy": {
+            "enum": [
+              "PATIENT",
+              "CLINICIAN"
+            ]
+          },
+          "patientRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Organisation-local opaque patient key. Not a name, number or contact; resolvable only by an authorised reader of the producing organisation."
+          },
+          "scoredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "recordId",
+          "product",
+          "orgRef",
+          "instrumentRef",
+          "instrumentVersion",
+          "completedBy",
+          "patientRef",
+          "scoredAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
   }
 } as const;
 
@@ -18992,6 +19615,113 @@ export const EVENT_EXAMPLES = {
       "aggregateType": "PaymentRefund",
       "aggregateId": "rf_01JF3ZR000"
     }
+  },
+  "VerticalBookingHeld": {
+    "eventId": "01JF3ZEVTVERTICAL",
+    "type": "VerticalBookingHeld",
+    "aggregateType": "VerticalBookingHold",
+    "aggregateId": "hold_01JG0A0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "holdId": "hold_01JG0A0000",
+      "product": "DENTAL",
+      "orgRef": "org_01JG0A0001",
+      "serviceRef": "svc_01JG0A0002",
+      "startsAt": "2027-03-04T09:00:00.000Z",
+      "endsAt": "2027-03-04T09:30:00.000Z",
+      "holdExpiresAt": "2027-03-03T21:10:00.000Z",
+      "channel": "KIOREX_APP",
+      "patientRef": "pt_01JG0A0003"
+    }
+  },
+  "VerticalBookingHoldResolved": {
+    "eventId": "01JF3ZEVTVERTICAL",
+    "type": "VerticalBookingHoldResolved",
+    "aggregateType": "VerticalBookingHold",
+    "aggregateId": "hold_01JG0A0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "holdId": "hold_01JG0A0000",
+      "product": "DENTAL",
+      "orgRef": "org_01JG0A0001",
+      "outcome": "CONFIRMED",
+      "bookingRef": "bk_01JG0A0004",
+      "resolvedAt": "2027-03-04T09:00:00.000Z"
+    }
+  },
+  "FormSubmitted": {
+    "eventId": "01JF3ZEVTFORMSUBM",
+    "type": "FormSubmitted",
+    "aggregateType": "FormSubmission",
+    "aggregateId": "fs_01JG0B0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "submissionId": "fs_01JG0B0000",
+      "product": "RADIOLOGY",
+      "orgRef": "org_01JG0B0001",
+      "templateRef": "ft_01JG0B0002",
+      "templateVersion": 3,
+      "kind": "CONSENT",
+      "channel": "KIOSK",
+      "patientRef": "pt_01JG0B0003",
+      "answersSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "submittedAt": "2027-03-04T09:00:00.000Z"
+    }
+  },
+  "InsuranceClaimStateChanged": {
+    "eventId": "01JF3ZEVTINSURANC",
+    "type": "InsuranceClaimStateChanged",
+    "aggregateType": "InsuranceClaim",
+    "aggregateId": "clm_01JG0C0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "claimId": "clm_01JG0C0000",
+      "product": "DENTAL",
+      "orgRef": "org_01JG0C0001",
+      "payerRef": "payer_mock_1",
+      "payerMode": "MOCK",
+      "stage": "CLAIM",
+      "status": "SUBMITTED",
+      "amountMinor": 150000,
+      "currency": "EGP",
+      "patientRef": "pt_01JG0C0002",
+      "changedAt": "2027-03-04T09:00:00.000Z"
+    }
+  },
+  "SerialDispensed": {
+    "eventId": "01JF3ZEVTSERIALDI",
+    "type": "SerialDispensed",
+    "aggregateType": "SerialisedPack",
+    "aggregateId": "pk_01JG0D0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "packId": "pk_01JG0D0000",
+      "orgRef": "org_01JG0D0001",
+      "gtin": "06223000000017",
+      "serial": "SN0001",
+      "lot": "L2027A",
+      "expiry": "2028-01-31",
+      "verification": "NOT_CHECKED",
+      "dispensedAt": "2027-03-04T09:00:00.000Z"
+    }
+  },
+  "AssessmentScored": {
+    "eventId": "01JF3ZEVTASSESSME",
+    "type": "AssessmentScored",
+    "aggregateType": "Assessment",
+    "aggregateId": "as_01JG0E0000",
+    "target": "KIOREX",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "recordId": "as_01JG0E0000",
+      "product": "PHYSIO",
+      "orgRef": "org_01JG0E0001",
+      "instrumentRef": "inst_local_pain_scale",
+      "instrumentVersion": 1,
+      "completedBy": "PATIENT",
+      "patientRef": "pt_01JG0E0002",
+      "scoredAt": "2027-03-04T09:00:00.000Z"
+    }
   }
 } as const;
 
@@ -20073,10 +20803,73 @@ export const EVENT_META = {
     "aggregateType": "PaymentRefund",
     "status": "v2-draft",
     "schemaFile": "PaymentRefundStatusChanged.schema.json"
+  },
+  "VerticalBookingHeld": {
+    "producer": "kiorly-dental",
+    "producers": [
+      "kiorly-dental",
+      "kiorly-radiology",
+      "kiorly-clinic"
+    ],
+    "aggregateType": "VerticalBookingHold",
+    "status": "v2-draft",
+    "schemaFile": "VerticalBookingHeld.schema.json"
+  },
+  "VerticalBookingHoldResolved": {
+    "producer": "kiorly-dental",
+    "producers": [
+      "kiorly-dental",
+      "kiorly-radiology",
+      "kiorly-clinic"
+    ],
+    "aggregateType": "VerticalBookingHold",
+    "status": "v2-draft",
+    "schemaFile": "VerticalBookingHoldResolved.schema.json"
+  },
+  "FormSubmitted": {
+    "producer": "kiorly-dental",
+    "producers": [
+      "kiorly-dental",
+      "kiorly-radiology",
+      "kiorly-pharmacy",
+      "kiorly-clinic"
+    ],
+    "aggregateType": "FormSubmission",
+    "status": "v2-draft",
+    "schemaFile": "FormSubmitted.schema.json"
+  },
+  "InsuranceClaimStateChanged": {
+    "producer": "kiorly-dental",
+    "producers": [
+      "kiorly-dental",
+      "kiorly-radiology",
+      "kiorly-pharmacy",
+      "kiorly-clinic"
+    ],
+    "aggregateType": "InsuranceClaim",
+    "status": "v2-draft",
+    "schemaFile": "InsuranceClaimStateChanged.schema.json"
+  },
+  "SerialDispensed": {
+    "producer": "kiorly-pharmacy",
+    "aggregateType": "SerialisedPack",
+    "status": "v2-draft",
+    "schemaFile": "SerialDispensed.schema.json"
+  },
+  "AssessmentScored": {
+    "producer": "kiorly-clinic",
+    "producers": [
+      "kiorly-clinic",
+      "kiorly-dental",
+      "kiorly-radiology"
+    ],
+    "aggregateType": "Assessment",
+    "status": "v2-draft",
+    "schemaFile": "AssessmentScored.schema.json"
   }
 } as const;
 
-export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabResultDeliveryHeld" | "LabResultDeliveryResolved" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed" | "CommunicationRequested" | "CommunicationDelivered" | "CommunicationRead" | "CommunicationFailed" | "CommunicationOptOutRecorded" | "telehealth.session.created" | "telehealth.session.started" | "telehealth.session.ended" | "telehealth.session.missed" | "PaymentIntentStatusChanged" | "PaymentRefundStatusChanged";
+export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabResultDeliveryHeld" | "LabResultDeliveryResolved" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed" | "CommunicationRequested" | "CommunicationDelivered" | "CommunicationRead" | "CommunicationFailed" | "CommunicationOptOutRecorded" | "telehealth.session.created" | "telehealth.session.started" | "telehealth.session.ended" | "telehealth.session.missed" | "PaymentIntentStatusChanged" | "PaymentRefundStatusChanged" | "VerticalBookingHeld" | "VerticalBookingHoldResolved" | "FormSubmitted" | "InsuranceClaimStateChanged" | "SerialDispensed" | "AssessmentScored";
 
 export interface EventEnvelope<T extends string = string, D = Record<string, unknown>> {
   eventId: string;
@@ -20438,6 +21231,18 @@ export type PaymentIntentStatusChangedData = { "intentId": string; "status": "RE
 export type PaymentIntentStatusChangedEvent = EventEnvelope<"PaymentIntentStatusChanged", PaymentIntentStatusChangedData>;
 export type PaymentRefundStatusChangedData = { "refundId": string; "intentId": string; "status": "REQUESTED" | "SUBMITTED" | "PENDING" | "SUCCEEDED" | "FAILED" | "UNKNOWN"; "reason"?: "REQUESTED_BY_CUSTOMER" | "DUPLICATE" | "CANCELLED_SERVICE" | "PARTIAL_SERVICE" | "OTHER"; "failureClass"?: "DEFINITIVE" | "RETRYABLE" | "UNKNOWN" | "PENDING" | "CUSTOMER_CANCEL" | "AUTH_REQUIRED" | "PROVIDER_UNAVAILABLE" | "BUSINESS_REJECTION"; "merchantRef": { "product": "CLINIC" | "PHARMACY" | "LAB" | "RADIOLOGY" | "DENTAL" | "NURSE" | "KIOREX"; "orgId": string; "merchantId"?: string; "branchId"?: string; [k: string]: unknown }; "subject": { "type": string; "id": string; [k: string]: unknown }; "amountMinor": number; "currency": string; "sequence": number; "occurredAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type PaymentRefundStatusChangedEvent = EventEnvelope<"PaymentRefundStatusChanged", PaymentRefundStatusChangedData>;
+export type VerticalBookingHeldData = { "holdId": string; "product": "DENTAL" | "RADIOLOGY" | "PHARMACY" | "NURSE" | "PHYSIO" | "CLINIC"; "orgRef": string; "serviceRef": string; "startsAt": string; "endsAt": string; "holdExpiresAt": string; "channel": "KIOREX_APP" | "WEB_WIDGET" | "STAFF"; "patientRef"?: string; "depositRequiredMinor"?: number; "currency"?: string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type VerticalBookingHeldEvent = EventEnvelope<"VerticalBookingHeld", VerticalBookingHeldData>;
+export type VerticalBookingHoldResolvedData = { "holdId": string; "product": "DENTAL" | "RADIOLOGY" | "PHARMACY" | "NURSE" | "PHYSIO" | "CLINIC"; "orgRef": string; "outcome": "CONFIRMED" | "EXPIRED" | "RELEASED"; "bookingRef"?: string; "resolvedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type VerticalBookingHoldResolvedEvent = EventEnvelope<"VerticalBookingHoldResolved", VerticalBookingHoldResolvedData>;
+export type FormSubmittedData = { "submissionId": string; "product": "DENTAL" | "RADIOLOGY" | "PHARMACY" | "NURSE" | "PHYSIO" | "CLINIC"; "orgRef": string; "templateRef": string; "templateVersion": number; "kind": "INTAKE" | "CONSENT" | "QUESTIONNAIRE" | "MEDICAL_HISTORY"; "channel": "PATIENT_APP" | "KIOSK" | "STAFF"; "patientRef": string; "answersSha256": string; "submittedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type FormSubmittedEvent = EventEnvelope<"FormSubmitted", FormSubmittedData>;
+export type InsuranceClaimStateChangedData = { "claimId": string; "product": "DENTAL" | "RADIOLOGY" | "PHARMACY" | "NURSE" | "PHYSIO" | "CLINIC"; "orgRef": string; "payerRef": string; "payerMode": "MANUAL" | "MOCK" | "REAL"; "stage": "ELIGIBILITY" | "PREAUTHORISATION" | "CLAIM"; "status": "DRAFT" | "SUBMITTED" | "IN_REVIEW" | "APPROVED" | "PARTIALLY_APPROVED" | "REJECTED" | "PAID" | "CANCELLED"; "amountMinor"?: number; "approvedMinor"?: number; "currency": string; "patientRef": string; "changedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type InsuranceClaimStateChangedEvent = EventEnvelope<"InsuranceClaimStateChanged", InsuranceClaimStateChangedData>;
+export type SerialDispensedData = { "packId": string; "orgRef": string; "gtin": string; "serial": string; "lot": string; "expiry": string; "verification": "NOT_CHECKED" | "VERIFIED_MOCK" | "VERIFIED" | "FAILED"; "dispensedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type SerialDispensedEvent = EventEnvelope<"SerialDispensed", SerialDispensedData>;
+export type AssessmentScoredData = { "recordId": string; "product": "DENTAL" | "RADIOLOGY" | "PHARMACY" | "NURSE" | "PHYSIO" | "CLINIC"; "orgRef": string; "instrumentRef": string; "instrumentVersion": number; "completedBy": "PATIENT" | "CLINICIAN"; "patientRef": string; "scoredAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type AssessmentScoredEvent = EventEnvelope<"AssessmentScored", AssessmentScoredData>;
 
 export interface EventMap {
   "APPOINTMENT_CONFIRMED": AppointmentConfirmedEvent;
@@ -20615,4 +21420,10 @@ export interface EventMap {
   "telehealth.session.missed": TelehealthSessionMissedEvent;
   "PaymentIntentStatusChanged": PaymentIntentStatusChangedEvent;
   "PaymentRefundStatusChanged": PaymentRefundStatusChangedEvent;
+  "VerticalBookingHeld": VerticalBookingHeldEvent;
+  "VerticalBookingHoldResolved": VerticalBookingHoldResolvedEvent;
+  "FormSubmitted": FormSubmittedEvent;
+  "InsuranceClaimStateChanged": InsuranceClaimStateChangedEvent;
+  "SerialDispensed": SerialDispensedEvent;
+  "AssessmentScored": AssessmentScoredEvent;
 }
