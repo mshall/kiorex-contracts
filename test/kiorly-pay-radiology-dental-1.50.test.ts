@@ -3,7 +3,7 @@ import { CONTRACTS_VERSION, FLAG_CATALOGUE } from "../src/index.js";
 
 /** 1.50.0 (additive): Kiorly Pay WS5 flags for Kiorly Radiology and Kiorly Dental. */
 describe("Kiorly Pay WS5 flags 1.50.0", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(5\d|6\d)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(5\d|6\d|7\d)\.\d+$/); });
   for (const [key, product] of [["radiology.kiorly_pay", "kiorly-radiology"], ["dental.kiorly_pay", "kiorly-dental"]] as const) {
     it(`${key}: launch-locked, owned by ${product}, gated by a human decision, and keeps existing payments serviceable when off`, () => {
       const f = FLAG_CATALOGUE.find((x) => x.key === key)!;
