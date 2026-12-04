@@ -1457,6 +1457,19 @@
       "status": "v2-draft"
     },
     {
+      "type": "VerticalVisitOutcome",
+      "aliases": [],
+      "file": "VerticalVisitOutcome",
+      "producer": "kiorly-dental",
+      "producers": [
+        "kiorly-dental",
+        "kiorly-radiology",
+        "kiorly-clinic"
+      ],
+      "aggregateType": "VerticalBooking",
+      "status": "v2-draft"
+    },
+    {
       "type": "FormSubmitted",
       "aliases": [],
       "file": "FormSubmitted",

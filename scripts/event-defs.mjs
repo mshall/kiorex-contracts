@@ -1463,6 +1463,15 @@ export const EVENTS = [
         { holdId: ID, product: VP, orgRef: ORG, outcome: { enum: ["CONFIRMED", "EXPIRED", "RELEASED"] }, bookingRef: ID, resolvedAt: TS },
         ["holdId", "product", "orgRef", "outcome", "resolvedAt"],
         { holdId: "hold_01JG0A0000", product: "DENTAL", orgRef: "org_01JG0A0001", outcome: "CONFIRMED", bookingRef: "bk_01JG0A0004", resolvedAt: T1 }),
+      // 1.66.0 patient reliability (founder 4 Dec 2026: no public patient rating; a private, fact-based record). Kiorex records it only for a booking made in the Kiorex
+      // app at the SENDING organisation. Facts only: no patient reference, no service, diagnosis, note, opinion or free text.
+      { type: "VerticalVisitOutcome", producer: "kiorly-dental", producers: VERT, aggregateType: "VerticalBooking", status: "v2-draft", group: "verticals-wc", scope: "CROSS_PRODUCT", privacy: "NO_PATIENT_REFERENCE",
+        description: "What happened at a Kiorex vertical booking: attended, no-show or late cancellation, and optionally whether its payment is settled or overdue (1.66.0, additive). Kiorex applies it only to a booking made in the Kiorex app at the sending organisation. No patient reference. Never names, contacts, services, diagnoses, findings, notes, opinions or free text.",
+        data: { properties: { holdId: ID, bookingRef: ID, product: { enum: ["DENTAL", "RADIOLOGY", "NURSE", "PHYSIO"] }, orgRef: ORG, outcome: { enum: ["ATTENDED", "NO_SHOW", "LATE_CANCELLED"] },
+          payment: { enum: ["SETTLED", "OVERDUE"], description: "Optional: a settled payment supersedes an earlier overdue one for the same booking." },
+          urgent: { type: "boolean", description: "Urgent or emergency visit: recorded for the patient's own view only, never counted against them." }, occurredAt: TS, ...AGG },
+          required: ["holdId", "product", "orgRef", "outcome", "occurredAt"], additionalProperties: false },
+        example: { aggregateId: "hold_01JG0A0000", data: { holdId: "hold_01JG0A0000", bookingRef: "bk_01JG0A0004", product: "DENTAL", orgRef: "org_01JG0A0001", outcome: "NO_SHOW", occurredAt: T1 } } },
       wc("FormSubmitted", "FormSubmission", "kiorly-dental", ["kiorly-dental", "kiorly-radiology", "kiorly-pharmacy", "kiorly-clinic"], "PSEUDONYMOUS_PATIENT_REF", "A patient or staff member submitted a digital intake, consent or questionnaire form (S03); only the sealed hash of the answers travels",
         { submissionId: ID, product: VP, orgRef: ORG, templateRef: ID, templateVersion: { type: "integer", minimum: 1 }, kind: { enum: ["INTAKE", "CONSENT", "QUESTIONNAIRE", "MEDICAL_HISTORY"] }, channel: { enum: ["PATIENT_APP", "KIOSK", "STAFF"] }, patientRef: RD_PKEY, answersSha256: RD_HASH, submittedAt: TS },
         ["submissionId", "product", "orgRef", "templateRef", "templateVersion", "kind", "channel", "patientRef", "answersSha256", "submittedAt"],

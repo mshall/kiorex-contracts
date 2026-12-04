@@ -129,6 +129,10 @@
       "privacy": "NO_PATIENT_REFERENCE",
       "scope": "CROSS_PRODUCT"
     },
+    "VerticalVisitOutcome": {
+      "privacy": "NO_PATIENT_REFERENCE",
+      "scope": "CROSS_PRODUCT"
+    },
     "FormSubmitted": {
       "privacy": "PSEUDONYMOUS_PATIENT_REF",
       "scope": "CROSS_PRODUCT"

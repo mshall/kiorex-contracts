@@ -16004,6 +16004,98 @@ export const EVENT_SCHEMAS = {
       "data"
     ]
   },
+  "VerticalVisitOutcome": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://contracts.kiorex.com/events/VerticalVisitOutcome.schema.json",
+    "title": "VerticalVisitOutcome",
+    "description": "What happened at a Kiorex vertical booking: attended, no-show or late cancellation, and optionally whether its payment is settled or overdue (1.66.0, additive). Kiorex applies it only to a booking made in the Kiorex app at the sending organisation. No patient reference. Never names, contacts, services, diagnoses, findings, notes, opinions or free text.",
+    "x-producer": "kiorly-dental",
+    "x-status": "v2-draft",
+    "allOf": [
+      {
+        "$ref": "envelope.schema.json"
+      }
+    ],
+    "type": "object",
+    "properties": {
+      "type": {
+        "const": "VerticalVisitOutcome"
+      },
+      "aggregateType": {
+        "const": "VerticalBooking"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "holdId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bookingRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "product": {
+            "enum": [
+              "DENTAL",
+              "RADIOLOGY",
+              "NURSE",
+              "PHYSIO"
+            ]
+          },
+          "orgRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Producing organisation (tenant) reference."
+          },
+          "outcome": {
+            "enum": [
+              "ATTENDED",
+              "NO_SHOW",
+              "LATE_CANCELLED"
+            ]
+          },
+          "payment": {
+            "enum": [
+              "SETTLED",
+              "OVERDUE"
+            ],
+            "description": "Optional: a settled payment supersedes an earlier overdue one for the same booking."
+          },
+          "urgent": {
+            "type": "boolean",
+            "description": "Urgent or emergency visit: recorded for the patient's own view only, never counted against them."
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateType": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          },
+          "aggregateId": {
+            "type": "string",
+            "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+          }
+        },
+        "required": [
+          "holdId",
+          "product",
+          "orgRef",
+          "outcome",
+          "occurredAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "type",
+      "aggregateType",
+      "data"
+    ]
+  },
   "FormSubmitted": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://contracts.kiorex.com/events/FormSubmitted.schema.json",
@@ -19650,6 +19742,21 @@ export const EVENT_EXAMPLES = {
       "resolvedAt": "2027-03-04T09:00:00.000Z"
     }
   },
+  "VerticalVisitOutcome": {
+    "eventId": "01JF3ZEVTVERTICAL",
+    "type": "VerticalVisitOutcome",
+    "aggregateType": "VerticalBooking",
+    "aggregateId": "hold_01JG0A0000",
+    "occurredAt": "2027-03-04T09:12:44.000Z",
+    "data": {
+      "holdId": "hold_01JG0A0000",
+      "bookingRef": "bk_01JG0A0004",
+      "product": "DENTAL",
+      "orgRef": "org_01JG0A0001",
+      "outcome": "NO_SHOW",
+      "occurredAt": "2027-03-04T09:00:00.000Z"
+    }
+  },
   "FormSubmitted": {
     "eventId": "01JF3ZEVTFORMSUBM",
     "type": "FormSubmitted",
@@ -20827,6 +20934,17 @@ export const EVENT_META = {
     "status": "v2-draft",
     "schemaFile": "VerticalBookingHoldResolved.schema.json"
   },
+  "VerticalVisitOutcome": {
+    "producer": "kiorly-dental",
+    "producers": [
+      "kiorly-dental",
+      "kiorly-radiology",
+      "kiorly-clinic"
+    ],
+    "aggregateType": "VerticalBooking",
+    "status": "v2-draft",
+    "schemaFile": "VerticalVisitOutcome.schema.json"
+  },
   "FormSubmitted": {
     "producer": "kiorly-dental",
     "producers": [
@@ -20870,7 +20988,7 @@ export const EVENT_META = {
   }
 } as const;
 
-export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabResultDeliveryHeld" | "LabResultDeliveryResolved" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed" | "CommunicationRequested" | "CommunicationDelivered" | "CommunicationRead" | "CommunicationFailed" | "CommunicationOptOutRecorded" | "telehealth.session.created" | "telehealth.session.started" | "telehealth.session.ended" | "telehealth.session.missed" | "PaymentIntentStatusChanged" | "PaymentRefundStatusChanged" | "VerticalBookingHeld" | "VerticalBookingHoldResolved" | "FormSubmitted" | "InsuranceClaimStateChanged" | "SerialDispensed" | "AssessmentScored";
+export type EventType = "APPOINTMENT_CONFIRMED" | "RESCHEDULED" | "CANCELLED_BY_CLINIC" | "CANCELLED_BY_PATIENT" | "CHECKED_IN" | "CHECK_IN_REVERTED" | "COMPLETED" | "NO_SHOW" | "SLOTS_CHANGED" | "PROVIDER_PROFILE_UPDATED" | "LISTING_STATUS_CHANGED" | "COMMISSION_CHARGE_CREATED" | "COMMISSION_CHARGE_REVERSED" | "COMMISSION_CHARGE_STATUS_CHANGED" | "REVIEW_INVITATION_ELIGIBLE" | "REVIEW_REPLY_POSTED" | "MARKETPLACE_BOOKING_CONFIRM_TIMEOUT" | "VISIT_SUMMARY_SHARED" | "PRESCRIPTION_SHARED" | "RECORD_SHARE_REVOKED" | "WAITLIST_OFFER" | "PrescriptionIssued" | "PrescriptionCancelled" | "PrescriptionPharmacyChosen" | "PrescriptionSuperseded" | "LabOrderPlaced" | "OrderReady" | "OrderOutForDelivery" | "DispenseCompleted" | "OrderRejected" | "LabResultReleased" | "LabReportRevoked" | "LabOrderIssued" | "LabOrderCancelled" | "LabOrderSuperseded" | "LabStructuredResultsShared" | "LabOrderCreated" | "LabOrderStatusChanged" | "LabCriticalEscalated" | "LabCriticalAcknowledged" | "LabResultDeliveryHeld" | "LabResultDeliveryResolved" | "LabReportCorrected" | "LabInvoiceIssued" | "LabPaymentRecorded" | "subject.deleted" | "session.revoked" | "guardian.link.changed" | "membership.changed" | "account.merged" | "flag.changed" | "HOME_VISIT_ASSIGNED" | "HOME_VISIT_EN_ROUTE" | "HOME_VISIT_ABORTED_UNSAFE" | "SAFETY_ALERT_RAISED" | "CARE_PLAN_CONFIRMED" | "CARE_PLAN_SUGGESTED" | "CARE_PLAN_ENDED" | "ReferralIssued" | "MedicationOrderShared" | "CommissionAdjusted" | "PatientConsentUpdated" | "AttributionAssigned" | "PatientAcquisitionRecorded" | "ReferralLinkCreated" | "ReferralLinkRevoked" | "CampaignCreated" | "CampaignStatusChanged" | "CampaignBudgetThresholdReached" | "CampaignApprovalDecided" | "ReferralCodeIssued" | "ReferralRelationshipCreated" | "ReferralQualified" | "ReferralRejected" | "RewardIssued" | "RewardRedeemed" | "RewardReversed" | "RewardExpired" | "RewardHeld" | "AssistantConversationEscalated" | "AssistantBudgetBreakerTripped" | "LifecycleDecisionRecorded" | "IntegrationRunFailed" | "ProductAcquisitionFact" | "ProviderVerificationUpdateRequested" | "ProviderVerificationDecided" | "WAITLIST_OFFER_CREATED" | "WAITLIST_OFFER_EXPIRED" | "RefundDestinationChosen" | "RewardRestored" | "GoodwillGranted" | "ProviderCreditGranted" | "ProviderCreditConsumed" | "ProviderCreditExpired" | "PROVIDER_PROMOTION_UPDATED" | "PromotionReviewDecided" | "SponsoredDiscountReserved" | "SponsoredDiscountDebited" | "SponsoredDiscountReleased" | "SponsoredDiscountReversed" | "CorporateAccountCreated" | "CorporateCodeRedeemed" | "CorporateLeadReferred" | "ExperimentStarted" | "ExperimentStopped" | "ExperimentConcluded" | "ExperimentSrmDetected" | "ExperimentShipRequested" | "FraudCaseOpened" | "FraudCaseResolved" | "GrowthRecommendationProposed" | "GrowthRecommendationDecided" | "GrowthJourneyPublished" | "GrowthJourneyKilled" | "MarketOnboardingStateChanged" | "SeoQualityGateFailed" | "SeoVitalBudgetBreached" | "LoyaltyPointsAccrued" | "LoyaltyPointsConverted" | "PartnershipCodeRedeemed" | "RadiologyReferralIssued" | "RadiologyReferralCancelled" | "RadiologyReferralSuperseded" | "RadiologyReportReleased" | "RadiologyCriticalFindingEscalated" | "RadiologyReferralCreated" | "RadiologyReferralVerified" | "RadiologyAppointmentBooked" | "RadiologyPatientCheckedIn" | "RadiologyExaminationStarted" | "RadiologyExaminationCompleted" | "ImagingStudyReceived" | "ImagingQualityCheckCompleted" | "RadiologyReportSigned" | "RadiologyReportAmended" | "RadiologyChargeCaptured" | "RadiologyReportShared" | "CriticalFindingAcknowledged" | "DentalExamSigned" | "DentalTreatmentPlanAccepted" | "DentalTreatmentItemCompleted" | "DentalWorkOrderStateChanged" | "DentalSterilizationRecallRaised" | "DentalImagingRequested" | "DentalAppointmentStateChanged" | "DentalConsentSigned" | "DentalInvoiceIssued" | "DentalPaymentRecorded" | "DentalPrescriptionIssued" | "PatientRegistrationStarted" | "PatientRegistrationCompleted" | "PatientRegistrationFailed" | "PatientIdentityCreated" | "PatientIdentityVerified" | "PatientIdentityMatched" | "PatientIdentityConflictDetected" | "PatientProfileUpdated" | "PatientRecordLinked" | "PatientIdentityMerged" | "PatientConsentGranted" | "PatientConsentRevoked" | "PatientRelationshipCreated" | "PatientMigrationCompleted" | "HealthPassportRedeemed" | "CommunicationRequested" | "CommunicationDelivered" | "CommunicationRead" | "CommunicationFailed" | "CommunicationOptOutRecorded" | "telehealth.session.created" | "telehealth.session.started" | "telehealth.session.ended" | "telehealth.session.missed" | "PaymentIntentStatusChanged" | "PaymentRefundStatusChanged" | "VerticalBookingHeld" | "VerticalBookingHoldResolved" | "VerticalVisitOutcome" | "FormSubmitted" | "InsuranceClaimStateChanged" | "SerialDispensed" | "AssessmentScored";
 
 export interface EventEnvelope<T extends string = string, D = Record<string, unknown>> {
   eventId: string;
@@ -21236,6 +21354,8 @@ export type VerticalBookingHeldData = { "holdId": string; "product": "DENTAL" | 
 export type VerticalBookingHeldEvent = EventEnvelope<"VerticalBookingHeld", VerticalBookingHeldData>;
 export type VerticalBookingHoldResolvedData = { "holdId": string; "product": "DENTAL" | "RADIOLOGY" | "PHARMACY" | "NURSE" | "PHYSIO" | "CLINIC"; "orgRef": string; "outcome": "CONFIRMED" | "EXPIRED" | "RELEASED"; "bookingRef"?: string; "resolvedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type VerticalBookingHoldResolvedEvent = EventEnvelope<"VerticalBookingHoldResolved", VerticalBookingHoldResolvedData>;
+export type VerticalVisitOutcomeData = { "holdId": string; "bookingRef"?: string; "product": "DENTAL" | "RADIOLOGY" | "NURSE" | "PHYSIO"; "orgRef": string; "outcome": "ATTENDED" | "NO_SHOW" | "LATE_CANCELLED"; "payment"?: "SETTLED" | "OVERDUE"; "urgent"?: boolean; "occurredAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
+export type VerticalVisitOutcomeEvent = EventEnvelope<"VerticalVisitOutcome", VerticalVisitOutcomeData>;
 export type FormSubmittedData = { "submissionId": string; "product": "DENTAL" | "RADIOLOGY" | "PHARMACY" | "NURSE" | "PHYSIO" | "CLINIC"; "orgRef": string; "templateRef": string; "templateVersion": number; "kind": "INTAKE" | "CONSENT" | "QUESTIONNAIRE" | "MEDICAL_HISTORY"; "channel": "PATIENT_APP" | "KIOSK" | "STAFF"; "patientRef": string; "answersSha256": string; "submittedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
 export type FormSubmittedEvent = EventEnvelope<"FormSubmitted", FormSubmittedData>;
 export type InsuranceClaimStateChangedData = { "claimId": string; "product": "DENTAL" | "RADIOLOGY" | "PHARMACY" | "NURSE" | "PHYSIO" | "CLINIC"; "orgRef": string; "payerRef": string; "payerMode": "MANUAL" | "MOCK" | "REAL"; "stage": "ELIGIBILITY" | "PREAUTHORISATION" | "CLAIM"; "status": "DRAFT" | "SUBMITTED" | "IN_REVIEW" | "APPROVED" | "PARTIALLY_APPROVED" | "REJECTED" | "PAID" | "CANCELLED"; "amountMinor"?: number; "approvedMinor"?: number; "currency": string; "patientRef": string; "changedAt": string; "aggregateType"?: string; "aggregateId"?: string; [k: string]: unknown };
@@ -21423,6 +21543,7 @@ export interface EventMap {
   "PaymentRefundStatusChanged": PaymentRefundStatusChangedEvent;
   "VerticalBookingHeld": VerticalBookingHeldEvent;
   "VerticalBookingHoldResolved": VerticalBookingHoldResolvedEvent;
+  "VerticalVisitOutcome": VerticalVisitOutcomeEvent;
   "FormSubmitted": FormSubmittedEvent;
   "InsuranceClaimStateChanged": InsuranceClaimStateChangedEvent;
   "SerialDispensed": SerialDispensedEvent;

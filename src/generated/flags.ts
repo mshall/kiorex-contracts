@@ -3510,6 +3510,68 @@ export const FLAG_CATALOGUE = [
     "note": "Vertical programme wave 2 (contracts 1.63.0): the shared Kiorex survey page behind review-invitation links (signed sv1 tokens, score and comment sent back to the product). Default ON."
   },
   {
+    "key": "kiorex.patient_reliability",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "No indicator for providers, no patient record page, no new facts from product outcome events; bookings are unaffected",
+    "dependsOn": [
+      "kiorex.marketplace"
+    ],
+    "launchLocked": true,
+    "gate": "GREL1: counsel review (Egypt data protection law 151/2020, medical ethics) before production",
+    "gateIds": [
+      "GREL1"
+    ],
+    "keyPattern": false,
+    "note": "Patient reliability record (contracts 1.66.0, founder 4 Dec 2026: no public patient rating). Private and fact-based (attended, no-shows, late cancellations, settled and overdue payments) over a rolling window; a provider sees a simple indicator only for a patient booking or booked with it (signed POST /api/v1/vertical/reliability/indicator, audited); the patient sees and can dispute every entry. Never public, never in search, never shown to other patients. Kiorex-hosted."
+  },
+  {
+    "key": "kiorex.valued_patient_badge",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "No valued-patient badge is shown or granted; the patient's choice is kept",
+    "dependsOn": [
+      "kiorex.patient_reliability"
+    ],
+    "launchLocked": true,
+    "gate": "GREL1: counsel review (Egypt data protection law 151/2020, medical ethics) before production",
+    "gateIds": [
+      "GREL1"
+    ],
+    "keyPattern": false,
+    "note": "Positive only: earned automatically (attended visits, nothing negative) or granted by a provider after an attended visit; shown to providers only with the patient's consent (default hidden)."
+  },
+  {
+    "key": "kiorex.reliability_deposit_rule",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "No reliability deposit is asked; deposits follow the provider's own policy only",
+    "dependsOn": [
+      "kiorex.patient_reliability",
+      "kiorex.pay_deposits"
+    ],
+    "launchLocked": true,
+    "gate": "GREL1 counsel review + GREL2 founder sign-off of the threshold and amount",
+    "gateIds": [
+      "GREL1",
+      "GREL2"
+    ],
+    "keyPattern": false,
+    "note": "Protection, never exclusion: may ADD a deposit to a ROUTINE booking through the existing deposit flow once no-shows reach the ops threshold; never blocks a booking, never applies to URGENT or EMERGENCY visits; live payments stay OFF (recorded or simulated)."
+  },
+  {
     "key": "dental.data_requests",
     "product": "kiorly-dental",
     "scopes": [
@@ -4506,6 +4568,9 @@ export const FLAG_KEYS = [
   "pharmacy.vertical_events",
   "clinic.vertical_events",
   "kiorex.survey_page",
+  "kiorex.patient_reliability",
+  "kiorex.valued_patient_badge",
+  "kiorex.reliability_deposit_rule",
   "dental.data_requests",
   "radiology.data_requests",
   "pharmacy.data_requests",
@@ -4754,6 +4819,9 @@ export const FLAGS = {
   PHARMACY_VERTICAL_EVENTS: "pharmacy.vertical_events",
   CLINIC_VERTICAL_EVENTS: "clinic.vertical_events",
   KIOREX_SURVEY_PAGE: "kiorex.survey_page",
+  KIOREX_PATIENT_RELIABILITY: "kiorex.patient_reliability",
+  KIOREX_VALUED_PATIENT_BADGE: "kiorex.valued_patient_badge",
+  KIOREX_RELIABILITY_DEPOSIT_RULE: "kiorex.reliability_deposit_rule",
   DENTAL_DATA_REQUESTS: "dental.data_requests",
   RADIOLOGY_DATA_REQUESTS: "radiology.data_requests",
   PHARMACY_DATA_REQUESTS: "pharmacy.data_requests",

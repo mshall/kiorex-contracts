@@ -89,6 +89,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "kiorex.survey_page",
       // 1.64.0: vertical-event emission per product (launch-locked)
       "dental.vertical_events", "radiology.vertical_events", "pharmacy.vertical_events", "clinic.vertical_events",
+      // 1.66.0: the private patient reliability record (founder 4 Dec 2026)
+      "kiorex.patient_reliability", "kiorex.valued_patient_badge", "kiorex.reliability_deposit_rule",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -133,6 +135,7 @@ describe("flag catalogue (KX-08 §09)", () => {
       "pharmacy.supplier_order_link",
       // 1.45.0
       "lab.supplier_order_link",
+      "kiorex.patient_reliability", "kiorex.valued_patient_badge", "kiorex.reliability_deposit_rule", // 1.66.0 counsel review GREL1
       "lab.kiorly_pay",
       "radiology.kiorly_pay",
       "dental.kiorly_pay",

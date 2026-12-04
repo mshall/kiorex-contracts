@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.kiorex.com/events/VerticalVisitOutcome.schema.json",
+  "title": "VerticalVisitOutcome",
+  "description": "What happened at a Kiorex vertical booking: attended, no-show or late cancellation, and optionally whether its payment is settled or overdue (1.66.0, additive). Kiorex applies it only to a booking made in the Kiorex app at the sending organisation. No patient reference. Never names, contacts, services, diagnoses, findings, notes, opinions or free text.",
+  "x-producer": "kiorly-dental",
+  "x-status": "v2-draft",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "VerticalVisitOutcome"
+    },
+    "aggregateType": {
+      "const": "VerticalBooking"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "holdId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bookingRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product": {
+          "enum": [
+            "DENTAL",
+            "RADIOLOGY",
+            "NURSE",
+            "PHYSIO"
+          ]
+        },
+        "orgRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Producing organisation (tenant) reference."
+        },
+        "outcome": {
+          "enum": [
+            "ATTENDED",
+            "NO_SHOW",
+            "LATE_CANCELLED"
+          ]
+        },
+        "payment": {
+          "enum": [
+            "SETTLED",
+            "OVERDUE"
+          ],
+          "description": "Optional: a settled payment supersedes an earlier overdue one for the same booking."
+        },
+        "urgent": {
+          "type": "boolean",
+          "description": "Urgent or emergency visit: recorded for the patient's own view only, never counted against them."
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "aggregateType": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        },
+        "aggregateId": {
+          "type": "string",
+          "description": "Injected by the Kiorly outbox; mirrors the envelope field."
+        }
+      },
+      "required": [
+        "holdId",
+        "product",
+        "orgRef",
+        "outcome",
+        "occurredAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "aggregateType",
+    "data"
+  ]
+}

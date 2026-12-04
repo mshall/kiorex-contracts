@@ -2,6 +2,15 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.66.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Private patient reliability record. Founder decision 4 Dec 2026: providers never rate patients publicly ("Lets not build a patient full rating as this is gonna be badly impacting"); Kiorex keeps a private, fact-based record instead. Nothing removed or renamed.
+
+### Added
+- Flags (kiorex, Launch-locked, gate GREL1 "counsel review (Egypt data protection law 151/2020, medical ethics) before production"): `kiorex.patient_reliability`, `kiorex.valued_patient_badge`; `kiorex.reliability_deposit_rule` (GREL1 + GREL2 founder sign-off of the threshold and amount; depends on `kiorex.pay_deposits`; never blocks a booking, never for urgent or emergency visits, live payments stay OFF).
+- `openapi/kiorex-vertical-reliability.v1.openapi.json` (product to Kiorex, signed like the Health Passport partner routes, organisation-scoped): `POST /reliability/indicator` (RELIABLE | NEW | NOTE with factual AR/EN text, counts only, for the patient of one active booking at the caller; audited), `POST /reliability/excuse`, `POST /reliability/badge` (valued patient, positive only, shown only with the patient's consent), `POST /reliability/conduct-reports` (private report to Trust & Safety).
+- Event `VerticalVisitOutcome` (producers Dental, Radiology, Clinic for Nurse and Physio; no patient reference): ATTENDED | NO_SHOW | LATE_CANCELLED, optional payment SETTLED | OVERDUE and `urgent`. Kiorex applies it only to a booking made in the Kiorex app at the sending organisation.
+
 ## 1.64.1 (patch, documentation only)
 
 ### Fixed
