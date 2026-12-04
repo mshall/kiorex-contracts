@@ -2,6 +2,16 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.54.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Visit plans for Kiorly Nurse (independent nurses and agencies) and physiotherapy clinics. Nothing removed or renamed; 1.53.0 payloads validate unchanged.
+
+### Added
+- Marketplace `POST /care-plan-availability` (DRAFT, P3) `{clinicId, clinicianId, typeId, plan: VisitPlanSpec}` returns every day of the plan window with the clinician's free times, a suggested selection and the shortfall; 403 FEATURE_DISABLED while the plan flag is off.
+- `VisitPlanSpec` `{kind: ONE_TIME | WEEKS | MONTHLY | SESSIONS, startDate, weeks? (1-3), visitsPerWeek? (1-7), sessions? (1-60), weekdays?, timeOfDay?}`. MONTHLY is a subscription in 4-week periods, renewed until stopped; each renewal's visits reach Kiorex as another `CARE_PLAN_CONFIRMED` for the same `requestRef` (visits Kiorex does not have yet are added).
+- `CarePlanRequest.plan` and `CarePlanRequest.selectedStarts` (optional): the plan the patient chose and the times they picked; the provider books exactly those on accepting, or re-picks when some were taken meanwhile. A request with a plan may be for a physiotherapy clinic (Clinic edition), at the clinic (no `visitAddress`) or at home.
+- Flag `clinic.session_plans` (kiorly-clinic, Launch-locked, gate GKN1, default OFF): visit plans for Clinic-edition organisations. Nurse visit plans stay under `nurse.care_plans`.
+
 ## 1.53.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Kiorly Pay WS5 for Kiorly Clinic. Nothing removed or renamed; 1.52.0 payloads validate unchanged.

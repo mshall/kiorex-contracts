@@ -460,6 +460,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/care-plan-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DRAFT: the clinician's free times for a visit plan, every day of the plan window, with a suggested selection */
+        post: operations["marketplaceCarePlanAvailability"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lab-orders/{orderId}/status": {
         parameters: {
             query?: never;
@@ -815,6 +832,9 @@ export interface components {
                 lastNameEn: string;
             };
             acquisition?: components["schemas"]["AcquisitionBlock"];
+            plan?: components["schemas"]["VisitPlanSpec"];
+            /** @description Times the patient picked from /care-plan-availability; the provider books exactly these on accepting (or re-picks if some were taken) */
+            selectedStarts?: string[];
         };
         CarePlanRequestAck: {
             requestRef?: string;
@@ -1007,6 +1027,60 @@ export interface components {
                 status?: "NOT_REVIEWED" | "APPROVED_WITH_CONDITIONS" | "APPROVED" | "REJECTED";
                 reviewedOn?: string | null;
             };
+        };
+        /** @description Visit plans (additive, DRAFT): one visit, 1-3 weeks x visits per week, a monthly subscription (4-week periods, renewed until stopped) or a number of sessions. */
+        VisitPlanSpec: {
+            /** @enum {string} */
+            kind: "ONE_TIME" | "WEEKS" | "MONTHLY" | "SESSIONS";
+            /** Format: date */
+            startDate: string;
+            /** @description WEEKS only */
+            weeks?: number;
+            /** @description Required for WEEKS and MONTHLY; optional weekly cap for SESSIONS */
+            visitsPerWeek?: number;
+            /** @description SESSIONS only */
+            sessions?: number;
+            /** @description Preferred ISO weekdays for the suggestion */
+            weekdays?: number[];
+            /** @description Preferred clinic-local time for the suggestion */
+            timeOfDay?: string;
+        };
+        CarePlanAvailabilityRequest: {
+            clinicId: string;
+            clinicianId: string;
+            typeId: string;
+            plan: components["schemas"]["VisitPlanSpec"];
+        };
+        CarePlanAvailability: {
+            timezone: string;
+            /** @enum {string} */
+            location: "HOME" | "CLINIC";
+            plan: {
+                kind?: string;
+                /** Format: date */
+                from?: string;
+                /**
+                 * Format: date
+                 * @description exclusive
+                 */
+                to?: string;
+                visitsWanted?: number;
+                perWeek?: number | null;
+                periodDays?: number | null;
+            };
+            days: {
+                /** Format: date */
+                date?: string;
+                slots?: {
+                    /** Format: date-time */
+                    startsAt?: string;
+                    /** Format: date-time */
+                    endsAt?: string;
+                }[];
+            }[];
+            suggestion: string[];
+            /** @description Visits the calendar has no room for */
+            shortfall: number;
         };
     };
     responses: never;
@@ -1942,6 +2016,51 @@ export interface operations {
             };
             /** @description CARE_PLANS_NOT_OFFERED (provider does not offer care plans) or OUT_OF_COVERAGE */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    marketplaceCarePlanAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarePlanAvailabilityRequest"];
+            };
+        };
+        responses: {
+            /** @description Availability */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarePlanAvailability"];
+                };
+            };
+            /** @description Invalid plan (PLAN_* codes) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description FEATURE_DISABLED (nurse.care_plans or clinic.session_plans off) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

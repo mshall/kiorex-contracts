@@ -822,6 +822,25 @@ export const FLAG_CATALOGUE = [
     "keyPattern": false
   },
   {
+    "key": "clinic.session_plans",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Single bookings only; active plans complete and do not renew",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "GKN1",
+    "gateIds": [
+      "GKN1"
+    ],
+    "keyPattern": false,
+    "note": "Visit plans for clinics (physiotherapy), contracts 1.54.0: one visit, 1-3 weeks x visits per week, a monthly subscription (4-week periods, renewed until stopped) or a number of sessions, at the clinic or at home; times picked from the clinician's calendar. Nurse visit plans stay under nurse.care_plans."
+  },
+  {
     "key": "nurse.mar",
     "product": "kiorly-nurse",
     "scopes": [
@@ -2452,6 +2471,7 @@ export const FLAG_KEYS = [
   "nurse.edition",
   "nurse.individual_tenants",
   "nurse.care_plans",
+  "clinic.session_plans",
   "nurse.mar",
   "nurse.private_duty_shifts",
   "nurse.family_updates",
@@ -2596,6 +2616,7 @@ export const FLAGS = {
   NURSE_EDITION: "nurse.edition",
   NURSE_INDIVIDUAL_TENANTS: "nurse.individual_tenants",
   NURSE_CARE_PLANS: "nurse.care_plans",
+  CLINIC_SESSION_PLANS: "clinic.session_plans",
   NURSE_MAR: "nurse.mar",
   NURSE_PRIVATE_DUTY_SHIFTS: "nurse.private_duty_shifts",
   NURSE_FAMILY_UPDATES: "nurse.family_updates",
