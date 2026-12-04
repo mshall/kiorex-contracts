@@ -8,6 +8,15 @@ Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, t
 
 
 
+
+## 1.73.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+### Added
+- `clinic.credential_expiry_v2` (Clinic modification CM08, licence-expiry notices) and `clinic.data_retention_v2` (CM09): kiorly-clinic, scopes global/market/org, **default OFF** (launch-locked; see 1.71.0 for why not class Module). Blocking an expired credential stays a safety control, never a flag (ADR-025).
+- `clinic.onboarding_provider_policy` (OB-22): gates the ON-04 provider-policy strip and the Clinic document-intelligence route, which reached the live pilot path without a flag; default OFF.
+- OB-02 in the engine's shape (engines 0.14.0): `types/provider-policy-layers.schema.json` and `policy-packs/provider-onboarding/EG.layers.json` (`{ layers }`: country x vertical layers with version, effective dates, status, two approvers, change reason, regulatory review, patch; the engine's EGYPT_POLICY_LAYERS 1.1.0 with separate syndicates per profession, every mapping NEEDS_COUNSEL_REVIEW). `providerPolicyLayers(market)` fails closed; `validateProviderPolicyLayers()`. The 1.72.0 flat pack stays for compatibility.
+- Registry name `PHYSIO_SYNDICATE` (the engine's); `PHYSIOTHERAPY_SYNDICATE` from 1.72.0 is deprecated.
+
 ## 1.72.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Provider onboarding and credentialing, wave 1 (onboarding verification and completion backlog, 4 Dec 2026). Nothing removed or renamed.

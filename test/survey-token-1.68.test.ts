@@ -10,7 +10,7 @@ const base = { product: "PHARMACY" as const, clientKey: "kc_1a2b3c4d", orgRef: c
 const NOW = Date.parse("2030-01-01T00:00:00Z");
 describe("1.68.0 survey token fits real names", () => {
   it("version and limits", () => {
-    expect(CONTRACTS_VERSION).toMatch(/^1\.(68|69|70|71|72)\.\d+$/);
+    expect(CONTRACTS_VERSION).toMatch(/^1\.(68|69|70|71|72|73)\.\d+$/);
     expect(COMMS_VARIABLE_TYPES.linkToken.pattern).toBe("^[A-Za-z0-9_-]{8,512}$");
   });
   it("a 60-letter Arabic name plus providerRef with cuid ids fits and verifies", () => {

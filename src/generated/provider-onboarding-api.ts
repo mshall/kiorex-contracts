@@ -216,7 +216,7 @@ export interface components {
             /** @enum {unknown} */
             credentialKind: "PROFESSIONAL_LICENCE" | "SYNDICATE_REGISTRATION" | "SPECIALTY_CERTIFICATE" | "RADIATION_SAFETY" | "FACILITY_LICENCE" | "COMMERCIAL_REGISTRATION" | "OTHER";
             /** @enum {unknown} */
-            registry?: "EMS" | "EDA" | "MOH" | "COMMERCIAL_REGISTRY" | "DENTAL_SYNDICATE" | "PHARMACISTS_SYNDICATE" | "NURSING_SYNDICATE" | "PHYSIOTHERAPY_SYNDICATE" | "OTHER";
+            registry?: "EMS" | "EDA" | "MOH" | "COMMERCIAL_REGISTRY" | "DENTAL_SYNDICATE" | "PHARMACISTS_SYNDICATE" | "NURSING_SYNDICATE" | "PHYSIOTHERAPY_SYNDICATE" | "PHYSIO_SYNDICATE" | "OTHER";
             /** @enum {unknown} */
             status: "NOT_REQUESTED" | "REQUIRED" | "SUBMITTED" | "PROCESSING" | "VERIFIED" | "UNVERIFIED" | "INCONCLUSIVE" | "REJECTED" | "EXPIRED" | "REVOKED" | "SUPERSEDED";
             /** Format: date */

@@ -1,0 +1,544 @@
+{
+  "layers": [
+    {
+      "scope": {
+        "country": "EG"
+      },
+      "meta": {
+        "version": "1.1.0",
+        "effectiveFrom": "2026-12-04",
+        "status": "APPROVED",
+        "approvedBy": [
+          "kiorex-ops-maker",
+          "kiorex-ops-checker"
+        ],
+        "approvedAt": "2026-12-04T00:00:00Z",
+        "changeReason": "Egypt launch pack moved to versioned layers; separate syndicates per profession (N-5)",
+        "regulatoryReview": "NEEDS_COUNSEL_REVIEW",
+        "reviewNote": "Regulator mapping drafted from public sources; counsel and regulatory review pending (verification report N-5). Not legal advice."
+      },
+      "patch": {
+        "supports": {
+          "verticals": [
+            "CLINIC",
+            "NURSE",
+            "PHYSIO",
+            "PHARMACY",
+            "LAB",
+            "RADIOLOGY",
+            "DENTAL"
+          ],
+          "organizationTypes": [
+            "INDEPENDENT_PROFESSIONAL",
+            "SINGLE_BRANCH",
+            "MULTI_BRANCH",
+            "MULTI_VERTICAL",
+            "ENTERPRISE_GROUP",
+            "HOSPITAL",
+            "FRANCHISE",
+            "DEPARTMENT"
+          ],
+          "operatingModes": [
+            "KIORLY_STANDALONE",
+            "KIOREX_MARKETPLACE",
+            "COMBINED"
+          ]
+        },
+        "documents": {
+          "add": [
+            {
+              "key": "national_id",
+              "kind": "NATIONAL_ID",
+              "required": true
+            },
+            {
+              "key": "commercial_registration",
+              "kind": "COMMERCIAL_REGISTRATION",
+              "required": true,
+              "organizationTypes": [
+                "SINGLE_BRANCH",
+                "MULTI_BRANCH",
+                "MULTI_VERTICAL",
+                "ENTERPRISE_GROUP",
+                "HOSPITAL",
+                "FRANCHISE"
+              ]
+            },
+            {
+              "key": "tax_registration_card",
+              "kind": "TAX_REGISTRATION",
+              "required": true,
+              "organizationTypes": [
+                "SINGLE_BRANCH",
+                "MULTI_BRANCH",
+                "MULTI_VERTICAL",
+                "ENTERPRISE_GROUP",
+                "HOSPITAL",
+                "FRANCHISE"
+              ],
+              "evidence": "DOCUMENT_ONLY"
+            },
+            {
+              "key": "facility_licence",
+              "kind": "FACILITY_LICENCE",
+              "required": true,
+              "organizationTypes": [
+                "SINGLE_BRANCH",
+                "MULTI_BRANCH",
+                "MULTI_VERTICAL",
+                "ENTERPRISE_GROUP",
+                "HOSPITAL",
+                "FRANCHISE",
+                "DEPARTMENT"
+              ]
+            },
+            {
+              "key": "bank_proof",
+              "kind": "BANK_OWNERSHIP",
+              "required": true,
+              "operatingModes": [
+                "KIOREX_MARKETPLACE",
+                "COMBINED"
+              ]
+            }
+          ]
+        },
+        "credentials": {
+          "add": [
+            {
+              "key": "commercial_registry_entry",
+              "kind": "COMMERCIAL_REGISTRATION",
+              "required": true,
+              "registry": "COMMERCIAL_REGISTRY",
+              "organizationTypes": [
+                "SINGLE_BRANCH",
+                "MULTI_BRANCH",
+                "MULTI_VERTICAL",
+                "ENTERPRISE_GROUP",
+                "HOSPITAL",
+                "FRANCHISE"
+              ],
+              "evidence": [
+                "commercial_registration"
+              ],
+              "review": "NEEDS_COUNSEL_REVIEW"
+            },
+            {
+              "key": "moh_facility",
+              "kind": "FACILITY_LICENCE",
+              "required": true,
+              "registry": "MOH",
+              "organizationTypes": [
+                "SINGLE_BRANCH",
+                "MULTI_BRANCH",
+                "MULTI_VERTICAL",
+                "ENTERPRISE_GROUP",
+                "HOSPITAL",
+                "FRANCHISE",
+                "DEPARTMENT"
+              ],
+              "evidence": [
+                "facility_licence"
+              ],
+              "review": "NEEDS_COUNSEL_REVIEW"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scope": {
+        "country": "EG",
+        "vertical": "CLINIC"
+      },
+      "meta": {
+        "version": "1.1.0",
+        "effectiveFrom": "2026-12-04",
+        "status": "APPROVED",
+        "approvedBy": [
+          "kiorex-ops-maker",
+          "kiorex-ops-checker"
+        ],
+        "approvedAt": "2026-12-04T00:00:00Z",
+        "changeReason": "Physicians: Egyptian Medical Syndicate",
+        "regulatoryReview": "NEEDS_COUNSEL_REVIEW",
+        "reviewNote": "Regulator mapping drafted from public sources; counsel and regulatory review pending (verification report N-5). Not legal advice."
+      },
+      "patch": {
+        "documents": {
+          "add": [
+            {
+              "key": "professional_licence",
+              "kind": "PROFESSIONAL_LICENCE",
+              "required": true
+            },
+            {
+              "key": "syndicate_card",
+              "kind": "SYNDICATE_REGISTRATION",
+              "required": true
+            }
+          ]
+        },
+        "credentials": {
+          "add": [
+            {
+              "key": "ems_licence",
+              "kind": "PROFESSIONAL_LICENCE",
+              "required": true,
+              "registry": "EMS",
+              "evidence": [
+                "professional_licence",
+                "syndicate_card"
+              ],
+              "review": "NEEDS_COUNSEL_REVIEW"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scope": {
+        "country": "EG",
+        "vertical": "DENTAL"
+      },
+      "meta": {
+        "version": "1.1.0",
+        "effectiveFrom": "2026-12-04",
+        "status": "APPROVED",
+        "approvedBy": [
+          "kiorex-ops-maker",
+          "kiorex-ops-checker"
+        ],
+        "approvedAt": "2026-12-04T00:00:00Z",
+        "changeReason": "Dentists: Egyptian Dental Syndicate, not the Medical Syndicate (N-5)",
+        "regulatoryReview": "NEEDS_COUNSEL_REVIEW",
+        "reviewNote": "Regulator mapping drafted from public sources; counsel and regulatory review pending (verification report N-5). Not legal advice."
+      },
+      "patch": {
+        "documents": {
+          "add": [
+            {
+              "key": "professional_licence",
+              "kind": "PROFESSIONAL_LICENCE",
+              "required": true
+            },
+            {
+              "key": "syndicate_card",
+              "kind": "SYNDICATE_REGISTRATION",
+              "required": true
+            }
+          ]
+        },
+        "credentials": {
+          "add": [
+            {
+              "key": "dental_syndicate",
+              "kind": "SYNDICATE_REGISTRATION",
+              "required": true,
+              "registry": "DENTAL_SYNDICATE",
+              "evidence": [
+                "professional_licence",
+                "syndicate_card"
+              ],
+              "review": "NEEDS_COUNSEL_REVIEW"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scope": {
+        "country": "EG",
+        "vertical": "NURSE"
+      },
+      "meta": {
+        "version": "1.1.0",
+        "effectiveFrom": "2026-12-04",
+        "status": "APPROVED",
+        "approvedBy": [
+          "kiorex-ops-maker",
+          "kiorex-ops-checker"
+        ],
+        "approvedAt": "2026-12-04T00:00:00Z",
+        "changeReason": "Nurses: Egyptian Nursing Syndicate (N-5)",
+        "regulatoryReview": "NEEDS_COUNSEL_REVIEW",
+        "reviewNote": "Regulator mapping drafted from public sources; counsel and regulatory review pending (verification report N-5). Not legal advice."
+      },
+      "patch": {
+        "documents": {
+          "add": [
+            {
+              "key": "professional_licence",
+              "kind": "PROFESSIONAL_LICENCE",
+              "required": true
+            },
+            {
+              "key": "syndicate_card",
+              "kind": "SYNDICATE_REGISTRATION",
+              "required": true
+            }
+          ]
+        },
+        "credentials": {
+          "add": [
+            {
+              "key": "nursing_syndicate",
+              "kind": "SYNDICATE_REGISTRATION",
+              "required": true,
+              "registry": "NURSING_SYNDICATE",
+              "evidence": [
+                "professional_licence",
+                "syndicate_card"
+              ],
+              "review": "NEEDS_COUNSEL_REVIEW"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scope": {
+        "country": "EG",
+        "vertical": "PHYSIO"
+      },
+      "meta": {
+        "version": "1.1.0",
+        "effectiveFrom": "2026-12-04",
+        "status": "APPROVED",
+        "approvedBy": [
+          "kiorex-ops-maker",
+          "kiorex-ops-checker"
+        ],
+        "approvedAt": "2026-12-04T00:00:00Z",
+        "changeReason": "Physiotherapists: their own syndicate (N-5)",
+        "regulatoryReview": "NEEDS_COUNSEL_REVIEW",
+        "reviewNote": "Regulator mapping drafted from public sources; counsel and regulatory review pending (verification report N-5). Not legal advice."
+      },
+      "patch": {
+        "documents": {
+          "add": [
+            {
+              "key": "professional_licence",
+              "kind": "PROFESSIONAL_LICENCE",
+              "required": true
+            },
+            {
+              "key": "syndicate_card",
+              "kind": "SYNDICATE_REGISTRATION",
+              "required": true
+            }
+          ]
+        },
+        "credentials": {
+          "add": [
+            {
+              "key": "physio_syndicate",
+              "kind": "SYNDICATE_REGISTRATION",
+              "required": true,
+              "registry": "PHYSIO_SYNDICATE",
+              "evidence": [
+                "professional_licence",
+                "syndicate_card"
+              ],
+              "review": "NEEDS_COUNSEL_REVIEW"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scope": {
+        "country": "EG",
+        "vertical": "PHARMACY"
+      },
+      "meta": {
+        "version": "1.1.0",
+        "effectiveFrom": "2026-12-04",
+        "status": "APPROVED",
+        "approvedBy": [
+          "kiorex-ops-maker",
+          "kiorex-ops-checker"
+        ],
+        "approvedAt": "2026-12-04T00:00:00Z",
+        "changeReason": "Pharmacy premises (EDA) and the pharmacist's syndicate card now has a matching credential (N-5)",
+        "regulatoryReview": "NEEDS_COUNSEL_REVIEW",
+        "reviewNote": "Regulator mapping drafted from public sources; counsel and regulatory review pending (verification report N-5). Not legal advice."
+      },
+      "patch": {
+        "documents": {
+          "add": [
+            {
+              "key": "pharmacy_licence",
+              "kind": "PHARMACY_LICENCE",
+              "required": true
+            },
+            {
+              "key": "syndicate_card",
+              "kind": "SYNDICATE_REGISTRATION",
+              "required": true
+            },
+            {
+              "key": "professional_licence",
+              "kind": "PROFESSIONAL_LICENCE",
+              "required": true
+            }
+          ]
+        },
+        "credentials": {
+          "add": [
+            {
+              "key": "eda_pharmacy",
+              "kind": "FACILITY_LICENCE",
+              "required": true,
+              "registry": "EDA",
+              "evidence": [
+                "pharmacy_licence"
+              ],
+              "review": "NEEDS_COUNSEL_REVIEW"
+            },
+            {
+              "key": "pharmacists_syndicate",
+              "kind": "SYNDICATE_REGISTRATION",
+              "required": true,
+              "registry": "PHARMACISTS_SYNDICATE",
+              "evidence": [
+                "syndicate_card",
+                "professional_licence"
+              ],
+              "review": "NEEDS_COUNSEL_REVIEW"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scope": {
+        "country": "EG",
+        "vertical": "LAB"
+      },
+      "meta": {
+        "version": "1.1.0",
+        "effectiveFrom": "2026-12-04",
+        "status": "APPROVED",
+        "approvedBy": [
+          "kiorex-ops-maker",
+          "kiorex-ops-checker"
+        ],
+        "approvedAt": "2026-12-04T00:00:00Z",
+        "changeReason": "Laboratory premises plus the lab director's professional licence (N-5)",
+        "regulatoryReview": "NEEDS_COUNSEL_REVIEW",
+        "reviewNote": "Regulator mapping drafted from public sources; counsel and regulatory review pending (verification report N-5). Not legal advice."
+      },
+      "patch": {
+        "documents": {
+          "add": [
+            {
+              "key": "lab_licence",
+              "kind": "LAB_LICENCE",
+              "required": true
+            },
+            {
+              "key": "professional_licence",
+              "kind": "PROFESSIONAL_LICENCE",
+              "required": true
+            }
+          ]
+        },
+        "credentials": {
+          "add": [
+            {
+              "key": "lab_director_licence",
+              "kind": "PROFESSIONAL_LICENCE",
+              "required": true,
+              "registry": "MOH",
+              "evidence": [
+                "professional_licence"
+              ],
+              "review": "NEEDS_COUNSEL_REVIEW"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scope": {
+        "country": "EG",
+        "vertical": "RADIOLOGY"
+      },
+      "meta": {
+        "version": "1.1.0",
+        "effectiveFrom": "2026-12-04",
+        "status": "APPROVED",
+        "approvedBy": [
+          "kiorex-ops-maker",
+          "kiorex-ops-checker"
+        ],
+        "approvedAt": "2026-12-04T00:00:00Z",
+        "changeReason": "Radiology: radiation safety; an independent radiologist also holds an MOH facility credential (N-5)",
+        "regulatoryReview": "NEEDS_COUNSEL_REVIEW",
+        "reviewNote": "Regulator mapping drafted from public sources; counsel and regulatory review pending (verification report N-5). Not legal advice."
+      },
+      "patch": {
+        "documents": {
+          "add": [
+            {
+              "key": "radiation_safety",
+              "kind": "RADIATION_SAFETY",
+              "required": true
+            },
+            {
+              "key": "professional_licence",
+              "kind": "PROFESSIONAL_LICENCE",
+              "required": true
+            },
+            {
+              "key": "radiology_facility_licence",
+              "kind": "FACILITY_LICENCE",
+              "required": true,
+              "organizationTypes": [
+                "INDEPENDENT_PROFESSIONAL"
+              ]
+            }
+          ]
+        },
+        "credentials": {
+          "add": [
+            {
+              "key": "radiation",
+              "kind": "RADIATION_SAFETY",
+              "required": true,
+              "registry": "MOH",
+              "evidence": [
+                "radiation_safety"
+              ],
+              "review": "NEEDS_COUNSEL_REVIEW"
+            },
+            {
+              "key": "ems_licence",
+              "kind": "PROFESSIONAL_LICENCE",
+              "required": true,
+              "registry": "EMS",
+              "evidence": [
+                "professional_licence"
+              ],
+              "review": "NEEDS_COUNSEL_REVIEW"
+            },
+            {
+              "key": "moh_radiology_facility",
+              "kind": "FACILITY_LICENCE",
+              "required": true,
+              "registry": "MOH",
+              "organizationTypes": [
+                "INDEPENDENT_PROFESSIONAL"
+              ],
+              "evidence": [
+                "radiology_facility_licence"
+              ],
+              "review": "NEEDS_COUNSEL_REVIEW"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

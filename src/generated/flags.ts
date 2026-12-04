@@ -4512,6 +4512,57 @@ export const FLAG_CATALOGUE = [
     "gateIds": [],
     "keyPattern": false,
     "note": "Provider onboarding (contracts 1.72.0, verification N-3)"
+  },
+  {
+    "key": "clinic.credential_expiry_v2",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Licence-expiry notices work exactly as today; credential blocking on expiry is a safety control and is unaffected",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder-approved Clinic modification: OFF until the founder enables it per organisation through a Kiorex snapshot with the gate recorded (launch-locked is the only class that is OFF with no snapshot)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Clinic modification CM08 (contracts 1.73.0): default OFF"
+  },
+  {
+    "key": "clinic.data_retention_v2",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Records are kept and purged exactly as today",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder-approved Clinic modification: OFF until the founder enables it per organisation through a Kiorex snapshot with the gate recorded (launch-locked is the only class that is OFF with no snapshot)",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Clinic modification CM09 (contracts 1.73.0): default OFF"
+  },
+  {
+    "key": "clinic.onboarding_provider_policy",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "The ON-04 onboarding checklist shows no provider-policy strip and the document-intelligence route answers 403; onboarding works exactly as before",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder: the provider-policy strip and document reading change an existing Clinic screen (rule 16); OFF until approved, and the document reading stays a FIXTURE that never verifies",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Provider onboarding OB-22 (contracts 1.73.0): default OFF"
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -4771,7 +4822,10 @@ export const FLAG_KEYS = [
   "clinic.invoice_lifecycle",
   "clinic.accountant_export",
   "kiorex.onboarding_document_intelligence",
-  "kiorex.onboarding_whatsapp"
+  "kiorex.onboarding_whatsapp",
+  "clinic.credential_expiry_v2",
+  "clinic.data_retention_v2",
+  "clinic.onboarding_provider_policy"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -5032,6 +5086,9 @@ export const FLAGS = {
   CLINIC_ACCOUNTANT_EXPORT: "clinic.accountant_export",
   KIOREX_ONBOARDING_DOCUMENT_INTELLIGENCE: "kiorex.onboarding_document_intelligence",
   KIOREX_ONBOARDING_WHATSAPP: "kiorex.onboarding_whatsapp",
+  CLINIC_CREDENTIAL_EXPIRY_V2: "clinic.credential_expiry_v2",
+  CLINIC_DATA_RETENTION_V2: "clinic.data_retention_v2",
+  CLINIC_ONBOARDING_PROVIDER_POLICY: "clinic.onboarding_provider_policy",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */

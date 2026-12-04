@@ -5,7 +5,7 @@
  */
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
-import { PROVIDER_POLICY_PACKS, PROVIDER_POLICY_PACK_SCHEMA, PROVIDER_DOMAIN_SCHEMA } from "./generated/provider-onboarding.js";
+import { PROVIDER_POLICY_LAYERS, PROVIDER_POLICY_LAYERS_SCHEMA, PROVIDER_POLICY_PACKS, PROVIDER_POLICY_PACK_SCHEMA, PROVIDER_DOMAIN_SCHEMA } from "./generated/provider-onboarding.js";
 
 export * from "./generated/provider-onboarding.js";
 export type ProviderPolicyPackData = (typeof PROVIDER_POLICY_PACKS)[keyof typeof PROVIDER_POLICY_PACKS];
@@ -43,4 +43,23 @@ export function validateProviderDomain(entity: keyof typeof PROVIDER_DOMAIN_SCHE
   const v = domainAjv!.getSchema(`${PROVIDER_DOMAIN_SCHEMA.$id}#/$defs/${String(entity)}`);
   if (!v) return [`unknown entity ${String(entity)}`];
   return v(value) ? [] : (v.errors ?? []).map((e) => `${e.instancePath || "/"} ${e.message ?? "invalid"}`);
+}
+
+/**
+ * 1.73.0 (OB-02, engines 0.14.0): the market's policy as versioned layers, in the `{ layers }` shape that `providerPolicyPacks.loadPolicyPackJson` reads; null for a
+ * market with no layers (fail closed). Prefer this over `providerPolicyPack` (the 1.72.0 flat pack, kept for compatibility).
+ */
+export function providerPolicyLayers(market: string | null | undefined): { layers: (typeof PROVIDER_POLICY_LAYERS)[keyof typeof PROVIDER_POLICY_LAYERS] } | null {
+  const m = String(market ?? "").trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(m) && Object.prototype.hasOwnProperty.call(PROVIDER_POLICY_LAYERS, m) ? { layers: PROVIDER_POLICY_LAYERS[m as keyof typeof PROVIDER_POLICY_LAYERS] } : null;
+}
+let layersValidator: ((d: unknown) => boolean) & { errors?: Array<{ instancePath: string; message?: string }> | null } | null = null;
+/** Validates a `{ layers }` document (for example a new layer before it is approved). Returns the problems; empty means valid. */
+export function validateProviderPolicyLayers(doc: unknown): string[] {
+  if (!layersValidator) {
+    const ajv = new (Ajv2020 as unknown as new (o: object) => { compile(s: object): typeof layersValidator & object })({ allErrors: true, strict: false });
+    (addFormats as unknown as (a: unknown) => void)(ajv);
+    layersValidator = ajv.compile(PROVIDER_POLICY_LAYERS_SCHEMA as unknown as object) as never;
+  }
+  return layersValidator!(doc) ? [] : (layersValidator!.errors ?? []).map((e) => `${e.instancePath || "/"} ${e.message ?? "invalid"}`);
 }

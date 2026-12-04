@@ -24,7 +24,7 @@ export const TASK_STATUSES = ["NOT_REQUESTED", "REQUIRED", "SUBMITTED", "PROCESS
 export const VERIFICATION_MODES = ["FIXTURE", "SIMULATED", "PRODUCTION"];
 export const VERIFICATION_SOURCES = ["FIXTURE", "SIMULATED", "PRODUCTION", "HUMAN"];
 export const CREDENTIAL_KINDS = ["PROFESSIONAL_LICENCE", "SYNDICATE_REGISTRATION", "SPECIALTY_CERTIFICATE", "RADIATION_SAFETY", "FACILITY_LICENCE", "COMMERCIAL_REGISTRATION", "OTHER"];
-export const REGISTRIES = ["EMS", "EDA", "MOH", "COMMERCIAL_REGISTRY", "DENTAL_SYNDICATE", "PHARMACISTS_SYNDICATE", "NURSING_SYNDICATE", "PHYSIOTHERAPY_SYNDICATE", "OTHER"];
+export const REGISTRIES = ["EMS", "EDA", "MOH", "COMMERCIAL_REGISTRY", "DENTAL_SYNDICATE", "PHARMACISTS_SYNDICATE", "NURSING_SYNDICATE", "PHYSIOTHERAPY_SYNDICATE", "PHYSIO_SYNDICATE", "OTHER"]; // 1.73.0: PHYSIO_SYNDICATE is the engine name; PHYSIOTHERAPY_SYNDICATE (1.72.0) is deprecated
 export const ACTIVATION_GATES = ["SOFTWARE_SUBSCRIPTION", "MARKETPLACE_PARTICIPATION", "PAYMENT_ACCEPTANCE", "PAYOUT_ELIGIBILITY", "REGULATED_CLINICAL"];
 export const SCOPE_LEVELS = ["ORGANISATION", "FACILITY", "SERVICE", "PROFESSIONAL"];
 export const RISK_TIERS = ["LOW", "MEDIUM", "HIGH", "BLOCK"];
@@ -210,5 +210,34 @@ export const POLICY_PACK_SCHEMA = {
     credentials: { type: "array", items: { type: "object", additionalProperties: false, required: ["key", "kind", "required"], properties: { key: { type: "string", pattern: "^[a-z][a-z0-9_]{1,60}$" }, kind: { enum: CREDENTIAL_KINDS }, required: { type: "boolean" }, registry: { enum: REGISTRIES }, verticals: { type: "array", items: { enum: VERTICALS } } } } },
     renewalOpenDays: { type: "integer", minimum: 1, maximum: 365 }, marketplaceTwoPersonApproval: { type: "boolean" }, allowStraightThrough: { type: "boolean" },
     manualReviewWhen: { type: "array", uniqueItems: true, items: { enum: ["HIGH_RISK", "FIXTURE_VERIFICATION", "LOW_OCR_CONFIDENCE", "NAME_MISMATCH", "DUPLICATE_SIGNAL", "EXPIRED_CREDENTIAL"] } },
+  },
+};
+
+/** 1.73.0 (OB-02, engines 0.14.0): the pack as versioned, effective-dated, composable LAYERS (country x vertical x organisation type x operating mode x
+ * organisation) with maker-checker approval and rollback metadata, the shape the engine loader (providerPolicyPacks.loadPolicyPackJson) reads. */
+const REQ_FILTERS = { verticals: { type: "array", items: { enum: VERTICALS } }, organizationTypes: { type: "array", items: { enum: ORGANIZATION_TYPES } }, operatingModes: { type: "array", items: { enum: OPERATING_MODES } } };
+export const POLICY_LAYERS_SCHEMA = {
+  $schema: "https://json-schema.org/draft/2020-12/schema",
+  $id: "https://contracts.kiorex.com/types/provider-policy-layers.schema.json",
+  title: "ProviderPolicyLayers",
+  description: "Provider onboarding policy as layers (contracts 1.73.0, OB-02): { layers: PolicyLayer[] }. A market with no country layer fails closed. An APPROVED layer names two approvers (maker-checker). Every regulator mapping stays NEEDS_COUNSEL_REVIEW until counsel signs it off. Tax registration is document evidence only (ADR-011).",
+  type: "object", additionalProperties: false, required: ["layers"],
+  properties: { layers: { type: "array", minItems: 1, items: { $ref: "#/$defs/PolicyLayer" } } },
+  $defs: {
+    PolicyLayer: { type: "object", additionalProperties: false, required: ["scope", "meta", "patch"], properties: {
+      scope: { type: "object", additionalProperties: false, required: ["country"], properties: { country: { type: "string", pattern: "^[A-Z]{2}$" }, vertical: { enum: VERTICALS }, organizationType: { enum: ORGANIZATION_TYPES }, operatingMode: { enum: OPERATING_MODES }, orgRef: { type: "string", minLength: 1, maxLength: 128 } } },
+      meta: { type: "object", additionalProperties: false, required: ["version", "effectiveFrom", "status", "approvedBy", "changeReason", "regulatoryReview"], properties: {
+        version: { type: "string", pattern: "^\\d+\\.\\d+\\.\\d+$" }, effectiveFrom: { type: "string", format: "date" }, effectiveTo: { type: "string", format: "date" }, status: { enum: ["DRAFT", "APPROVED", "RETIRED"] },
+        approvedBy: { type: "array", maxItems: 5, uniqueItems: true, items: { type: "string", minLength: 1, maxLength: 128 } }, approvedAt: { type: "string", format: "date-time" },
+        changeReason: { type: "string", minLength: 3, maxLength: 500 }, supersedes: { type: "string" }, rollbackOf: { type: "string" },
+        regulatoryReview: { enum: ["NEEDS_COUNSEL_REVIEW", "COUNSEL_APPROVED"] }, reviewNote: { type: "string", maxLength: 1000 } },
+        if: { properties: { status: { const: "APPROVED" } } }, then: { properties: { approvedBy: { minItems: 2 } } } },
+      patch: { type: "object", additionalProperties: false, properties: {
+        documents: { type: "object", additionalProperties: false, properties: { add: { type: "array", items: { type: "object", additionalProperties: false, required: ["key", "kind", "required"], properties: { key: { type: "string", pattern: "^[a-z][a-z0-9_]{1,60}$" }, kind: { type: "string", pattern: "^[A-Z][A-Z0-9_]{1,60}$" }, required: { type: "boolean" }, evidence: { enum: ["DOCUMENT_ONLY"] }, ...REQ_FILTERS } } }, remove: { type: "array", items: { type: "string" } } } },
+        credentials: { type: "object", additionalProperties: false, properties: { add: { type: "array", items: { type: "object", additionalProperties: false, required: ["key", "kind", "required"], properties: { key: { type: "string", pattern: "^[a-z][a-z0-9_]{1,60}$" }, kind: { enum: CREDENTIAL_KINDS }, required: { type: "boolean" }, registry: { enum: REGISTRIES }, evidence: { type: "array", items: { type: "string" } }, review: { enum: ["NEEDS_COUNSEL_REVIEW", "COUNSEL_APPROVED"] }, ...REQ_FILTERS } } }, remove: { type: "array", items: { type: "string" } } } },
+        settings: { type: "object", additionalProperties: false, properties: { renewalOpenDays: { type: "integer", minimum: 1, maximum: 365 }, credentialReminderDays: { type: "array", items: { type: "integer", minimum: 0, maximum: 365 } }, marketplaceTwoPersonApproval: { type: "boolean" }, allowStraightThrough: { type: "boolean" }, manualReviewWhen: { type: "array", items: { enum: ["HIGH_RISK", "FIXTURE_VERIFICATION", "LOW_OCR_CONFIDENCE", "NAME_MISMATCH", "DUPLICATE_SIGNAL", "EXPIRED_CREDENTIAL"] } }, lowConfidenceThreshold: { type: "number", minimum: 0, maximum: 1 }, applicationExpiryDays: { type: "integer", minimum: 1, maximum: 730 } } },
+        supports: { type: "object", additionalProperties: false, properties: { ...REQ_FILTERS } },
+      } },
+    } },
   },
 };

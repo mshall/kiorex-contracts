@@ -97,6 +97,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "clinic.branch_hours_v2", "clinic.patient_profile_v2", "clinic.insurance_v2", "clinic.invoice_lifecycle", "clinic.accountant_export",
       // 1.72.0: provider onboarding fences (verification N-1, N-3)
       "kiorex.onboarding_document_intelligence", "kiorex.onboarding_whatsapp",
+      // 1.73.0: Clinic CM08, CM09 and the ON-04 provider-policy gate (OB-22)
+      "clinic.credential_expiry_v2", "clinic.data_retention_v2", "clinic.onboarding_provider_policy",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -148,6 +150,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "pharmacy.kiorly_pay",
       "clinic.kiorly_pay_gateway", "clinic.session_plans",
       // 1.13.2 (Kiorly Pay screens, funds-flow sign-off)
+      // 1.73.0
+      "clinic.credential_expiry_v2", "clinic.data_retention_v2", "clinic.onboarding_provider_policy",
       // 1.72.0: provider onboarding fences
       "kiorex.onboarding_document_intelligence", "kiorex.onboarding_whatsapp",
       // 1.71.0: Clinic modifications CM03/04/06/07/10, OFF until the founder enables them

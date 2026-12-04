@@ -9,7 +9,7 @@ const index = JSON.parse(readFileSync(new URL("../events/index.json", import.met
 
 describe("1.66.0 patient reliability", () => {
   it("version; three launch-locked kiorex flags gated on counsel review (law 151/2020, medical ethics)", () => {
-    expect(CONTRACTS_VERSION).toMatch(/^1\.(66|67|68|69|70|71|72)\.\d+$/);
+    expect(CONTRACTS_VERSION).toMatch(/^1\.(66|67|68|69|70|71|72|73)\.\d+$/);
     for (const key of ["kiorex.patient_reliability", "kiorex.valued_patient_badge", "kiorex.reliability_deposit_rule"]) {
       const f = FLAG_CATALOGUE.find((x) => x.key === key);
       expect(f).toMatchObject({ product: "kiorex", class: "Launch-locked", launchLocked: true });
