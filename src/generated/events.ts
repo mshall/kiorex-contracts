@@ -19697,7 +19697,7 @@ export const EVENT_EXAMPLES = {
     "data": {
       "packId": "pk_01JG0D0000",
       "orgRef": "org_01JG0D0001",
-      "gtin": "06223000000017",
+      "gtin": "06223000000014",
       "serial": "SN0001",
       "lot": "L2027A",
       "expiry": "2028-01-31",

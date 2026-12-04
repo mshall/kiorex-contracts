@@ -1477,7 +1477,7 @@ export const EVENTS = [
         { packId: ID, orgRef: ORG, gtin: { type: "string", pattern: "^[0-9]{14}$" }, serial: { type: "string", minLength: 1, maxLength: 20 }, lot: { type: "string", minLength: 1, maxLength: 20 }, expiry: { type: "string", format: "date" },
           verification: { enum: ["NOT_CHECKED", "VERIFIED_MOCK", "VERIFIED", "FAILED"] }, dispensedAt: TS },
         ["packId", "orgRef", "gtin", "serial", "lot", "expiry", "verification", "dispensedAt"],
-        { packId: "pk_01JG0D0000", orgRef: "org_01JG0D0001", gtin: "06223000000017", serial: "SN0001", lot: "L2027A", expiry: "2028-01-31", verification: "NOT_CHECKED", dispensedAt: T1 }),
+        { packId: "pk_01JG0D0000", orgRef: "org_01JG0D0001", gtin: "06223000000014", serial: "SN0001", lot: "L2027A", expiry: "2028-01-31", verification: "NOT_CHECKED", dispensedAt: T1 }),
       wc("AssessmentScored", "Assessment", "kiorly-clinic", ["kiorly-clinic", "kiorly-dental", "kiorly-radiology"], "PSEUDONYMOUS_PATIENT_REF", "A structured assessment or outcome measure was completed and scored (N01, T02); the score itself is read through the product API by an authorised reader",
         { recordId: ID, product: VP, orgRef: ORG, instrumentRef: ID, instrumentVersion: { type: "integer", minimum: 1 }, completedBy: { enum: ["PATIENT", "CLINICIAN"] }, patientRef: RD_PKEY, scoredAt: TS },
         ["recordId", "product", "orgRef", "instrumentRef", "instrumentVersion", "completedBy", "patientRef", "scoredAt"],

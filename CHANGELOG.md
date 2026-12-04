@@ -2,6 +2,11 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.58.1 (patch)
+
+### Fixed
+- The example GTIN in `types/gs1-serial.schema.json` and the `SerialDispensed` event example was `06223000000017`, which fails the GS1 check digit; it is now `06223000000014`. A test checks every GTIN in the published examples (types, events, openapi, fixtures and the generated event examples) with `isValidGtin`. Schemas and payload shapes are unchanged.
+
 ## 1.58.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Vertical world-class programme, wave 2 (N04). Products had no way to check the Kiorex family grant that `GET /patients/{patientRef}/family-view` (1.57.0) requires. Nothing removed or renamed; 1.57.0 requests and answers are unchanged.
