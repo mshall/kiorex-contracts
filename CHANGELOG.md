@@ -2,7 +2,21 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
-## 1.61.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+## 1.62.0 (minor; defaults change, no key removed or renamed)
+
+Founder decision FC-WC (4 Dec 2026, relayed by the programme coordinator): "For the clinic gaps apply them as well for the new features".
+
+### Changed
+- `clinic.digital_forms` (S03), `clinic.feedback` (S08), `clinic.credential_alerts` (S12) and `clinic.data_requests` (S19): class Module, default ON, no launch lock, gate FC-WC removed. General clinics (including Dr Ahmed's organisation, through its product's own rollout) get them like Dental, Radiology and Pharmacy.
+- `clinic.group_sessions` (T05): the `pack_physio` org scope is removed, so group classes with capacity are available to every clinic (default ON).
+
+### Added
+- `clinic.insurance_claims` (S06, kiorly-clinic, Module, ON): insurance for general clinics with MANUAL or MOCK payers (REAL only after sandbox evidence).
+
+### Unchanged (always OFF)
+- Dictation and clinical AI, live payments (`*.kiorly_pay*`), controlled drugs, eRx legal validity (`dental.erx_handoff`), and `clinic.session_plans` (gate GKN1, a separate clinical sign-off; N09 pause and extend stay with it). S18 and S20 carry no flag.
+
+, additive; registry publish deferred, consumers use the vendored tarball)
 
 Review invitations can open the survey in hub-primary mode (Pharmacy follow-up, wave 2). Nothing removed or renamed; an invitation without a link renders as before.
 

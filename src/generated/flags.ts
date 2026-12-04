@@ -2651,16 +2651,13 @@ export const FLAG_CATALOGUE = [
       "market",
       "org"
     ],
-    "class": "Launch-locked",
+    "class": "Module",
     "whenOff": "Paper or in-app staff entry only; submitted forms stay readable",
     "dependsOn": [],
-    "launchLocked": true,
-    "gate": "Founder decision: clinic-affecting feature for general clinics (vertical world-class programme, founder list 4 Dec 2026); OFF until the founder enables it for general clinics",
-    "gateIds": [
-      "FC-WC"
-    ],
+    "launchLocked": false,
+    "gate": null,
     "keyPattern": false,
-    "note": "World-class gap S03 (contracts 1.56.0, wave 0): digital intake and consent forms (provider-authored wording) for general clinics. Founder default: OFF until its gate is recorded."
+    "note": "World-class gap S03 (contracts 1.56.0, wave 0): digital intake and consent forms (provider-authored wording) for general clinics. Founder default: OFF until its gate is recorded. FC-WC (founder, 4 Dec 2026, relayed by the programme coordinator): \"For the clinic gaps apply them as well for the new features\". Contracts 1.62.0: ON by default for general clinics, no gate."
   },
   {
     "key": "dental.instalments",
@@ -2773,6 +2770,22 @@ export const FLAG_CATALOGUE = [
     },
     "keyPattern": false,
     "note": "World-class gap S06/T07 (contracts 1.56.0, wave 0): physiotherapy insurance: eligibility, pre-authorisation, session counts and claims, manual and mock payers only. Founder default: ON for pack_physio organisations only."
+  },
+  {
+    "key": "clinic.insurance_claims",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Module",
+    "whenOff": "Self-pay only; recorded claims stay readable",
+    "dependsOn": [],
+    "launchLocked": false,
+    "gate": null,
+    "keyPattern": false,
+    "note": "World-class gap S06 for general clinics: insurance eligibility, pre-authorisation and claims with MANUAL or MOCK payers (REAL only after sandbox evidence). FC-WC (founder, 4 Dec 2026, relayed by the programme coordinator): \"For the clinic gaps apply them as well for the new features\". Contracts 1.62.0: ON by default for general clinics, no gate."
   },
   {
     "key": "dental.followup_reminders",
@@ -2942,16 +2955,13 @@ export const FLAG_CATALOGUE = [
       "market",
       "org"
     ],
-    "class": "Launch-locked",
+    "class": "Module",
     "whenOff": "No feedback requests; received feedback stays readable",
     "dependsOn": [],
-    "launchLocked": true,
-    "gate": "Founder decision: clinic-affecting feature for general clinics (vertical world-class programme, founder list 4 Dec 2026); OFF until the founder enables it for general clinics",
-    "gateIds": [
-      "FC-WC"
-    ],
+    "launchLocked": false,
+    "gate": null,
     "keyPattern": false,
-    "note": "World-class gap S08 (contracts 1.56.0, wave 0): post-visit patient feedback for general clinics. Founder default: OFF until its gate is recorded."
+    "note": "World-class gap S08 (contracts 1.56.0, wave 0): post-visit patient feedback for general clinics. Founder default: OFF until its gate is recorded. FC-WC (founder, 4 Dec 2026, relayed by the programme coordinator): \"For the clinic gaps apply them as well for the new features\". Contracts 1.62.0: ON by default for general clinics, no gate."
   },
   {
     "key": "dental.analytics",
@@ -3271,16 +3281,13 @@ export const FLAG_CATALOGUE = [
       "market",
       "org"
     ],
-    "class": "Launch-locked",
+    "class": "Module",
     "whenOff": "No expiry alerts; the safety block still applies",
     "dependsOn": [],
-    "launchLocked": true,
-    "gate": "Founder decision: clinic-affecting feature for general clinics (vertical world-class programme, founder list 4 Dec 2026); OFF until the founder enables it for general clinics",
-    "gateIds": [
-      "FC-WC"
-    ],
+    "launchLocked": false,
+    "gate": null,
     "keyPattern": false,
-    "note": "World-class gap S12 (contracts 1.56.0, wave 0): credential and licence expiry alerts (the block on expired credentials is a safety control, never a flag) for general clinics. Founder default: OFF until its gate is recorded."
+    "note": "World-class gap S12 (contracts 1.56.0, wave 0): credential and licence expiry alerts (the block on expired credentials is a safety control, never a flag) for general clinics. Founder default: OFF until its gate is recorded. FC-WC (founder, 4 Dec 2026, relayed by the programme coordinator): \"For the clinic gaps apply them as well for the new features\". Contracts 1.62.0: ON by default for general clinics, no gate."
   },
   {
     "key": "clinic.field_offline",
@@ -3510,16 +3517,13 @@ export const FLAG_CATALOGUE = [
       "market",
       "org"
     ],
-    "class": "Launch-locked",
+    "class": "Module",
     "whenOff": "Requests are handled by staff offline",
     "dependsOn": [],
-    "launchLocked": true,
-    "gate": "Founder decision: clinic-affecting feature for general clinics (vertical world-class programme, founder list 4 Dec 2026); OFF until the founder enables it for general clinics",
-    "gateIds": [
-      "FC-WC"
-    ],
+    "launchLocked": false,
+    "gate": null,
     "keyPattern": false,
-    "note": "World-class gap S19 (contracts 1.56.0, wave 0): patient data access and export requests (retention enforcement is compliance, never a flag) for general clinics. Founder default: OFF until its gate is recorded."
+    "note": "World-class gap S19 (contracts 1.56.0, wave 0): patient data access and export requests (retention enforcement is compliance, never a flag) for general clinics. Founder default: OFF until its gate is recorded. FC-WC (founder, 4 Dec 2026, relayed by the programme coordinator): \"For the clinic gaps apply them as well for the new features\". Contracts 1.62.0: ON by default for general clinics, no gate."
   },
   {
     "key": "dental.referrer_portal",
@@ -4204,13 +4208,8 @@ export const FLAG_CATALOGUE = [
     "dependsOn": [],
     "launchLocked": false,
     "gate": null,
-    "orgScope": {
-      "packs": [
-        "pack_physio"
-      ]
-    },
     "keyPattern": false,
-    "note": "World-class gap T05 (contracts 1.56.0, wave 0): group sessions (one slot, several patients). Founder default: ON for pack_physio organisations only."
+    "note": "World-class gap T05 (contracts 1.56.0, wave 0): group sessions (one slot, several patients). Founder default: ON for pack_physio organisations only. FC-WC (founder, 4 Dec 2026, relayed by the programme coordinator): \"For the clinic gaps apply them as well for the new features\". Contracts 1.62.0: ON by default for general clinics, no gate. T05: available to every clinic (the physiotherapy pack scope is removed)."
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -4375,6 +4374,7 @@ export const FLAG_KEYS = [
   "dental.insurance_claims",
   "radiology.insurance_claims",
   "clinic.physio_insurance",
+  "clinic.insurance_claims",
   "dental.followup_reminders",
   "pharmacy.followup_reminders",
   "radiology.followup_reminders",
@@ -4617,6 +4617,7 @@ export const FLAGS = {
   DENTAL_INSURANCE_CLAIMS: "dental.insurance_claims",
   RADIOLOGY_INSURANCE_CLAIMS: "radiology.insurance_claims",
   CLINIC_PHYSIO_INSURANCE: "clinic.physio_insurance",
+  CLINIC_INSURANCE_CLAIMS: "clinic.insurance_claims",
   DENTAL_FOLLOWUP_REMINDERS: "dental.followup_reminders",
   PHARMACY_FOLLOWUP_REMINDERS: "pharmacy.followup_reminders",
   RADIOLOGY_FOLLOWUP_REMINDERS: "radiology.followup_reminders",

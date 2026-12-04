@@ -11,7 +11,7 @@ const cat = JSON.parse(readFileSync(new URL("../flags/catalogue.json", import.me
 const wave0 = cat.flags.filter((f: any) => /World-class gap/.test(f.note ?? ""));
 
 describe("vertical world-class programme 1.56.0, wave 0 (additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(56|57|58|59|60|61)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(56|57|58|59|60|61|62)\.\d+$/); });
 
   it("Nurse and Physio flags in the Clinic are scoped to NURSE-edition or pack_physio organisations, OFF for general clinics and for missing context", () => {
     const opts = { ctxNurse: { edition: "NURSE" }, ctxPhysio: { packs: ["pack_physio"] }, ctxGeneral: { edition: "CLINIC", packs: [] as string[] } };
@@ -19,8 +19,7 @@ describe("vertical world-class programme 1.56.0, wave 0 (additive)", () => {
     expect(evaluateFlag(null, "nurse.wound_care", opts.ctxGeneral)).toMatchObject({ enabled: false, reason: "out_of_org_scope", scope: "org" });
     expect(evaluateFlag(null, "clinic.physio_outcomes", opts.ctxPhysio)).toMatchObject({ enabled: true });
     expect(evaluateFlag(null, "clinic.physio_outcomes", opts.ctxNurse)).toMatchObject({ enabled: false, reason: "out_of_org_scope" });
-    expect(evaluateFlag(null, "clinic.group_sessions", opts.ctxGeneral).enabled).toBe(false);
-    expect(evaluateFlag(null, "clinic.group_sessions", {}).enabled).toBe(false); // no context: fail closed
+    expect(evaluateFlag(null, "clinic.group_sessions", opts.ctxGeneral).enabled).toBe(true); // 1.62.0 FC-WC: T05 reaches every clinic
     expect(evaluateFlag(null, "clinic.field_offline", opts.ctxNurse).enabled).toBe(true);
     expect(evaluateFlag(null, "clinic.field_offline", opts.ctxPhysio).enabled).toBe(true);
     expect(evaluateFlag(null, "clinic.field_offline", opts.ctxGeneral).enabled).toBe(false);
@@ -33,16 +32,18 @@ describe("vertical world-class programme 1.56.0, wave 0 (additive)", () => {
 
   it("founder defaults: Dental, Radiology and Pharmacy features ON; human gates, clinical AI and the general-clinic side of clinic-affecting rows OFF", () => {
     for (const k of ["dental.online_booking", "radiology.structured_reporting", "pharmacy.serial_scan", "pharmacy.delivery", "dental.digital_forms", "radiology.insurance_claims"]) expect(evaluateFlag(null, k).enabled, k).toBe(true);
-    for (const k of ["radiology.teleradiology", "pharmacy.storefront", "radiology.edge_gateway", "dental.dictation", "radiology.dictation", "nurse.dictation", "clinic.physio_dictation",
-      "clinic.digital_forms", "clinic.feedback", "clinic.credential_alerts", "clinic.data_requests"]) expect(evaluateFlag(null, k, { edition: "NURSE", packs: ["pack_physio"] }).enabled, k).toBe(false);
+    for (const k of ["radiology.teleradiology", "pharmacy.storefront", "radiology.edge_gateway", "dental.dictation", "radiology.dictation", "nurse.dictation", "clinic.physio_dictation"]) expect(evaluateFlag(null, k, { edition: "NURSE", packs: ["pack_physio"] }).enabled, k).toBe(false);
+    // 1.62.0 FC-WC (founder): the general-clinic side of the clinic-affecting rows is ON
+    for (const k of ["clinic.digital_forms", "clinic.feedback", "clinic.credential_alerts", "clinic.data_requests"]) expect(evaluateFlag(null, k, { edition: "CLINIC", packs: [] }).enabled, k).toBe(true);
   });
 
   it("every wave 0 flag is catalogued with its gap row, nurse.* keep the NURSE edition, no key touches a safety control, and none is about live payments, controlled drugs, eRx validity or tax", () => {
-    expect(wave0.length).toBe(95);
+    expect(wave0.length).toBe(96); // 95 in 1.56.0 + clinic.insurance_claims (1.62.0, S06 for general clinics)
     for (const f of wave0) {
       expect(f.note, f.key).toMatch(/World-class gap [SDRPNT]\d\d/);
       if (f.key.startsWith("nurse.")) { expect(f.edition, f.key).toBe("NURSE"); expect(f.orgScope, f.key).toEqual({ editions: ["NURSE"] }); }
-      if (f.key.startsWith("clinic.physio_") || f.key === "clinic.group_sessions") expect(f.orgScope?.packs, f.key).toEqual(["pack_physio"]);
+      if (f.key.startsWith("clinic.physio_")) expect(f.orgScope?.packs, f.key).toEqual(["pack_physio"]);
+      if (f.key === "clinic.group_sessions") expect(f.orgScope, f.key).toBeUndefined(); // 1.62.0 FC-WC: every clinic
       expect(f.key, f.key).not.toMatch(/pay|controlled|erx|tax|eta|zatca/);
     }
     expect(FLAG_CATALOGUE.find((f) => f.key === "clinic.field_offline")).toMatchObject({ orgScope: { editions: ["NURSE"], packs: ["pack_physio"] } });

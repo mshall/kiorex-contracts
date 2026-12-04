@@ -83,6 +83,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "kiorex.vertical_grant_verify",
       // 1.59.0 wave 2: Kiorex consumes the six vertical events
       "kiorex.vertical_events",
+      // 1.62.0 FC-WC: S06 for general clinics
+      "clinic.insurance_claims",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -137,7 +139,7 @@ describe("flag catalogue (KX-08 §09)", () => {
       // 1.20.0 Kiorly Dental
       "dental.enabled", "dental.marketplace", "dental.imaging", "dental.messaging", "dental.erx_handoff", "dental.patient_app", "dental.ai",
       // 1.56.0 wave 0: human gates, clinical AI, integration validation, and the general-clinic side of clinic-affecting rows (founder list)
-      "clinic.digital_forms", "clinic.feedback", "clinic.credential_alerts", "clinic.data_requests", "dental.dictation", "radiology.dictation", "nurse.dictation", "clinic.physio_dictation", "radiology.edge_gateway", "radiology.teleradiology", "pharmacy.storefront",
+      "dental.dictation", "radiology.dictation", "nurse.dictation", "clinic.physio_dictation", "radiology.edge_gateway", "radiology.teleradiology", "pharmacy.storefront",
     ].sort());
   });
 });
