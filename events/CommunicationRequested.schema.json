@@ -184,7 +184,8 @@
             "INVOICE",
             "ALERT",
             "CONVERSATION",
-            "ACCOUNT"
+            "ACCOUNT",
+            "SURVEY"
           ]
         },
         "deepLinkRef": {

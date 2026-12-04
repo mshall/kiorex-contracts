@@ -1266,7 +1266,8 @@
                   "INVOICE",
                   "ALERT",
                   "CONVERSATION",
-                  "ACCOUNT"
+                  "ACCOUNT",
+                  "SURVEY"
                 ]
               },
               "ref": {

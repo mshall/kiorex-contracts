@@ -234,7 +234,7 @@ export interface components {
             };
             deepLink?: {
                 /** @enum {unknown} */
-                kind: "NONE" | "APPOINTMENT" | "RESULT" | "REPORT" | "ORDER" | "PRESCRIPTION" | "INVOICE" | "ALERT" | "CONVERSATION" | "ACCOUNT";
+                kind: "NONE" | "APPOINTMENT" | "RESULT" | "REPORT" | "ORDER" | "PRESCRIPTION" | "INVOICE" | "ALERT" | "CONVERSATION" | "ACCOUNT" | "SURVEY";
                 /** @description Opaque id; the app resolves it after sign-in. */
                 ref?: string;
             };

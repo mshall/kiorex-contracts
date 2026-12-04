@@ -2,6 +2,14 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.61.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Review invitations can open the survey in hub-primary mode (Pharmacy follow-up, wave 2). Nothing removed or renamed; an invitation without a link renders as before.
+
+### Added
+- Deep-link kind `SURVEY` (`deepLink.ref` = opaque signed survey token).
+- `REVIEW_INVITATION` template (`<prefix>.review_invitation`): optional `link` variable (`linkToken`). The hub renders it as `<survey base><token>`; when a request carries `deepLink {kind: SURVEY, ref}` and no `link`, the hub uses the ref. Without a configured https base the link is left out and the wording stays link-free (a message never carries a bare token).
+
 ## 1.60.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Hub templates for Kiorly Radiology and Kiorly Pharmacy (wave 2). The hub already registers every catalogue template under every product prefix, with one product-neutral wording per purpose (the organisation is a variable); the purpose table did not list these products, so `templateKeyFor` returned nothing and their sends fell back to TEMPLATE_UNKNOWN. Nothing removed or renamed; Dental's keys and wording are unchanged.

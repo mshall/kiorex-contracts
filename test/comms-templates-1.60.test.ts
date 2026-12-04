@@ -4,7 +4,7 @@ import { COMMS_TEMPLATE_CATALOGUE, CONTRACTS_VERSION, checkTemplateVariables, te
 // 1.60.0: Radiology and Pharmacy get the hub templates Dental already uses (one product-neutral wording per purpose, the organisation as a variable; the hub registers
 // `<prefix>.<template>` for every product). Before, templateKeyFor returned undefined for them, so their sends fell back to TEMPLATE_UNKNOWN.
 describe("1.60.0 hub templates for Radiology and Pharmacy", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(60)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(60|61)\.\d+$/); });
   it("Radiology: waitlist offer, recall reminder and review invitation", () => {
     expect(templateKeyFor("kiorly-radiology", "WAITLIST_OFFER")).toBe("radiology.waitlist_offer");
     expect(templateKeyFor("kiorly-radiology", "RECALL_REMINDER")).toBe("radiology.recall_reminder");
@@ -19,6 +19,6 @@ describe("1.60.0 hub templates for Radiology and Pharmacy", () => {
   });
   it("Dental keeps its keys and every template stays purpose-only (organisation, dates, times; no patient data)", () => {
     for (const p of ["WAITLIST_OFFER", "RECALL_REMINDER", "REVIEW_INVITATION"]) expect(templateKeyFor("kiorly-dental", p)).toBe(`dental.${COMMS_TEMPLATE_CATALOGUE.find((t) => t.purpose === p)!.template}`);
-    for (const p of ["WAITLIST_OFFER", "RECALL_REMINDER", "REVIEW_INVITATION"]) for (const v of Object.values(COMMS_TEMPLATE_CATALOGUE.find((t) => t.purpose === p)!.variables)) expect(["orgName", "date", "time"]).toContain(v);
+    for (const p of ["WAITLIST_OFFER", "RECALL_REMINDER", "REVIEW_INVITATION"]) for (const v of Object.values(COMMS_TEMPLATE_CATALOGUE.find((t) => t.purpose === p)!.variables)) expect(["orgName", "date", "time", "linkToken"]).toContain(v); // 1.61.0: the review invitation may carry a signed survey link
   });
 });

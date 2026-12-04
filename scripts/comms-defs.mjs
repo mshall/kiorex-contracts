@@ -87,7 +87,7 @@ export const COMMS_ACCEPT_STATUSES = ["ACCEPTED", "SCHEDULED", "SUPPRESSED", "DU
 export const COMMS_STATES = ["ACCEPTED", "SCHEDULED", "IN_PROGRESS", "SENT", "DELIVERED", "READ", "FAILED", "SUPPRESSED", "CANCELLED", "EXPIRED"];
 export const COMMS_CONSENT_BASES = ["TRANSACTIONAL", "OPTED_IN", "SECURITY", "SAFETY", "LEGAL_OBLIGATION"];
 export const COMMS_RECIPIENT_KINDS = ["PATIENT", "GUARDIAN", "FAMILY_MEMBER", "STAFF", "EXTERNAL_CLINICIAN", "PROSPECT", "SUPPLIER"];
-export const COMMS_DEEP_LINK_KINDS = ["NONE", "APPOINTMENT", "RESULT", "REPORT", "ORDER", "PRESCRIPTION", "INVOICE", "ALERT", "CONVERSATION", "ACCOUNT"];
+export const COMMS_DEEP_LINK_KINDS = ["NONE", "APPOINTMENT", "RESULT", "REPORT", "ORDER", "PRESCRIPTION", "INVOICE", "ALERT", "CONVERSATION", "ACCOUNT", "SURVEY"]; // SURVEY (1.61.0): ref = opaque signed survey token; the hub puts it in the review invitation link
 export const COMMS_OPT_OUT_SOURCES = ["STOP_KEYWORD", "UNSUBSCRIBE_LINK", "BOUNCE", "COMPLAINT", "PRODUCT", "OPS"];
 export const COMMS_OPT_OUT_SCOPES = ["MARKETING", "ALL_NON_ESSENTIAL"];
 export const COMMS_HEADERS = {
@@ -137,7 +137,7 @@ export const COMMS_TEMPLATE_CATALOGUE = [
   { purpose: "REPORT_DELIVERY", template: "report_delivery", variables: { org: "orgName", date: "date" }, required: ["org"] },
   { purpose: "RECALL_REMINDER", template: "recall_reminder", variables: ORG, required: ["org"] },
   { purpose: "FAMILY_UPDATE", template: "family_update", variables: { org: "orgName", date: "date", time: "time" }, required: ["org"] },
-  { purpose: "REVIEW_INVITATION", template: "review_invitation", variables: ORG, required: ["org"] },
+  { purpose: "REVIEW_INVITATION", template: "review_invitation", variables: { org: "orgName", link: "linkToken" }, required: ["org"] }, // 1.61.0: optional survey link (signed token, or deepLink SURVEY); without it the wording is unchanged
   { purpose: "SUPPLIER_ORDER", template: "supplier_order", variables: { org: "orgName", reference: "reference", link: "linkToken", date: "date" }, required: ["org", "reference"] }, // 1.43.0: optional signed order link (supplier-link.ts) and requested delivery date
 ];
 

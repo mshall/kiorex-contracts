@@ -676,7 +676,8 @@ export const COMMS_DEEP_LINK_KINDS = [
   "INVOICE",
   "ALERT",
   "CONVERSATION",
-  "ACCOUNT"
+  "ACCOUNT",
+  "SURVEY"
 ] as const;
 
 export const COMMS_OPT_OUT_SOURCES = [
@@ -962,7 +963,8 @@ export const COMMS_TEMPLATE_CATALOGUE = [
     "purpose": "REVIEW_INVITATION",
     "template": "review_invitation",
     "variables": {
-      "org": "orgName"
+      "org": "orgName",
+      "link": "linkToken"
     },
     "required": [
       "org"
@@ -1345,7 +1347,8 @@ export const COMMUNICATION_REQUEST_SCHEMA = {
             "INVOICE",
             "ALERT",
             "CONVERSATION",
-            "ACCOUNT"
+            "ACCOUNT",
+            "SURVEY"
           ]
         },
         "ref": {
