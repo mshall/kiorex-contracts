@@ -240,6 +240,13 @@ export interface components {
             /** @enum {unknown} */
             verificationSource?: "FIXTURE" | "SIMULATED" | "PRODUCTION" | "HUMAN";
             dueAt?: string | null;
+            /** @description 1.78.0: tasks that must be VERIFIED first (a credential waits for its evidence documents). */
+            dependsOn?: string[];
+            /**
+             * Format: date
+             * @description 1.78.0: expiry of the verified credential; a past date can never be recorded as current.
+             */
+            expiresOn?: string | null;
         };
         /** @description One activation gate for one scope (partial activation per branch, service or professional). Never open on FIXTURE or SIMULATED verification for MARKETPLACE_PARTICIPATION or REGULATED_CLINICAL. */
         ActivationGate: {
@@ -257,12 +264,36 @@ export interface components {
             /** Format: date-time */
             evaluatedAt: string;
         };
+        /** @description 1.78.0: the server-side activation decision of an application: risk, unmet mandatory requirements, restricted capabilities and the five gates with reason codes. */
+        ActivationDecision: {
+            applicationId: string;
+            risk: {
+                /** @enum {unknown} */
+                tier: "LOW" | "MEDIUM" | "HIGH" | "BLOCK";
+                reasons: string[];
+                forceManualReview: boolean;
+            };
+            unmetMandatory: string[];
+            restrictedCapabilities?: string[];
+            gates: components["schemas"]["ActivationGate"][];
+        };
         /** @description One provider's application, driven by the engine's transition(). Idempotent creation (Idempotency-Key). Mode D groups are a parent with child applications per branch or vertical. */
         ProviderApplication: {
             applicationId: string;
             /** @description ISO 3166-1 alpha-2 market; a provider belongs to its market for life. */
             market: string;
+            /** @description 1.78.0: up to 255 (the engine composes one version per policy layer used). */
             policyPackVersion: string;
+            /** @description 1.78.0: the organisation the application belongs to (on the signed product API, always the authenticated organisation). */
+            orgRef?: string;
+            /** @description 1.78.0: optimistic-concurrency revision of the application. */
+            revision?: number;
+            /** @description 1.78.0: when a stalled application expires. */
+            expiresAt?: string | null;
+            /** @description 1.78.0: Kiorex-held risk signals (never partner input). */
+            riskSignals?: string[];
+            /** @description 1.78.0: capabilities restricted because a credential lapsed (OB-18). */
+            restrictedCapabilities?: string[];
             verticals: ("CLINIC" | "NURSE" | "PHYSIO" | "PHARMACY" | "LAB" | "RADIOLOGY" | "DENTAL")[];
             /** @enum {unknown} */
             organizationType: "INDEPENDENT_PROFESSIONAL" | "SINGLE_BRANCH" | "MULTI_BRANCH" | "MULTI_VERTICAL" | "ENTERPRISE_GROUP" | "HOSPITAL" | "DEPARTMENT" | "FRANCHISE";
@@ -351,7 +382,16 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description IDEMPOTENCY_KEY_REUSED: same key, different body */
+            /** @description Signature missing or wrong */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different body) or APPLICATION_ALREADY_OPEN (one open application per organisation, market and vertical set) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -491,13 +531,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Gates per scope */
+            /** @description 1.78.0: the activation decision (risk, unmet requirements, restricted capabilities, gates per scope) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ActivationGate"][];
+                    "application/json": components["schemas"]["ActivationDecision"];
                 };
             };
         };

@@ -117,19 +117,35 @@ export const DOMAIN = {
       taskKey: { type: "string", pattern: "^[a-z][a-z0-9_]{1,60}$" }, kind: { enum: ["DOCUMENT", "CREDENTIAL", "AGREEMENT", "KYC", "KYB", "PAYMENT", "PROVISIONING", "TRAINING"] },
       status: { enum: TASK_STATUSES }, required: { type: "boolean" }, evidenceRefs: { type: "array", maxItems: 20, items: { type: "string", minLength: 1, maxLength: 200 } },
       verificationSource: { enum: VERIFICATION_SOURCES }, dueAt: { anyOf: [TS, { type: "null" }] },
+      dependsOn: { type: "array", maxItems: 20, items: { type: "string", pattern: "^[a-z][a-z0-9_]{1,60}$" }, description: "1.78.0: tasks that must be VERIFIED first (a credential waits for its evidence documents)." },
+      expiresOn: { type: ["string", "null"], format: "date", description: "1.78.0: expiry of the verified credential; a past date can never be recorded as current." },
     } },
   ActivationGate: { type: "object", additionalProperties: false, required: ["gate", "scope", "open", "evaluatedAt"],
     description: "One activation gate for one scope (partial activation per branch, service or professional). Never open on FIXTURE or SIMULATED verification for MARKETPLACE_PARTICIPATION or REGULATED_CLINICAL.",
     properties: {
       gate: { enum: ACTIVATION_GATES }, scope: SCOPE, open: { type: "boolean" },
       blockedBy: { type: "array", maxItems: 30, items: { type: "string", pattern: "^[A-Z][A-Z0-9_]{2,60}$" } },
-      policyPackVersion: { type: "string", maxLength: 60 }, evaluatedAt: TS,
+      policyPackVersion: { type: "string", maxLength: 255 }, evaluatedAt: TS,
+    } },
+  ActivationDecision: { type: "object", additionalProperties: false, required: ["applicationId", "risk", "unmetMandatory", "gates"],
+    description: "1.78.0: the server-side activation decision of an application: risk, unmet mandatory requirements, restricted capabilities and the five gates with reason codes.",
+    properties: {
+      applicationId: ID("pap"),
+      risk: { type: "object", additionalProperties: false, required: ["tier", "reasons", "forceManualReview"], properties: { tier: { enum: RISK_TIERS }, reasons: { type: "array", items: { type: "string", maxLength: 80 } }, forceManualReview: { type: "boolean" } } },
+      unmetMandatory: { type: "array", maxItems: 100, items: { type: "string", maxLength: 80 } },
+      restrictedCapabilities: { type: "array", maxItems: 50, items: { type: "string", maxLength: 80 } },
+      gates: { type: "array", minItems: 1, items: { $ref: "#/$defs/ActivationGate" } },
     } },
   ProviderApplication: { type: "object", additionalProperties: false,
     required: ["applicationId", "market", "policyPackVersion", "verticals", "organizationType", "operatingMode", "status", "verificationMode", "tasks", "createdAt", "updatedAt"],
     description: "One provider's application, driven by the engine's transition(). Idempotent creation (Idempotency-Key). Mode D groups are a parent with child applications per branch or vertical.",
     properties: {
-      applicationId: ID("pap"), market: MARKET, policyPackVersion: { type: "string", minLength: 1, maxLength: 60 },
+      applicationId: ID("pap"), market: MARKET, policyPackVersion: { type: "string", minLength: 1, maxLength: 255, description: "1.78.0: up to 255 (the engine composes one version per policy layer used)." },
+      orgRef: { type: "string", minLength: 1, maxLength: 128, description: "1.78.0: the organisation the application belongs to (on the signed product API, always the authenticated organisation)." },
+      revision: { type: "integer", minimum: 0, description: "1.78.0: optimistic-concurrency revision of the application." },
+      expiresAt: { anyOf: [TS, { type: "null" }], description: "1.78.0: when a stalled application expires." },
+      riskSignals: { type: "array", maxItems: 20, items: { type: "string", pattern: "^[A-Z][A-Z0-9_]{2,60}$" }, description: "1.78.0: Kiorex-held risk signals (never partner input)." },
+      restrictedCapabilities: { type: "array", maxItems: 50, items: { type: "string", maxLength: 80 }, description: "1.78.0: capabilities restricted because a credential lapsed (OB-18)." },
       verticals: { type: "array", minItems: 1, uniqueItems: true, items: { enum: VERTICALS } },
       organizationType: { enum: ORGANIZATION_TYPES }, operatingMode: { enum: OPERATING_MODES },
       status: { enum: APPLICATION_STATUSES }, verificationMode: { enum: VERIFICATION_MODES },
@@ -159,13 +175,14 @@ const toOpenapi = (s) => JSON.parse(JSON.stringify(s).replace(/#\/\$defs\//g, "#
 export const OPENAPI = {
   openapi: "3.1.0",
   info: { title: "Kiorex provider onboarding API", version: "1.0.0", description: "Provider applications (contracts 1.72.0). Creation is idempotent per Idempotency-Key (a replay answers the first result, a different body with the same key is 409). Status moves only through the engine's transitions; activation gates are computed server-side and fixture or simulated verification never opens a regulated or marketplace gate." },
-  servers: [{ url: "/api/v1" }],
+  servers: [{ url: "/api/v1/partners/v1", description: "1.78.0: product-facing, signed. Every request carries the Kiorly request signature (X-Kiorly-Client-Key, -Timestamp, -Nonce, -Signature) and X-Kiorly-Org-Ref; the organisation is ALWAYS the authenticated one, never a body field." }],
+  security: [{ KiorlySignedRequest: [] }],
   paths: {
     "/provider-applications": {
       post: { operationId: "createProviderApplication", summary: "Create (or replay) an application",
         parameters: [{ name: "Idempotency-Key", in: "header", required: true, schema: { type: "string", minLength: 8, maxLength: 128 } }],
         requestBody: { required: true, content: { "application/json": { schema: ref("CreateProviderApplication") } } },
-        responses: { 201: ok("Created", ref("ProviderApplication")), 200: ok("Replay of the same key", ref("ProviderApplication")), 400: err("Invalid"), 409: err("IDEMPOTENCY_KEY_REUSED: same key, different body"), 422: err("MARKET_NOT_SUPPORTED: no policy pack for the market (fails closed)") } },
+        responses: { 201: ok("Created", ref("ProviderApplication")), 200: ok("Replay of the same key", ref("ProviderApplication")), 400: err("Invalid"), 401: err("Signature missing or wrong"), 409: err("IDEMPOTENCY_KEY_REUSED (same key, different body) or APPLICATION_ALREADY_OPEN (one open application per organisation, market and vertical set)"), 422: err("MARKET_NOT_SUPPORTED: no policy pack for the market (fails closed)") } },
     },
     "/provider-applications/{applicationId}": {
       get: { operationId: "getProviderApplication", parameters: [{ name: "applicationId", in: "path", required: true, schema: { type: "string" } }], responses: { 200: ok("The application", ref("ProviderApplication")), 404: err("Not found") } },
@@ -179,7 +196,7 @@ export const OPENAPI = {
         responses: { 200: ok("Evidence attached; the task waits for verification", ref("ProviderApplication")), 404: err("Unknown task"), 409: err("TASK_CLOSED") } },
     },
     "/provider-applications/{applicationId}/activation-gates": {
-      get: { operationId: "getProviderActivationGates", parameters: [{ name: "applicationId", in: "path", required: true, schema: { type: "string" } }], responses: { 200: ok("Gates per scope", { type: "array", items: ref("ActivationGate") }) } },
+      get: { operationId: "getProviderActivationGates", parameters: [{ name: "applicationId", in: "path", required: true, schema: { type: "string" } }], responses: { 200: ok("1.78.0: the activation decision (risk, unmet requirements, restricted capabilities, gates per scope)", ref("ActivationDecision")) } },
     },
   },
   components: {
@@ -190,6 +207,7 @@ export const OPENAPI = {
           parentApplicationId: { type: ["string", "null"], maxLength: 128 }, partnerConnectionId: { type: ["string", "null"], maxLength: 128 } } },
       Problem: PROBLEM,
     },
+    securitySchemes: { KiorlySignedRequest: { type: "apiKey", in: "header", name: "X-Kiorly-Client-Key", description: "Kiorly request signature (contracts signKiorlyRequest) with X-Kiorly-Org-Ref naming the organisation." } },
   },
 };
 

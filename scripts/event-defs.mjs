@@ -340,7 +340,7 @@ const PROVIDER_ONBOARDING_EVENTS = [
   { type: "ProviderApplicationStatusChanged", aggregateType: "ProviderApplication",
     desc: "A provider application moved between engine states (submitted, waiting for documents, manual review, ready for activation, activated, rejected, expired...).",
     props: { applicationId: ID, market: MARKET, verticals: { type: "array", minItems: 1, items: { enum: ["CLINIC", "NURSE", "PHYSIO", "PHARMACY", "LAB", "RADIOLOGY", "DENTAL"] } }, from: { enum: PO_STATUSES }, to: { enum: PO_STATUSES },
-      reasonCode: { type: "string", pattern: "^[A-Z][A-Z0-9_]{2,60}$" }, verificationMode: { enum: ["FIXTURE", "SIMULATED", "PRODUCTION"] }, policyPackVersion: { type: "string", maxLength: 60 }, parentApplicationId: ID, at: TS },
+      reasonCode: { type: "string", pattern: "^[A-Z][A-Z0-9_]{2,60}$" }, verificationMode: { enum: ["FIXTURE", "SIMULATED", "PRODUCTION"] }, policyPackVersion: { type: "string", maxLength: 255 }, parentApplicationId: ID, at: TS },
     req: ["applicationId", "market", "to", "verificationMode", "at"],
     ex: { applicationId: "pap_01JG2A0001", market: "EG", verticals: ["PHARMACY"], from: "SUBMITTED", to: "AWAITING_MANUAL_REVIEW", reasonCode: "FIXTURE_VERIFICATION", verificationMode: "FIXTURE", policyPackVersion: "eg-provider-onboarding-1.0.0", at: "2027-03-04T09:12:44.000Z" } },
   { type: "ProviderCredentialStatusChanged", aggregateType: "ProviderCredential",

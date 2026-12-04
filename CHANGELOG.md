@@ -11,6 +11,20 @@ Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, t
 
 
 
+
+## 1.78.0 (minor; additive except one draft-API reshape, see below; registry publish deferred, consumers use the vendored tarball)
+
+The onboarding API now matches what the platform serves (five mismatches found by the Clinic's signed client against 1.72.0).
+
+### Added
+- `ProviderApplication`: `orgRef`, `revision`, `expiresAt`, `riskSignals`, `restrictedCapabilities`; `ApplicationTask`: `dependsOn`, `expiresOn`.
+- `ActivationDecision` (applicationId, risk, unmetMandatory, restrictedCapabilities, gates).
+- OpenAPI: the product-facing base path `/api/v1/partners/v1`, signed with the Kiorly request signature and `X-Kiorly-Org-Ref`; the organisation is always the authenticated one (CreateProviderApplication has no orgRef). Ops routes are not part of this contract.
+
+### Changed
+- `policyPackVersion` max length 60 → 255 on ProviderApplication, ActivationGate and the ProviderApplicationStatusChanged event (the engine composes one version per policy layer). Widening only.
+- **Draft API reshape (no released consumers)**: `GET /provider-applications/{applicationId}/activation-gates` answers the `ActivationDecision` object instead of a bare `ActivationGate[]`.
+
 ## 1.77.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 ### Added

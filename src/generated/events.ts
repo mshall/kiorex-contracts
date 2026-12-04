@@ -16780,7 +16780,7 @@ export const EVENT_SCHEMAS = {
           },
           "policyPackVersion": {
             "type": "string",
-            "maxLength": 60
+            "maxLength": 255
           },
           "parentApplicationId": {
             "type": "string",
