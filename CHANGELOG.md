@@ -2,6 +2,11 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.64.1 (patch, documentation only)
+
+### Fixed
+- The 1.64.0 note wrongly called the 1.63.0 survey link superseded. It is the design: products sign sv1 tokens and send REVIEW_INVITATION with the SURVEY link, and Kiorex's `/survey/:token` is the one review form (kiorex-reviews). No schema, flag or helper changed; nothing was removed.
+
 ## 1.64.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 One consistent switch per product for emitting the six cross-product vertical events to Kiorex. Nothing removed or renamed.
