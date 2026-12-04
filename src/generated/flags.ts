@@ -4395,6 +4395,91 @@ export const FLAG_CATALOGUE = [
     "gate": null,
     "keyPattern": false,
     "note": "World-class gap T05 (contracts 1.56.0, wave 0): group sessions (one slot, several patients). Founder default: ON for pack_physio organisations only. FC-WC (founder, 4 Dec 2026, relayed by the programme coordinator): \"For the clinic gaps apply them as well for the new features\". Contracts 1.62.0: ON by default for general clinics, no gate. T05: available to every clinic (the physiotherapy pack scope is removed)."
+  },
+  {
+    "key": "clinic.branch_hours_v2",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Branch opening hours use the current schedule editor; existing hours and bookings unchanged",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder-approved Clinic modification (CM list, 4 Dec 2026): OFF until the founder enables it per organisation through a Kiorex snapshot with the gate recorded; a Module flag cannot be OFF by default in this contract, so it is launch-locked",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Clinic modification CM03 (contracts 1.71.0): founder-approved, default OFF"
+  },
+  {
+    "key": "clinic.patient_profile_v2",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "The current patient profile layout; every stored field stays readable",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder-approved Clinic modification (CM list, 4 Dec 2026): OFF until the founder enables it per organisation through a Kiorex snapshot with the gate recorded; a Module flag cannot be OFF by default in this contract, so it is launch-locked",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Clinic modification CM04 (contracts 1.71.0): founder-approved, default OFF"
+  },
+  {
+    "key": "clinic.insurance_v2",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "The current insurance and payer screens; existing claims and contract prices unchanged",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder-approved Clinic modification (CM list, 4 Dec 2026): OFF until the founder enables it per organisation through a Kiorex snapshot with the gate recorded; a Module flag cannot be OFF by default in this contract, so it is launch-locked",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Clinic modification CM06 (contracts 1.71.0): founder-approved, default OFF"
+  },
+  {
+    "key": "clinic.invoice_lifecycle",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Invoices keep the current statuses and actions; issued invoices unchanged",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder-approved Clinic modification (CM list, 4 Dec 2026): OFF until the founder enables it per organisation through a Kiorex snapshot with the gate recorded; a Module flag cannot be OFF by default in this contract, so it is launch-locked",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Clinic modification CM07 (contracts 1.71.0): founder-approved, default OFF"
+  },
+  {
+    "key": "clinic.accountant_export",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "No accountant export; finance reports and existing exports unchanged",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder-approved Clinic modification (CM list, 4 Dec 2026): OFF until the founder enables it per organisation through a Kiorex snapshot with the gate recorded; a Module flag cannot be OFF by default in this contract, so it is launch-locked",
+    "gateIds": [],
+    "keyPattern": false,
+    "note": "Clinic modification CM10 (contracts 1.71.0): founder-approved, default OFF"
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -4647,7 +4732,12 @@ export const FLAG_KEYS = [
   "nurse.procedure_checklists",
   "clinic.physio_outcomes",
   "clinic.physio_hep_app",
-  "clinic.group_sessions"
+  "clinic.group_sessions",
+  "clinic.branch_hours_v2",
+  "clinic.patient_profile_v2",
+  "clinic.insurance_v2",
+  "clinic.invoice_lifecycle",
+  "clinic.accountant_export"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -4901,6 +4991,11 @@ export const FLAGS = {
   CLINIC_PHYSIO_OUTCOMES: "clinic.physio_outcomes",
   CLINIC_PHYSIO_HEP_APP: "clinic.physio_hep_app",
   CLINIC_GROUP_SESSIONS: "clinic.group_sessions",
+  CLINIC_BRANCH_HOURS_V2: "clinic.branch_hours_v2",
+  CLINIC_PATIENT_PROFILE_V2: "clinic.patient_profile_v2",
+  CLINIC_INSURANCE_V2: "clinic.insurance_v2",
+  CLINIC_INVOICE_LIFECYCLE: "clinic.invoice_lifecycle",
+  CLINIC_ACCOUNTANT_EXPORT: "clinic.accountant_export",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */

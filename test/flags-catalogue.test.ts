@@ -93,6 +93,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "kiorex.patient_reliability", "kiorex.valued_patient_badge", "kiorex.reliability_deposit_rule",
       // 1.67.0: the patient feedback engine and its optional AI moderation adapter (OFF)
       "kiorex.patient_feedback", "kiorex.review_ai_moderation",
+      // 1.71.0: founder-approved Clinic modifications (CM03, CM04, CM06, CM07, CM10), default OFF
+      "clinic.branch_hours_v2", "clinic.patient_profile_v2", "clinic.insurance_v2", "clinic.invoice_lifecycle", "clinic.accountant_export",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -144,6 +146,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "pharmacy.kiorly_pay",
       "clinic.kiorly_pay_gateway", "clinic.session_plans",
       // 1.13.2 (Kiorly Pay screens, funds-flow sign-off)
+      // 1.71.0: Clinic modifications CM03/04/06/07/10, OFF until the founder enables them
+      "clinic.branch_hours_v2", "clinic.patient_profile_v2", "clinic.insurance_v2", "clinic.invoice_lifecycle", "clinic.accountant_export",
       // 1.70.1: every AI-class flag is launch-locked OFF (founder rule: clinical AI OFF; verification report 4 Dec 2026)
       "ai_assistant", "clinic.ai_scribe", "clinic.no_show_risk", "pharmacy.forecasting", "patients.voice_draft", "patients.id_ocr_draft", "kiorex.review_ai_moderation",
       "clinic.pay_collections",

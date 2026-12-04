@@ -17,7 +17,7 @@ const NEW: Record<string, [string, string, string]> = {
 const walk = (o: unknown, f: (k: string, v: unknown) => void): void => { if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) { f(k, v); walk(v, f); } };
 
 describe("1.57.0 verticals patient-side reads", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(57|58|59|60|61|62|63|64|65|66|67|68|69|70)\.\d+$/); expect(api.info.version).toMatch(/^0\.[234]\.0$/); }); // 0.4.0: the 1.67.0 ratings callback // 0.3.0 adds the 1.63.0 survey callback
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(57|58|59|60|61|62|63|64|65|66|67|68|69|70|71)\.\d+$/); expect(api.info.version).toMatch(/^0\.[234]\.0$/); }); // 0.4.0: the 1.67.0 ratings callback // 0.3.0 adds the 1.63.0 survey callback
   it("every new route exists with its operation id, draft status, flag, organisation header and 403", () => {
     for (const [path, [m, id, flag]] of Object.entries(NEW)) {
       const o = api.paths[path]?.[m];

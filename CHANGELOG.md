@@ -6,6 +6,15 @@ Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, t
 
 
 
+
+## 1.71.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Flags for the founder-approved Clinic modifications. Nothing removed or renamed.
+
+### Added
+- `clinic.branch_hours_v2` (CM03), `clinic.patient_profile_v2` (CM04), `clinic.insurance_v2` (CM06), `clinic.invoice_lifecycle` (CM07), `clinic.accountant_export` (CM10): product kiorly-clinic, scopes global/market/org, no dependencies, **default OFF**.
+- They are class `Launch-locked` rather than `Module`: in this contract only a launch-locked flag evaluates OFF with no snapshot (every other class defaults ON). The founder enables each per organisation through a Kiorex snapshot with the gate recorded; an org or market OFF still wins.
+
 ## 1.70.1 (patch; registry publish deferred, consumers use the vendored tarball)
 
 AI features never default ON (founder rule: clinical AI is OFF; verification report 4 Dec 2026).
