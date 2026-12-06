@@ -4703,6 +4703,39 @@ export const FLAG_CATALOGUE = [
     "gateIds": [],
     "keyPattern": false,
     "note": "Provider onboarding OB-35 (contracts 1.77.0): AI class, launch-locked OFF; clinical AI stays OFF"
+  },
+  {
+    "key": "patients.marketplace_acquisition",
+    "product": "kiorly-clinic",
+    "scopes": [
+      "global",
+      "market",
+      "org"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "No automated Kiorex marketplace invitations after Kiorly registration; Mode A/B behaviour only; staff registration and care unaffected",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "ADR-110: Egypt counsel (PDPL/e-comms) + 18-provider pilot approval + MessagingHub templates approved (NEEDS_HUMAN)",
+    "keyPattern": false,
+    "note": "Consent-based patient marketplace acquisition (ADR-110). Default OFF. Never auto-creates Kiorex accounts. Distinct from patients.whatsapp_onboarding (clinic self-registration)."
+  },
+  {
+    "key": "kiorex.patient_acquisition_activation",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Activation landing and token redeem refuse new starts; existing Kiorex accounts and Health Passport unaffected",
+    "dependsOn": [
+      "patients.marketplace_acquisition"
+    ],
+    "launchLocked": true,
+    "gate": "ADR-110: same counsel + pilot gate as patients.marketplace_acquisition (NEEDS_HUMAN)",
+    "keyPattern": false,
+    "note": "Kiorex-side redeem/activation for Kiorly-originated invitations. OFF until pilot."
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -4973,7 +5006,9 @@ export const FLAG_KEYS = [
   "clinic.credential_events",
   "clinic.org_import_receiver",
   "kiorex.provider_applicant_portal",
-  "kiorex.onboarding_ai_consultant"
+  "kiorex.onboarding_ai_consultant",
+  "patients.marketplace_acquisition",
+  "kiorex.patient_acquisition_activation"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -5245,6 +5280,8 @@ export const FLAGS = {
   CLINIC_ORG_IMPORT_RECEIVER: "clinic.org_import_receiver",
   KIOREX_PROVIDER_APPLICANT_PORTAL: "kiorex.provider_applicant_portal",
   KIOREX_ONBOARDING_AI_CONSULTANT: "kiorex.onboarding_ai_consultant",
+  PATIENTS_MARKETPLACE_ACQUISITION: "patients.marketplace_acquisition",
+  KIOREX_PATIENT_ACQUISITION_ACTIVATION: "kiorex.patient_acquisition_activation",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */
