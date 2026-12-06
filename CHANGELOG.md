@@ -2,15 +2,16 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.79.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
+Consent-based patient marketplace acquisition (ADR-110). Default OFF; never auto-creates Kiorex accounts.
 
+### Added
+- `patients.marketplace_acquisition` (kiorly-clinic, Launch-locked, gate: Egypt counsel + 18-provider pilot + MessagingHub templates — NEEDS_HUMAN). Distinct from `patients.whatsapp_onboarding` (clinic self-registration).
+- `kiorex.patient_acquisition_activation` (kiorex, Launch-locked, depends on `patients.marketplace_acquisition`): activation landing / link-or-activate surface.
 
-
-
-
-
-
-
+### Pack note
+`npm run pack:local` must follow `npm run generate && npm run build`. An earlier Clinic vendor of 1.79.0 shipped `flags/catalogue.json` (271) with a stale `dist` FLAG_CATALOGUE (137, missing orgScope rows). Repack after build before vendoring.
 
 ## 1.78.0 (minor; additive except one draft-API reshape, see below; registry publish deferred, consumers use the vendored tarball)
 
