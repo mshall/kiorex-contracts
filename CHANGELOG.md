@@ -945,3 +945,6 @@ clinics-management `apps/api/openapi/`), control-plane and webhook OpenAPI, even
   the snapshot without `signature` (`signSnapshot`/`verifySnapshot`).
 - PSP webhook: a normalised body + `sandbox-fake` signature are defined; real Paymob/Fawry/InstaPay payloads are adapter-owned.
 - Plan entitlement (rule 4) is not in the snapshot; `evaluateFlag` accepts `ctx.entitled` supplied by `@RequiresEntitlement`.
+
+## 1.80.0
+- ASSISTANT_POLICY budgets: optional costPerTenantDayMinor / costPerFeatureDayMinor / costPerAgentDayMinor (0 = off).
