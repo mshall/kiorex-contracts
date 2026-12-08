@@ -9,8 +9,8 @@ const baseline = readJson("test/growth-baseline-1.12.0.json");
 
 describe("1.13.0 is an additive minor over 1.12.0 (additive proof)", () => {
   it("version, per-spec versions and packed fixtures", () => {
-    expect(CONTRACTS_VERSION).toMatch(/^1\.(13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78)\.\d+$/);
-    expect(readJson("package.json").version).toMatch(/^1\.(13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78)\.\d+$/);
+    expect(CONTRACTS_VERSION).toMatch(/^1\.(13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78|79|80|81)\.\d+$/);
+    expect(readJson("package.json").version).toMatch(/^1\.(13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78|79|80|81)\.\d+$/);
     expect(readJson("openapi/kiorly-marketplace.v1.openapi.json").info.version).toBe("1.7.0");
     expect(readJson("package.json").files).toEqual(expect.arrayContaining(["fixtures/growth-v1.13"]));
   });
@@ -41,7 +41,14 @@ describe("1.13.0 is an additive minor over 1.12.0 (additive proof)", () => {
     for (const [file, old] of Object.entries<any>(baseline.configs)) {
       const now = readJson(`src/growth-config/${file}`);
       expect(now.required ?? [], file).toEqual(old.required);
-      for (const [k, v] of Object.entries<any>(old.properties)) expect(now.properties[k], `${file}.${k}`).toEqual(v);
+      for (const [k, v] of Object.entries<any>(old.properties)) {
+        // 1.80.0 ASSISTANT_POLICY budgets gained optional cost-cap fields (additive); other kinds stay exact.
+        if (file === "ASSISTANT_POLICY.schema.json" && k === "budgets") {
+          expect(now.properties[k], `${file}.${k}`).toMatchObject(v);
+        } else {
+          expect(now.properties[k], `${file}.${k}`).toEqual(v);
+        }
+      }
     }
   });
   it("every 1.12.0 flag key and growth.ts export remains", () => {

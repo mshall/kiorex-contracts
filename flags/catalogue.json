@@ -4713,6 +4713,35 @@
       "gate": "ADR-110: same counsel + pilot gate as patients.marketplace_acquisition (NEEDS_HUMAN)",
       "note": "Kiorex-side redeem/activation for Kiorly-originated invitations. OFF until pilot.",
       "keyPattern": false
+    },
+    {
+      "key": "kiorex.patient_insurance",
+      "product": "kiorex",
+      "scopes": [
+        "global",
+        "market"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "No patient insurance profile, membership CRUD or insurer-brand discovery; existing bookings unaffected",
+      "dependsOn": [],
+      "launchLocked": true,
+      "gate": "Founder: PDPL review for membership identifiers; coverage estimates never shown as payer approval; OCR vendor approved before card capture (NEEDS_HUMAN)",
+      "note": "E34 insurance programme 2026-12-08: Kiorex patient insurance memberships (last4+hash only). Default OFF.",
+      "keyPattern": false
+    },
+    {
+      "key": "kiorex.insurance_control_center",
+      "product": "kiorex",
+      "scopes": [
+        "global"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Insurance Control Center routes answer 403; partner registry and adapter maps stay unavailable in ops",
+      "dependsOn": [],
+      "launchLocked": true,
+      "gate": "Founder: ops trained on partner lifecycle honesty (no LIVE without sandbox evidence); secret refs only",
+      "note": "E34 insurance programme 2026-12-08: Ops Insurance Control Center scaffold. Default OFF. No partner secrets in UI.",
+      "keyPattern": false
     }
   ]
 }

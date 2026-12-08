@@ -14,7 +14,7 @@ const claims = () => ({ linkId: newSupplierLinkId(), orgId: "org_1", documentRef
 const SECRET = "supplier_link_test_secret", OLD = "supplier_link_previous_secret";
 
 describe("1.43.0 (additive): supplier order link", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(4[3-9]|[5-9]\d)\./); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(4[3-9]|[5-9]\d|79|80|81)\./); });
 
   it("a signed token is well formed, fits the hub's linkToken variable and verifies with the current or the previous secret", () => {
     const c = claims(); const token = signSupplierLink({ ...c, secret: SECRET });

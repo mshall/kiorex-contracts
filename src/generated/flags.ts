@@ -4736,6 +4736,35 @@ export const FLAG_CATALOGUE = [
     "gate": "ADR-110: same counsel + pilot gate as patients.marketplace_acquisition (NEEDS_HUMAN)",
     "keyPattern": false,
     "note": "Kiorex-side redeem/activation for Kiorly-originated invitations. OFF until pilot."
+  },
+  {
+    "key": "kiorex.patient_insurance",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "No patient insurance profile, membership CRUD or insurer-brand discovery; existing bookings unaffected",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder: PDPL review for membership identifiers; coverage estimates never shown as payer approval; OCR vendor approved before card capture (NEEDS_HUMAN)",
+    "keyPattern": false,
+    "note": "E34 insurance programme 2026-12-08: Kiorex patient insurance memberships (last4+hash only). Default OFF."
+  },
+  {
+    "key": "kiorex.insurance_control_center",
+    "product": "kiorex",
+    "scopes": [
+      "global"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Insurance Control Center routes answer 403; partner registry and adapter maps stay unavailable in ops",
+    "dependsOn": [],
+    "launchLocked": true,
+    "gate": "Founder: ops trained on partner lifecycle honesty (no LIVE without sandbox evidence); secret refs only",
+    "keyPattern": false,
+    "note": "E34 insurance programme 2026-12-08: Ops Insurance Control Center scaffold. Default OFF. No partner secrets in UI."
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -5008,7 +5037,9 @@ export const FLAG_KEYS = [
   "kiorex.provider_applicant_portal",
   "kiorex.onboarding_ai_consultant",
   "patients.marketplace_acquisition",
-  "kiorex.patient_acquisition_activation"
+  "kiorex.patient_acquisition_activation",
+  "kiorex.patient_insurance",
+  "kiorex.insurance_control_center"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -5282,6 +5313,8 @@ export const FLAGS = {
   KIOREX_ONBOARDING_AI_CONSULTANT: "kiorex.onboarding_ai_consultant",
   PATIENTS_MARKETPLACE_ACQUISITION: "patients.marketplace_acquisition",
   KIOREX_PATIENT_ACQUISITION_ACTIVATION: "kiorex.patient_acquisition_activation",
+  KIOREX_PATIENT_INSURANCE: "kiorex.patient_insurance",
+  KIOREX_INSURANCE_CONTROL_CENTER: "kiorex.insurance_control_center",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */

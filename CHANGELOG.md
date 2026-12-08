@@ -2,6 +2,14 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.81.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+E34 insurance programme flags (2026-12-08). Default OFF; scaffolds only.
+
+### Added
+- `kiorex.patient_insurance` (kiorex, Launch-locked): patient insurance memberships / profile (last4+hash). Gate: PDPL + no simulated-as-approved + OCR vendor before card capture (NEEDS_HUMAN).
+- `kiorex.insurance_control_center` (kiorex, Launch-locked, global): Ops Insurance Control Center. Gate: ops lifecycle honesty + secret refs only.
+
 ## 1.79.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Consent-based patient marketplace acquisition (ADR-110). Default OFF; never auto-creates Kiorex accounts.

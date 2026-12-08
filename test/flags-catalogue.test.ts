@@ -107,6 +107,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "kiorex.provider_applicant_portal", "kiorex.onboarding_ai_consultant",
       // 1.79.0: consent-based patient marketplace acquisition (ADR-110)
       "patients.marketplace_acquisition", "kiorex.patient_acquisition_activation",
+      // 1.81.0: E34 insurance programme scaffolds
+      "kiorex.patient_insurance", "kiorex.insurance_control_center",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -181,6 +183,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "dental.vertical_events", "radiology.vertical_events", "pharmacy.vertical_events", "clinic.vertical_events",
       // 1.79.0: consent-based patient marketplace acquisition (ADR-110)
       "patients.marketplace_acquisition", "kiorex.patient_acquisition_activation",
+      // 1.81.0: E34 insurance programme scaffolds
+      "kiorex.patient_insurance", "kiorex.insurance_control_center",
     ].sort());
   });
 });

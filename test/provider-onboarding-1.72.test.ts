@@ -6,7 +6,7 @@ import { readJson } from "./helpers.js";
 
 /** 1.72.0 (additive): provider onboarding domain (OB-04), lifecycle events (OB-05), policy packs as data (OB-02), onboarding API, onboarding fence flags. */
 describe("provider onboarding contracts 1.72.0", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(7[2-9])\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(7[2-9]|79|80|81)\.\d+$/); });
 
   it("OB-04: the nine business entities are distinct definitions with their own ids, referring to each other by id only", () => {
     const defs = PROVIDER_DOMAIN_SCHEMA.$defs as Record<string, any>;

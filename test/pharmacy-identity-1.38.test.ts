@@ -5,7 +5,7 @@ import { CONTRACTS_VERSION, validateEvent } from "../src/index.js";
 const json = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), "utf8"));
 
 describe("1.38.0 (additive, G-P1-07): Kiorly Pharmacy emits PatientIdentityMerged and PatientIdentityConflictDetected behind pharmacy.identity_events", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(3[8-9]|[4-9]\d)\./); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(3[8-9]|[4-9]\d|79|80|81)\./); });
   it("the index lists the Pharmacy among the producers of both; the Clinic stays the primary producer; schemas and examples unchanged", () => {
     const idx = json("events/index.json").events as Array<{ type: string; producer: string; producers?: string[] }>;
     const merged = idx.find((x) => x.type === "PatientIdentityMerged")!;

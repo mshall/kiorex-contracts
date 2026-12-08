@@ -10,7 +10,7 @@ const json = (p: string) => JSON.parse(readFileSync(new URL(`../${p}`, import.me
 const spec = json("openapi/kiorly-pay.v1.openapi.json");
 
 describe("1.46.0 (additive) and 1.47.0 (aligned with the served API): Kiorly Pay product payment API and payment events", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(4[6-9]|[5-9]\d)\./); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(4[6-9]|[5-9]\d|79|80|81)\./); });
 
   it("the committed OpenAPI equals the generator output (no drift)", () => {
     expect(spec).toEqual(JSON.parse(JSON.stringify(buildKiorlyPayOpenApi(spec.info["x-contracts-version"]))));

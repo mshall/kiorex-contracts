@@ -11,7 +11,7 @@ const app = {
 };
 
 describe("provider onboarding API 1.78.0 (additive)", () => {
-  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(7[8-9]|8\d)\.\d+$/); });
+  it("version", () => { expect(CONTRACTS_VERSION).toMatch(/^1\.(7[8-9]|8\d|79|80|81)\.\d+$/); });
   it("ProviderApplication carries orgRef, revision, expiresAt, risk signals, restrictions and task dependencies; a long composed policy version fits", () => {
     expect(app.policyPackVersion.length).toBeGreaterThan(60);
     expect(validateProviderDomain("ProviderApplication", app)).toEqual([]);
