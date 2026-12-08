@@ -4742,6 +4742,40 @@
       "gate": "Founder: ops trained on partner lifecycle honesty (no LIVE without sandbox evidence); secret refs only",
       "note": "E34 insurance programme 2026-12-08: Ops Insurance Control Center scaffold. Default OFF. No partner secrets in UI.",
       "keyPattern": false
+    },
+    {
+      "key": "kiorex.surgical_care",
+      "product": "kiorex",
+      "scopes": [
+        "global",
+        "market"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Surgical marketplace, case intake, quotations and readiness APIs answer 403 FEATURE_DISABLED; Clinic Operation and ordinary booking unaffected",
+      "dependsOn": [
+        "kiorex.marketplace"
+      ],
+      "launchLocked": true,
+      "gate": "Surgical Care: clinical governance + Egypt healthcare advertising/tourism counsel + synthetic pilot rehearsal (NEEDS_HUMAN)",
+      "note": "Surgical Care & Medical Travel programme 2026-12-08. Default OFF. Engines 0.19.0 pure domain; product orchestration in kiorex-platform.",
+      "keyPattern": false
+    },
+    {
+      "key": "kiorex.surgical_travel",
+      "product": "kiorex",
+      "scopes": [
+        "global",
+        "market"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Manual/semi-automated travel reservation APIs answer 403; no live accommodation or transport partner calls",
+      "dependsOn": [
+        "kiorex.surgical_care"
+      ],
+      "launchLocked": true,
+      "gate": "Surgical travel: partner contracts + tourism licensing review + MANUAL mode ops rehearsal before any sandbox partner (NEEDS_HUMAN)",
+      "note": "Surgical Care travel gateway. MANUAL mode is the supported ops path until partner APIs are contracted. Default OFF.",
+      "keyPattern": false
     }
   ]
 }

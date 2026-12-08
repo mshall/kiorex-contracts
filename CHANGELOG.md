@@ -2,6 +2,14 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.82.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Surgical Care & Medical Travel programme flags (2026-12-08). Default OFF; scaffolds only.
+
+### Added
+- `kiorex.surgical_care` (kiorex, Launch-locked): surgical marketplace / case / quotation / readiness APIs. Gate: clinical governance + Egypt healthcare advertising/tourism counsel + synthetic pilot (NEEDS_HUMAN).
+- `kiorex.surgical_travel` (kiorex, Launch-locked, depends on `kiorex.surgical_care`): MANUAL travel reservation APIs. Gate: partner contracts + tourism licensing + MANUAL ops rehearsal (NEEDS_HUMAN).
+
 ## 1.81.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 E34 insurance programme flags (2026-12-08). Default OFF; scaffolds only.
