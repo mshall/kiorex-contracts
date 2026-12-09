@@ -109,6 +109,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "patients.marketplace_acquisition", "kiorex.patient_acquisition_activation",
       // 1.81.0: E34 insurance programme scaffolds
       "kiorex.patient_insurance", "kiorex.insurance_control_center",
+      // 1.82.0: Surgical Care & Medical Travel
+      "kiorex.surgical_care", "kiorex.surgical_travel",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -185,6 +187,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "patients.marketplace_acquisition", "kiorex.patient_acquisition_activation",
       // 1.81.0: E34 insurance programme scaffolds
       "kiorex.patient_insurance", "kiorex.insurance_control_center",
+      // 1.82.0: Surgical Care & Medical Travel
+      "kiorex.surgical_care", "kiorex.surgical_travel",
     ].sort());
   });
 });

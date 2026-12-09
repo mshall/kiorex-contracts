@@ -10,7 +10,7 @@ const verticals = JSON.parse(readFileSync(new URL("../openapi/kiorly-verticals.v
 
 describe("1.63.0 survey token and callback", () => {
   it("version, flag and the widened link type", () => {
-    expect(CONTRACTS_VERSION).toMatch(/^1\.(63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78|79|80|81)\.\d+$/);
+    expect(CONTRACTS_VERSION).toMatch(/^1\.(63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78|79|80|81|82|83|84|85|86|87|88|89|90|91|92|93|94|95|96|97|98|99)\.\d+$/);
     expect(FLAG_CATALOGUE.find((f) => f.key === "kiorex.survey_page")).toMatchObject({ product: "kiorex", class: "Module", launchLocked: false });
     expect(COMMS_VARIABLE_TYPES.linkToken.pattern).toMatch(/^\^\[A-Za-z0-9_-\]\{8,(256|512)\}\$$/); // widened to 512 in 1.68.0
   });
