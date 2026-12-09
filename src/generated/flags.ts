@@ -4765,6 +4765,40 @@ export const FLAG_CATALOGUE = [
     "gate": "Founder: ops trained on partner lifecycle honesty (no LIVE without sandbox evidence); secret refs only",
     "keyPattern": false,
     "note": "E34 insurance programme 2026-12-08: Ops Insurance Control Center scaffold. Default OFF. No partner secrets in UI."
+  },
+  {
+    "key": "kiorex.surgical_care",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Surgical marketplace, case intake, quotations and readiness APIs answer 403 FEATURE_DISABLED; Clinic Operation and ordinary booking unaffected",
+    "dependsOn": [
+      "kiorex.marketplace"
+    ],
+    "launchLocked": true,
+    "gate": "Surgical Care: clinical governance + Egypt healthcare advertising/tourism counsel + synthetic pilot rehearsal (NEEDS_HUMAN)",
+    "keyPattern": false,
+    "note": "Surgical Care & Medical Travel programme 2026-12-08. Default OFF. Engines 0.19.0 pure domain; product orchestration in kiorex-platform."
+  },
+  {
+    "key": "kiorex.surgical_travel",
+    "product": "kiorex",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Manual/semi-automated travel reservation APIs answer 403; no live accommodation or transport partner calls",
+    "dependsOn": [
+      "kiorex.surgical_care"
+    ],
+    "launchLocked": true,
+    "gate": "Surgical travel: partner contracts + tourism licensing review + MANUAL mode ops rehearsal before any sandbox partner (NEEDS_HUMAN)",
+    "keyPattern": false,
+    "note": "Surgical Care travel gateway. MANUAL mode is the supported ops path until partner APIs are contracted. Default OFF."
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -5039,7 +5073,9 @@ export const FLAG_KEYS = [
   "patients.marketplace_acquisition",
   "kiorex.patient_acquisition_activation",
   "kiorex.patient_insurance",
-  "kiorex.insurance_control_center"
+  "kiorex.insurance_control_center",
+  "kiorex.surgical_care",
+  "kiorex.surgical_travel"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -5315,6 +5351,8 @@ export const FLAGS = {
   KIOREX_PATIENT_ACQUISITION_ACTIVATION: "kiorex.patient_acquisition_activation",
   KIOREX_PATIENT_INSURANCE: "kiorex.patient_insurance",
   KIOREX_INSURANCE_CONTROL_CENTER: "kiorex.insurance_control_center",
+  KIOREX_SURGICAL_CARE: "kiorex.surgical_care",
+  KIOREX_SURGICAL_TRAVEL: "kiorex.surgical_travel",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */
