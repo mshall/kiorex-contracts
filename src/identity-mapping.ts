@@ -118,3 +118,13 @@ export async function dryRunMapping(records: LocalIdentityRecord[], resolver?: R
   const duplicates = [...groups.values()].filter((g) => g.size > 1).map((g) => [...g].sort());
   return { contractVersion: IDENTITY_MAPPING_VERSION, dryRun: true, total: records.length, counts, proposals, duplicates };
 }
+
+/**
+ * Authority codes for registrations the products hold without naming the issuer. A convention, UNVERIFIED against the
+ * registry's own codes: confirm before linking. Where a product records the issuer (credential registers), use that.
+ */
+export const assumedAuthority = {
+  syndicate: (market: string, profession: string) => `${market}_${profession}_SYNDICATE`,
+  facility: (market: string) => `${market}_FACILITY_LICENCE`,
+  tax: (market: string) => `${market}_TAX_REGISTRATION`,
+};

@@ -44,3 +44,10 @@ describe("identity mapping 1.84.0", () => {
     expect(validate({ ...rec("a"), nationalId: "x" })).toBe(false);
   });
 });
+
+describe("assumed authorities", () => {
+  it("are market-namespaced", async () => {
+    const { assumedAuthority } = await import("../src/index.js");
+    expect([assumedAuthority.syndicate("EG", "PHARMACIST"), assumedAuthority.facility("SA"), assumedAuthority.tax("EG")]).toEqual(["EG_PHARMACIST_SYNDICATE", "SA_FACILITY_LICENCE", "EG_TAX_REGISTRATION"]);
+  });
+});
