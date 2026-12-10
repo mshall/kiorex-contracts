@@ -57,6 +57,8 @@
             "RECEIPT",
             "PAYMENT_REMINDER",
             "REPORT_DELIVERY",
+            "FI_BRIEFING_DAILY",
+            "FI_BRIEFING_WEEKLY",
             "RECALL_REMINDER",
             "FAMILY_UPDATE",
             "CONVERSATIONAL_REPLY",

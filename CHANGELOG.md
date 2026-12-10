@@ -2,6 +2,10 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.83.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+Business briefing purposes `FI_BRIEFING_DAILY` and `FI_BRIEFING_WEEKLY` (Kiorly products only), templates `<product>.fi_briefing_daily` and `<product>.fi_briefing_weekly` with `org`, optional `date` and signed `link`. The hub needs 1.83.0 before a product sends them.
+
 ## 1.82.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Surgical Care & Medical Travel programme flags (2026-12-08). Default OFF; scaffolds only.

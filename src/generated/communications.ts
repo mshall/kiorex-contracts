@@ -355,6 +355,50 @@ export const COMMS_PURPOSES = [
     "note": "Scheduled reports and digests to owners and staff (aggregates only, signed links)."
   },
   {
+    "code": "FI_BRIEFING_DAILY",
+    "class": "TRANSACTIONAL",
+    "chain": [
+      "EMAIL",
+      "WHATSAPP"
+    ],
+    "quietHours": "RESPECT",
+    "ttlSeconds": 86400,
+    "audience": "STAFF",
+    "consent": "TRANSACTIONAL_BASIS",
+    "products": [
+      "kiorly-clinic",
+      "kiorly-pharmacy",
+      "kiorly-lab",
+      "kiorly-radiology",
+      "kiorly-dental"
+    ],
+    "safetyCritical": false,
+    "localFallbackRequired": false,
+    "note": "Daily business briefing to the owner or a manager (a notice and a signed link; no figures or patient data in the message). 1.83.0, additive."
+  },
+  {
+    "code": "FI_BRIEFING_WEEKLY",
+    "class": "TRANSACTIONAL",
+    "chain": [
+      "EMAIL",
+      "WHATSAPP"
+    ],
+    "quietHours": "RESPECT",
+    "ttlSeconds": 259200,
+    "audience": "STAFF",
+    "consent": "TRANSACTIONAL_BASIS",
+    "products": [
+      "kiorly-clinic",
+      "kiorly-pharmacy",
+      "kiorly-lab",
+      "kiorly-radiology",
+      "kiorly-dental"
+    ],
+    "safetyCritical": false,
+    "localFallbackRequired": false,
+    "note": "Weekly business briefing to the owner or a manager (a notice and a signed link; no figures or patient data in the message). 1.83.0, additive."
+  },
+  {
     "code": "RECALL_REMINDER",
     "class": "REMINDER",
     "chain": [
@@ -938,6 +982,30 @@ export const COMMS_TEMPLATE_CATALOGUE = [
     ]
   },
   {
+    "purpose": "FI_BRIEFING_DAILY",
+    "template": "fi_briefing_daily",
+    "variables": {
+      "org": "orgName",
+      "date": "date",
+      "link": "linkToken"
+    },
+    "required": [
+      "org"
+    ]
+  },
+  {
+    "purpose": "FI_BRIEFING_WEEKLY",
+    "template": "fi_briefing_weekly",
+    "variables": {
+      "org": "orgName",
+      "date": "date",
+      "link": "linkToken"
+    },
+    "required": [
+      "org"
+    ]
+  },
+  {
     "purpose": "RECALL_REMINDER",
     "template": "recall_reminder",
     "variables": {
@@ -1039,6 +1107,8 @@ export const COMMUNICATION_REQUEST_SCHEMA = {
         "RECEIPT",
         "PAYMENT_REMINDER",
         "REPORT_DELIVERY",
+        "FI_BRIEFING_DAILY",
+        "FI_BRIEFING_WEEKLY",
         "RECALL_REMINDER",
         "FAMILY_UPDATE",
         "CONVERSATIONAL_REPLY",
