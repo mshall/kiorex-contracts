@@ -6,7 +6,7 @@ Contract: `@kiorex/contracts` 1.84.0, `LocalIdentityRecord` v1 (`identity/identi
 
 | Canonical domain | Responsible engine / owner | Source repository | Data owner | Registry API / events | Status |
 |---|---|---|---|---|---|
-| Practitioner (UPRID) | Provider Registry (identity-core) | kiorex-platform `provider-registry` | Registry for the canonical record; each organization for its own staff row | Lookup API not published yet; no events consumed | Mapping BUILT, FIXTURE_TESTED; linking not built |
+| Practitioner (UPRID) | Provider Registry (identity-core) | kiorex-platform `provider-registry` | Registry for the canonical record; each organization for its own staff row | `POST /api/v1/identity-resolver/matches` (platform branch `identity/core`, not merged); no events consumed | Mapping BUILT, FIXTURE_TESTED; linking not built |
 | Organization (UOID) | Organization Registry (identity-core) | kiorex-platform `organization-registry` (not published yet) | Registry / each tenant | none yet | Same |
 | Facility, branch (UFID, UBID) | Provider Registry / Organization Registry | kiorex-platform | Registry / each tenant | none yet | Same |
 | Workforce (UWID), patient (KUPID) | identity-access / E10 EMPI | | | | Not touched by this workstream |
@@ -30,12 +30,12 @@ Not mapped on purpose: external referring doctors (Radiology `referrer_accounts`
 |---|---|
 | Permissions | Operator-run script with the product's own database access; no HTTP route is exposed |
 | Standalone fallback | No resolver, a failing or a slow one leaves records `UNMAPPED`; nothing blocks |
-| Matching | Exact (market, authority, number) or Passport subject only; one hit is a CANDIDATE, several a CONFLICT |
+| Matching | Exact (market, authority, number); Passport subject only for practitioners when the issuer is the platform's; one hit is a CANDIDATE, several a CONFLICT |
 | Passport issuer | `KIOREX_OIDC_ISSUER` env for Pharmacy, Lab, Radiology, Dental; without it accounts are omitted |
-| Deployment dependency | None to ship; a live resolver depends on the identity-core lookup endpoint |
+| Deployment dependency | None to ship; a live resolver depends on the identity-core lookup endpoint being merged and a product key per product (control-plane HMAC; `record.product` must match the key) |
 
 ## Open
-- No product has a live `RegistryResolver`; every record dry-runs as `REGISTRY_UNCONFIGURED` or `NO_MATCH_KEY` today.
-- Authority codes (`EG_<PROFESSION>_SYNDICATE`, `EG_FACILITY_LICENCE`, `EG_TAX_REGISTRATION`) are assumed, UNVERIFIED. identity-core to confirm.
+- No product has a live `RegistryResolver` (not built until the endpoint is merged); every record dry-runs as `REGISTRY_UNCONFIGURED` or `NO_MATCH_KEY` today.
+- Authority codes (`EG_<PROFESSION>_SYNDICATE`, `EG_FACILITY_LICENCE`, `EG_TAX_REGISTRATION`) are assumed, UNVERIFIED. identity-core accepts them; registry stewards must record registrations under the same codes.
 - Records with no market default to the product's stored market or `EG` (Clinic tenant without a market).
 - Dry runs have run on synthetic data only; none on real tenants.
