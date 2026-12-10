@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://contracts.kiorex.com/identity/identity-mapping.v1.schema.json",
+  "title": "LocalIdentityRecord",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "product", "kind", "localOrgId", "localId", "market", "licences"],
+  "properties": {
+    "contractVersion": { "const": "1" },
+    "product": { "enum": ["CLINIC", "DENTAL", "PHARMACY", "LAB", "RADIOLOGY"] },
+    "kind": { "enum": ["PRACTITIONER", "ORGANIZATION", "FACILITY", "BRANCH"] },
+    "localOrgId": { "type": "string", "minLength": 1 },
+    "localId": { "type": "string", "minLength": 1 },
+    "market": { "type": "string", "minLength": 2 },
+    "nameEn": { "type": "string" },
+    "nameAr": { "type": "string" },
+    "licences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["authority", "number"],
+        "properties": { "authority": { "type": "string", "minLength": 1 }, "number": { "type": "string", "minLength": 1 }, "validTo": { "type": "string" } }
+      }
+    },
+    "account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issuer", "subject"],
+      "properties": { "issuer": { "type": "string", "minLength": 1 }, "subject": { "type": "string", "minLength": 1 } }
+    },
+    "parentLocalId": { "type": "string" },
+    "classification": { "type": "string" }
+  }
+}
