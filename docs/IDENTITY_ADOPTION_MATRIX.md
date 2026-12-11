@@ -39,3 +39,10 @@ Not mapped on purpose: external referring doctors (Radiology `referrer_accounts`
 - Authority codes (`EG_<PROFESSION>_SYNDICATE`, `EG_FACILITY_LICENCE`, `EG_TAX_REGISTRATION`) are assumed, UNVERIFIED. identity-core accepts them; registry stewards must record registrations under the same codes.
 - Records with no market default to the product's stored market or `EG` (Clinic tenant without a market).
 - Dry runs have run on synthetic data only; none on real tenants.
+
+## Resolver client (11 Dec 2026)
+
+Each product's identity dry run now calls `POST /api/v1/identity-resolver/matches` when `KIOREX_IDENTITY_URL`, `KIOREX_IDENTITY_PRODUCT_KEY` and `KIOREX_IDENTITY_PRODUCT_SECRET` are all set, and stays standalone when any is unset. Names are not sent. BUILT, FIXTURE_TESTED against a fake registry; not run against a live one.
+
+- Nurse: its records live in Clinic, so it is covered by the Clinic client (product `CLINIC`).
+- Staff app: holds no organization, branch or practitioner records, and a mobile app must not hold a product secret, so it has no client.
