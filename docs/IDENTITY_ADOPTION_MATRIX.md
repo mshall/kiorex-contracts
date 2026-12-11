@@ -46,3 +46,12 @@ Each product's identity dry run now calls `POST /api/v1/identity-resolver/matche
 
 - Nurse: its records live in Clinic, so it is covered by the Clinic client (product `CLINIC`).
 - Staff app: holds no organization, branch or practitioner records, and a mobile app must not hold a product secret, so it has no client.
+
+## Workspace stale check and authorize (11 Dec 2026)
+
+Clinic (with Nurse), Dental, Pharmacy, Lab and Radiology carry the client. Standalone unless configured.
+
+- Stale check: needs `KIOREX_WORKSPACE_CHECK_URL` and `KIOREX_WORKSPACE_CHECK_KEY`; refuses only on Passport's 409.
+- Authorize: observe-only with `KIOREX_AUTHZ_OBSERVE=true`; logs would-be denials, never blocks.
+- BUILT, FIXTURE_TESTED. Web capture of `kx_workspace_context` checked in a browser against a local probe server. Not run against a live Passport or registry.
+- Open, outside the products: Kiorly Home does not pass the context yet; no workspace check key is issued; enforcement needs ACTIVE organization mappings in the registry.
