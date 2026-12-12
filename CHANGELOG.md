@@ -2,6 +2,14 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.85.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+V5.1 workforce flags (2026-12-12). Default OFF, launch-locked; recommend or draft only.
+
+### Added
+- `nurse.replacement_suggestions` (kiorly-nurse, Launch-locked, depends on `nurse.edition`): read-only replacement candidate ranking over the shared workforcePlan engine; clinical eligibility is a hard rule; never assigns by itself.
+- `nurse.payroll_draft` (kiorly-nurse, Launch-locked, depends on `nurse.edition`): payroll DRAFT report; never pays, never files payroll tax.
+
 ## 1.84.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Product identity adoption (Universal Identity Framework): `LocalIdentityRecord` v1 (`identity/identity-mapping.v1.schema.json`), `proposeMapping` and read-only `dryRunMapping` with a `RegistryResolver` port. Standalone-safe: an absent or failing registry leaves records UNMAPPED. No flags, events or writes.

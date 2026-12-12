@@ -111,6 +111,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "kiorex.patient_insurance", "kiorex.insurance_control_center",
       // 1.82.0: Surgical Care & Medical Travel
       "kiorex.surgical_care", "kiorex.surgical_travel",
+      // 1.85.0: V5.1 workforce (draft/recommend only)
+      "nurse.replacement_suggestions", "nurse.payroll_draft",
     ];
     expect(cat.flags.map((f: any) => f.key).sort()).toEqual(expected.sort());
   });
@@ -189,6 +191,8 @@ describe("flag catalogue (KX-08 §09)", () => {
       "kiorex.patient_insurance", "kiorex.insurance_control_center",
       // 1.82.0: Surgical Care & Medical Travel
       "kiorex.surgical_care", "kiorex.surgical_travel",
+      // 1.85.0: V5.1 workforce (draft/recommend only)
+      "nurse.replacement_suggestions", "nurse.payroll_draft",
     ].sort());
   });
 });
