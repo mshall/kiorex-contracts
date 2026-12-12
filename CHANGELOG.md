@@ -2,6 +2,10 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.86.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+`openapi/kiorly-entitlement-ledger.v1.openapi.json` (draft 0.1.0): the Dispensing Entitlement ledger API of the e-Prescription and Digital Trust programme (WP5): `register`, `reserve`, `commit`, `release`, `correct` and a balance read. Prescription- and line-level authorised, dispensed, reserved and remaining quantities; per-call idempotency keys; reservation expiry; refill interval; stable rejection codes. Quantities and validity only (closed objects, no patient or clinical content). Nothing else changes. Pharmacy ships the first implementation behind an OFF flag; the Platform verification gateway (WP4) hosts the issuer-of-record ledger. A client that cannot reach the ledger must block digital dispensing.
+
 ## 1.85.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 V5.1 workforce flags (2026-12-12). Default OFF, launch-locked; recommend or draft only.
