@@ -4799,6 +4799,40 @@ export const FLAG_CATALOGUE = [
     "gate": "Surgical travel: partner contracts + tourism licensing review + MANUAL mode ops rehearsal before any sandbox partner (NEEDS_HUMAN)",
     "keyPattern": false,
     "note": "Surgical Care travel gateway. MANUAL mode is the supported ops path until partner APIs are contracted. Default OFF."
+  },
+  {
+    "key": "nurse.replacement_suggestions",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Replacement suggestions endpoint answers 403; assignment unchanged",
+    "dependsOn": [
+      "nurse.edition"
+    ],
+    "launchLocked": true,
+    "gate": "V5.1 workforce: clinical safety review of eligibility rules + nursing coordinator pilot (NEEDS_HUMAN)",
+    "edition": "NURSE",
+    "keyPattern": false
+  },
+  {
+    "key": "nurse.payroll_draft",
+    "product": "kiorly-nurse",
+    "scopes": [
+      "global",
+      "market"
+    ],
+    "class": "Launch-locked",
+    "whenOff": "Payroll draft report answers 403; attendance and visits unchanged",
+    "dependsOn": [
+      "nurse.edition"
+    ],
+    "launchLocked": true,
+    "gate": "V5.1 workforce: employer/accountant review; draft only, never pays or files payroll tax (NEEDS_HUMAN)",
+    "edition": "NURSE",
+    "keyPattern": false
   }
 ] as const satisfies readonly FlagCatalogueEntry[];
 
@@ -5075,7 +5109,9 @@ export const FLAG_KEYS = [
   "kiorex.patient_insurance",
   "kiorex.insurance_control_center",
   "kiorex.surgical_care",
-  "kiorex.surgical_travel"
+  "kiorex.surgical_travel",
+  "nurse.replacement_suggestions",
+  "nurse.payroll_draft"
 ] as const;
 export type FlagKey = (typeof FLAG_KEYS)[number];
 
@@ -5353,6 +5389,8 @@ export const FLAGS = {
   KIOREX_INSURANCE_CONTROL_CENTER: "kiorex.insurance_control_center",
   KIOREX_SURGICAL_CARE: "kiorex.surgical_care",
   KIOREX_SURGICAL_TRAVEL: "kiorex.surgical_travel",
+  NURSE_REPLACEMENT_SUGGESTIONS: "nurse.replacement_suggestions",
+  NURSE_PAYROLL_DRAFT: "nurse.payroll_draft",
 } as const;
 
 /** Pattern keys: clinic.specialty_templates.<code>, market.<country>.live. */

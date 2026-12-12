@@ -4776,6 +4776,40 @@
       "gate": "Surgical travel: partner contracts + tourism licensing review + MANUAL mode ops rehearsal before any sandbox partner (NEEDS_HUMAN)",
       "note": "Surgical Care travel gateway. MANUAL mode is the supported ops path until partner APIs are contracted. Default OFF.",
       "keyPattern": false
+    },
+    {
+      "key": "nurse.replacement_suggestions",
+      "product": "kiorly-nurse",
+      "scopes": [
+        "global",
+        "market"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Replacement suggestions endpoint answers 403; assignment unchanged",
+      "dependsOn": [
+        "nurse.edition"
+      ],
+      "launchLocked": true,
+      "gate": "V5.1 workforce: clinical safety review of eligibility rules + nursing coordinator pilot (NEEDS_HUMAN)",
+      "edition": "NURSE",
+      "keyPattern": false
+    },
+    {
+      "key": "nurse.payroll_draft",
+      "product": "kiorly-nurse",
+      "scopes": [
+        "global",
+        "market"
+      ],
+      "class": "Launch-locked",
+      "whenOff": "Payroll draft report answers 403; attendance and visits unchanged",
+      "dependsOn": [
+        "nurse.edition"
+      ],
+      "launchLocked": true,
+      "gate": "V5.1 workforce: employer/accountant review; draft only, never pays or files payroll tax (NEEDS_HUMAN)",
+      "edition": "NURSE",
+      "keyPattern": false
     }
   ]
 }
