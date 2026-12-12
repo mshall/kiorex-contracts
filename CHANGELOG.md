@@ -2,6 +2,10 @@
 
 Semver per contract (KX-09 §07). Additive = minor; removing/renaming a field, type string or path = major with 90-day dual support.
 
+## 1.85.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
+
+e-Prescription and Digital Trust domain events (spec section 34): 34 new `v2-draft` event schemas with examples, all `NO_PATIENT_REFERENCE` and `CROSS_PRODUCT`. Closed objects with ids, closed codes and times only; no patient reference, drug names, free text, tokens or keys. `PrescriptionIssued` and `PrescriptionSuperseded` are unchanged. New Kiorly names `PrescriptionShared`, `PrescriptionRevoked` and `MedicationFullyDispensed` sit beside `PRESCRIPTION_SHARED`, `PrescriptionCancelled` and `DispenseCompleted`, which keep their wire names and are co-emitted until a reviewed major retires them. No producer emits any of these yet.
+
 ## 1.84.0 (minor, additive; registry publish deferred, consumers use the vendored tarball)
 
 Product identity adoption (Universal Identity Framework): `LocalIdentityRecord` v1 (`identity/identity-mapping.v1.schema.json`), `proposeMapping` and read-only `dryRunMapping` with a `RegistryResolver` port. Standalone-safe: an absent or failing registry leaves records UNMAPPED. No flags, events or writes.
